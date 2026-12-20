@@ -11,7 +11,10 @@
 #define BITMASK_UNSET(bits, flag) bits &= ~flag
 #define GETEXP(x) (31 - __builtin_clz(x))
 
-#define APP_CACHE_DIR "/data/data/com.winlator/cache"
+#ifndef VORTEK_PREFIX
+#define VORTEK_PREFIX "/data/data/com.termux/files/usr"
+#endif
+#define APP_CACHE_DIR VORTEK_PREFIX "/tmp"   /* texture cache lands in $PREFIX/tmp/vortek */
 #define LIBVULKAN_PATH "/system/lib64/libvulkan.so"
 
 #define CLOSEFD(x) \
@@ -32,32 +35,17 @@
     } \
     while(0)
 
-#ifndef WINLATOR_H
-#define WINLATOR_H
+#ifndef VORTEK_COMMON_H
+#define VORTEK_COMMON_H
 
+#include <stdio.h>
 #include <unistd.h>
-#include <syscall.h>
+#include <sys/syscall.h>
 
 static inline pid_t currentThreadId() {
-#ifdef __ANDROID__
-    return gettid();
-#else
     return syscall(SYS_gettid);
-#endif
 }
 
-#ifdef __ANDROID__
-#include <android/log.h>
-#define println(...) __android_log_print(ANDROID_LOG_DEBUG, "System.out", __VA_ARGS__)
-#else
-
-#define println(fmt, ...) \
-    do { \
-        char fmtBuf[256] = {0}; \
-        sprintf(fmtBuf, "%s\n", fmt); \
-        fprintf(stderr, fmtBuf __VA_OPT__(,) __VA_ARGS__); \
-    } \
-    while (0)
-#endif
+#define println(fmt, ...) fprintf(stderr, fmt "\n" __VA_OPT__(,) __VA_ARGS__)
 
 #endif

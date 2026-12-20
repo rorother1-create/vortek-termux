@@ -1,5 +1,5 @@
-#ifndef WINLATOR_STRING_UTILS_H
-#define WINLATOR_STRING_UTILS_H
+#ifndef VORTEK_STRING_UTILS_H
+#define VORTEK_STRING_UTILS_H
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -36,41 +36,6 @@
         } \
     } \
     while (0)
-
-#ifdef __ANDROID__
-#include <jni.h>
-
-static inline ArrayList* jstringArrayToCharArray(JNIEnv* env, jobjectArray stringArray) {
-    if (!stringArray) return NULL;
-    int stringCount = (*env)->GetArrayLength(env, stringArray);
-    ArrayList* arrayList = calloc(1, sizeof(ArrayList));
-
-    for (int i = 0; i < stringCount; i++) {
-        jstring string = (jstring)((*env)->GetObjectArrayElement(env, stringArray, i));
-        const char* rawString = (*env)->GetStringUTFChars(env, string, 0);
-        ArrayList_add(arrayList, strdup(rawString));
-        (*env)->ReleaseStringUTFChars(env, string, rawString);
-    }
-
-    return arrayList;
-}
-
-static inline wchar_t* jstringToWChars(JNIEnv* env, jstring string) {
-    const jchar* stringPtr = (*env)->GetStringChars(env, string, 0);
-    size_t len = (*env)->GetStringLength(env, string);
-
-    wchar_t* result = calloc(len + 1, sizeof(wchar_t));
-    int i = 0;
-    while (len > 0) {
-        result[i] = stringPtr[i];
-        len--;
-        i++;
-    }
-
-    (*env)->ReleaseStringChars(env, string, stringPtr);
-    return result;
-}
-#endif
 
 static inline bool cstartswith(char* prefix, char* string) {
     while (*prefix) if (*prefix++ != *string++) return false;

@@ -5,9 +5,9 @@
 #include "vortek_serializer.h"
 #include "descriptor_update_template.h"
 #include "vk_object_pool.h"
-#include "async_pipeline_manager.h"
-#include "vulkan/vk_icd.h"
-#include "vulkan/vk_layer.h"
+#include "client_async_pipeline_manager.h"
+/* vk_icd.h / vk_layer.h are not needed: the ICD entry points are declared in this file. Leaving them out
+ * also avoids ever pulling a system vulkan.h (a different header version) into the client. */
 
 #define MSG_DEBUG_UNIMPLEMENTED_VKCALL "vortek: unimplemented call %s\n"
 
@@ -1911,6 +1911,17 @@ VkBool32 vt_call_vkGetPhysicalDeviceXlibPresentationSupportKHR(VkPhysicalDevice 
     return VK_TRUE;
 }
 
+/* XCB uses the same 32-bit X window ids as Xlib, so an XCB surface is handled exactly like an Xlib one. */
+VkResult vt_call_vkCreateXcbSurfaceKHR(VkInstance instance, const VkXcbSurfaceCreateInfoKHR* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkSurfaceKHR* pSurface) {
+    VkObject* surfaceObject = VkObject_create(VK_OBJECT_TYPE_SURFACE_KHR, (uint64_t)pCreateInfo->window);
+    *pSurface = VkObject_toHandle(surfaceObject);
+    return VK_SUCCESS;
+}
+
+VkBool32 vt_call_vkGetPhysicalDeviceXcbPresentationSupportKHR(VkPhysicalDevice physicalDevice, uint32_t queueFamilyIndex, xcb_connection_t* connection, xcb_visualid_t visual_id) {
+    return VK_TRUE;
+}
+
 void vt_call_vkGetPhysicalDeviceFeatures2(VkPhysicalDevice physicalDevice, VkPhysicalDeviceFeatures2* pFeatures) {
     VT_CALL_LOCK();
     VkObject* physicalDeviceObject = VkObject_fromHandle(physicalDevice);
@@ -3317,6 +3328,8 @@ static const struct VulkanFunc vkDispatchTable[] = {
     {"vkQueuePresentKHR", vt_call_vkQueuePresentKHR},
     {"vkCreateXlibSurfaceKHR", vt_call_vkCreateXlibSurfaceKHR},
     {"vkGetPhysicalDeviceXlibPresentationSupportKHR", vt_call_vkGetPhysicalDeviceXlibPresentationSupportKHR},
+    {"vkCreateXcbSurfaceKHR", vt_call_vkCreateXcbSurfaceKHR},
+    {"vkGetPhysicalDeviceXcbPresentationSupportKHR", vt_call_vkGetPhysicalDeviceXcbPresentationSupportKHR},
     {"vkGetPhysicalDeviceFeatures2", vt_call_vkGetPhysicalDeviceFeatures2},
     {"vkGetPhysicalDeviceFeatures2KHR", vt_call_vkGetPhysicalDeviceFeatures2},
     {"vkGetPhysicalDeviceProperties2", vt_call_vkGetPhysicalDeviceProperties2},

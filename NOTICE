@@ -1,0 +1,11 @@
+Vortek for Termux
+=================
+
+This project is derived from Vortek by brunodev85 (https://github.com/brunodev85/vortek), the Vulkan
+client originally written for Winlator, together with the Vortek renderer (server) sources from the
+Winlator project. It is distributed under the GNU Lesser General Public License, version 2.1: see
+LICENSE. The copyright notices of the original authors apply to the code that originates from them.
+
+Changes in this project: ported to Termux (Android bionic) with Termux:X11 as the display; standalone
+renderer daemon; XPutImage presentation path; Xlib and XCB surfaces; automatic start of the renderer;
+Meson build system; vendored, X11-independent Vulkan headers.

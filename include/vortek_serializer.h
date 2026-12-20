@@ -16997,6 +16997,75 @@ static inline void vt_unserialize_VkSamplerCustomBorderColorCreateInfoEXT(VkSamp
     bufferOffset += 4;
 }
 
+static inline int vt_sizeof_VkPipelineLibraryCreateInfoKHR(VkPipelineLibraryCreateInfoKHR* val) {
+    int bufferSize = 12;
+    if (val->pLibraries) {
+        for (int i = 0; i < val->libraryCount; i++) {
+            bufferSize += vt_sizeof_VkPipeline(val->pLibraries[i]);
+        }
+    }
+    return bufferSize;
+}
+
+static inline void vt_serialize_VkPipelineLibraryCreateInfoKHR(VkPipelineLibraryCreateInfoKHR* val, char* outputBuffer) {
+    int bufferOffset = 0;
+    *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
+    bufferOffset += 4;
+    *(uint32_t*)(outputBuffer + bufferOffset) = val->libraryCount;
+    bufferOffset += 4;
+
+    if (val->pLibraries) {
+        *(int*)(outputBuffer + bufferOffset) = val->libraryCount;
+        bufferOffset += 4;
+        for (int i = 0; i < val->libraryCount; i++) {
+#ifdef VT_SERVER
+            vt_serialize_VkPipeline(val->pLibraries[i], outputBuffer + bufferOffset);
+#else
+            VkObject* librariesObject = VkObject_fromHandle(val->pLibraries[i]);
+            vt_serialize_VkPipeline((VkPipeline)&librariesObject->id, outputBuffer + bufferOffset);
+#endif
+            bufferOffset += vt_sizeof_VkPipeline(val->pLibraries[i]);
+        }
+    }
+    else {
+        *(int*)(outputBuffer + bufferOffset) = 0;
+        bufferOffset += 4;
+    }
+}
+
+static inline void vt_unserialize_VkPipelineLibraryCreateInfoKHR(VkPipelineLibraryCreateInfoKHR* val, char* inputBuffer, MemoryPool* memoryPool) {
+    int bufferOffset = 0;
+    val->sType = *(VkStructureType*)(inputBuffer + bufferOffset);
+    bufferOffset += 4;
+#ifdef VT_SERVER
+    val->pNext = NULL;
+#endif
+    val->libraryCount = *(uint32_t*)(inputBuffer + bufferOffset);
+    bufferOffset += 4;
+
+    int dataSize4 = *(int*)(inputBuffer + bufferOffset);
+    bufferOffset += 4;
+    if (dataSize4 > 0) {
+        VkPipeline* arrValues = mp_alloc(memoryPool, dataSize4 * sizeof(VkPipeline));
+        for (int i = 0; i < dataSize4; i++) {
+            uint64_t librariesId;
+            vt_unserialize_VkPipeline((VkPipeline)&librariesId, inputBuffer + bufferOffset, memoryPool);
+            if (arrValues) {
+#ifdef VT_SERVER
+                arrValues[i] = VkObject_fromId(librariesId);
+#else
+                VkObject* librariesObject = VkObject_create(VK_OBJECT_TYPE_PIPELINE, librariesId);
+                arrValues[i] = VkObject_toHandle(librariesObject);
+#endif
+                bufferOffset += vt_sizeof_VkPipeline(arrValues[i]);
+            }
+            else bufferOffset += vt_sizeof_VkPipeline(VK_NULL_HANDLE);
+        }
+        val->pLibraries = arrValues;
+    }
+    else val->pLibraries = NULL;
+}
+
 static inline int vt_sizeof_VkBufferMemoryBarrier2(VkBufferMemoryBarrier2* val) {
     int bufferSize = 60;
     bufferSize += vt_sizeof_VkBuffer(val->buffer);
@@ -22762,6 +22831,11 @@ static inline int vt_sizeof_VkGraphicsPipelineCreateInfo(VkGraphicsPipelineCreat
                 bufferSize += vt_sizeof_VkPipelineCreationFeedbackCreateInfo((VkPipelineCreationFeedbackCreateInfo*)pNext);
                 break;
             }
+            case VK_STRUCTURE_TYPE_PIPELINE_LIBRARY_CREATE_INFO_KHR: {
+                bufferSize += 4;
+                bufferSize += vt_sizeof_VkPipelineLibraryCreateInfoKHR((VkPipelineLibraryCreateInfoKHR*)pNext);
+                break;
+            }
             case VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO: {
                 bufferSize += 4;
                 bufferSize += vt_sizeof_VkPipelineRenderingCreateInfo((VkPipelineRenderingCreateInfo*)pNext);
@@ -22823,6 +22897,14 @@ static inline void vt_serialize_VkGraphicsPipelineCreateInfo(VkGraphicsPipelineC
                     *(int*)(outputBuffer + bufferOffset) = itemSize;
                     bufferOffset += 4;
                     vt_serialize_VkPipelineCreationFeedbackCreateInfo((VkPipelineCreationFeedbackCreateInfo*)pNext, outputBuffer + bufferOffset);
+                    bufferOffset += itemSize;
+                    break;
+                }
+                case VK_STRUCTURE_TYPE_PIPELINE_LIBRARY_CREATE_INFO_KHR: {
+                    int itemSize = vt_sizeof_VkPipelineLibraryCreateInfoKHR((VkPipelineLibraryCreateInfoKHR*)pNext);
+                    *(int*)(outputBuffer + bufferOffset) = itemSize;
+                    bufferOffset += 4;
+                    vt_serialize_VkPipelineLibraryCreateInfoKHR((VkPipelineLibraryCreateInfoKHR*)pNext, outputBuffer + bufferOffset);
                     bufferOffset += itemSize;
                     break;
                 }
@@ -23038,6 +23120,22 @@ static inline void vt_unserialize_VkGraphicsPipelineCreateInfo(VkGraphicsPipelin
                     VkPipelineCreationFeedbackCreateInfo* item = !pNextIsNULL ? findNextVkStructure(val->pNext, VK_STRUCTURE_TYPE_PIPELINE_CREATION_FEEDBACK_CREATE_INFO) : NULL;
                     if (!item) item = mp_alloc(memoryPool, sizeof(VkPipelineCreationFeedbackCreateInfo));
                     vt_unserialize_VkPipelineCreationFeedbackCreateInfo(item, inputBuffer + bufferOffset, memoryPool);
+                    bufferOffset += itemSize;
+
+                    if (pNextIsNULL) {
+                        item->pNext = pNext;
+                        pNext = item;
+                    }
+                }
+                break;
+            }
+            case VK_STRUCTURE_TYPE_PIPELINE_LIBRARY_CREATE_INFO_KHR: {
+                int itemSize = *(int*)(inputBuffer + bufferOffset);
+                bufferOffset += 4;
+                if (itemSize > 0) {
+                    VkPipelineLibraryCreateInfoKHR* item = !pNextIsNULL ? findNextVkStructure(val->pNext, VK_STRUCTURE_TYPE_PIPELINE_LIBRARY_CREATE_INFO_KHR) : NULL;
+                    if (!item) item = mp_alloc(memoryPool, sizeof(VkPipelineLibraryCreateInfoKHR));
+                    vt_unserialize_VkPipelineLibraryCreateInfoKHR(item, inputBuffer + bufferOffset, memoryPool);
                     bufferOffset += itemSize;
 
                     if (pNextIsNULL) {

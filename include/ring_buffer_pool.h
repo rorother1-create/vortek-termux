@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 
-#include "winlator.h"
+#include "common.h"
 #include "ring_buffer.h"
 #include "time_utils.h"
 

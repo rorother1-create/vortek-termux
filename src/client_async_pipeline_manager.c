@@ -1,4 +1,4 @@
-#include "async_pipeline_manager.h"
+#include "client_async_pipeline_manager.h"
 
 VkResult AsyncPipelineManager_waitForCreation(ringid_t ringId, int pipelineCount, VkPipeline* pPipelines) {
     int bufferSize = sizeof(VkResult) + pipelineCount * VK_HANDLE_BYTE_COUNT;

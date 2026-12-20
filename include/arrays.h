@@ -1,5 +1,5 @@
-#ifndef WINLATOR_ARRAYS_H
-#define WINLATOR_ARRAYS_H
+#ifndef VORTEK_ARRAYS_H
+#define VORTEK_ARRAYS_H
 
 #include <malloc.h>
 #include <stdbool.h>

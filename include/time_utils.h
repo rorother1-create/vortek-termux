@@ -1,5 +1,5 @@
-#ifndef WINLATOR_TIME_UTILS_H
-#define WINLATOR_TIME_UTILS_H
+#ifndef VORTEK_TIME_UTILS_H
+#define VORTEK_TIME_UTILS_H
 
 #include <sys/time.h>
 

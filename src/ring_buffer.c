@@ -24,12 +24,7 @@
 
 #define SEMAPHORE_WAIT_TIMEOUT_NS 16000000
 
-#ifdef __ANDROID__
-#include <android/log.h>
-#define debug_printf(...) __android_log_print(ANDROID_LOG_DEBUG, "System.out", __VA_ARGS__)
-#else
 #define debug_printf(...) fprintf(stderr, __VA_ARGS__)
-#endif
 
 void RingBuffer_setHead(RingBuffer* ring, uint32_t head) {
     atomic_store_explicit(ring->head, head, memory_order_release);

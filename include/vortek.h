@@ -1,18 +1,21 @@
 #define HEADER_SIZE 8
 #define DEVICE_NAME "Vortek (%s)"
-#define ENABLE_VALIDATION_LAYER 0 // FIXME set to 0 and remove libVkLayer_khronos_validation.so from jniLibs
+#define ENABLE_VALIDATION_LAYER 0
 #define DEBUG_MODE 0 // FIXME set to 0
 #define MEMORY_POOL_MAX_SIZE 65536
 #define SERVER_RING_BUFFER_SIZE 4194304
 #define CLIENT_RING_BUFFER_SIZE 262144
-#define VORTEK_SERVER_PATH "/data/data/com.winlator/files/rootfs/tmp/.vortek/V0"
+#ifndef VORTEK_PREFIX
+#define VORTEK_PREFIX "/data/data/com.termux/files/usr"
+#endif
+#define VORTEK_TMPDIR_DEFAULT VORTEK_PREFIX "/tmp"   /* used when $TMPDIR is not set */
 #define VK_HANDLE_BYTE_COUNT 8
 #define THREAD_POOL_NUM_THREADS 8
 #define SWAPCHAIN_STATUS_SUBOPTIMAL (1u<<3)
 
-#include "winlator.h"
+#include "common.h"
 
-#ifdef __ANDROID__
+#ifdef VORTEK_SERVER_BUILD
 #define VT_SERVER 1
 #define VK_NO_PROTOTYPES 1
 #endif
@@ -119,21 +122,9 @@ typedef struct VkContext VkContext;
 
 #ifdef VT_SERVER
 
-#include <jni.h>
-#include <android/log.h>
-
+#include "server_platform.h"   // WindowSystem: the X11 connection used to present frames
 #include "resource_memory.h"
 #include "shader_inspector.h"
-
-typedef struct JMethods {
-    JavaVM* jvm;
-    JNIEnv* env;
-    jobject obj;
-    jmethodID getWindowWidth;
-    jmethodID getWindowHeight;
-    jmethodID getWindowHardwareBuffer;
-    jmethodID updateWindowContent;
-} JMethods;
 
 #else // VT_SERVER
 

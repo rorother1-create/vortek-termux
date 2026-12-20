@@ -1,5 +1,5 @@
-#ifndef WINLATOR_THREAD_POOL_H
-#define WINLATOR_THREAD_POOL_H
+#ifndef VORTEK_THREAD_POOL_H
+#define VORTEK_THREAD_POOL_H
 
 #include <pthread.h>
 

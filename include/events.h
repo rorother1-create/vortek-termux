@@ -1,11 +1,14 @@
-#ifndef WINLATOR_EVENTS_H
-#define WINLATOR_EVENTS_H
+#ifndef VORTEK_EVENTS_H
+#define VORTEK_EVENTS_H
 
 #include <stdbool.h>
 #include <stdatomic.h>
 #include <poll.h>
 #include <errno.h>
-#include <threads.h>
+#include <sched.h>
+#include <unistd.h>
+#include <stdint.h>
+#include <time.h>
 #include <sys/eventfd.h>
 #include <sys/syscall.h>
 #include <linux/futex.h>
@@ -91,13 +94,19 @@ static inline int waitForEvents(int* fds, int numFds, bool waitAll, int timeoutM
 }
 
 static inline uint32_t busyWait(uint32_t iter) {
+#if defined(__aarch64__) || defined(__arm__)
 #define CPU_PAUSE() __asm__ __volatile__("yield" : : : "memory")
+#elif defined(__x86_64__) || defined(__i386__)
+#define CPU_PAUSE() __asm__ __volatile__("pause" : : : "memory")
+#else
+#define CPU_PAUSE() __asm__ __volatile__("" : : : "memory")
+#endif
     iter++;
     if (iter < BUSY_WAIT_MAX_CPU_PAUSE_ITER) {
         CPU_PAUSE();
     }
     else if (iter < BUSY_WAIT_MAX_THRD_YIELD_ITER) {
-        thrd_yield();
+        sched_yield();
     }
     else {
         uint32_t delayUs = (iter - BUSY_WAIT_MAX_THRD_YIELD_ITER) * 10;
