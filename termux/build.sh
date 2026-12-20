@@ -5,7 +5,9 @@ PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
 cd "$(dirname "$0")/.."
 
 pkg update -y
-pkg install -y git clang meson ninja pkg-config procps x11-repo
+pkg install -y git clang ninja pkg-config procps x11-repo python-pip
+
+pip install meson
 # libx11 + xorgproto: only vortek-server needs them (Xlib). The Vulkan headers are vendored in
 # include/vulkan, so the vulkan-headers package is not needed to build.
 pkg install -y libx11 xorgproto termux-x11-nightly
