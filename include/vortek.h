@@ -1,5 +1,5 @@
 #define HEADER_SIZE 8
-#define DEVICE_NAME "Vortek (%s)"
+#define DEVICE_NAME "Vortek (%.*s)"   /* name is cut to fit VK_MAX_PHYSICAL_DEVICE_NAME_SIZE */
 #define ENABLE_VALIDATION_LAYER 0
 #define DEBUG_MODE 0 // FIXME set to 0
 #define MEMORY_POOL_MAX_SIZE 65536
@@ -150,10 +150,10 @@ extern RingBuffer* clientRing;
 extern RingBufferPool globalRingPool[RING_POOL_ARRAY_LEN];
 #endif
 
-static inline void* findNextVkStructure(void* pNext, VkStructureType type) {
+static inline void* findNextVkStructure(const void* pNext, VkStructureType type) {
     while (pNext) {
-        VkBaseOutStructure* curr = pNext;
-        if (curr->sType == type) return pNext;
+        const VkBaseOutStructure* curr = pNext;
+        if (curr->sType == type) return (void*)pNext;   // callers get the (mutable) structure back, as before
         pNext = curr->pNext;
     }
 

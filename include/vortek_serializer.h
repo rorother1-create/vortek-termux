@@ -114,11 +114,11 @@ static inline void vt_unserialize_VkHandle(void* val, char* inputBuffer, MemoryP
 #define vt_serialize_VkSwapchainKHR vt_serialize_VkHandle
 #define vt_unserialize_VkSwapchainKHR vt_unserialize_VkHandle
 
-static inline int vt_sizeof_VkExtent3D(VkExtent3D* val) {
+static inline int vt_sizeof_VkExtent3D(const VkExtent3D* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkExtent3D(VkExtent3D* val, char* outputBuffer) {
+static inline void vt_serialize_VkExtent3D(const VkExtent3D* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->width;
     bufferOffset += 4;
@@ -138,11 +138,11 @@ static inline void vt_unserialize_VkExtent3D(VkExtent3D* val, char* inputBuffer,
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkOffset3D(VkOffset3D* val) {
+static inline int vt_sizeof_VkOffset3D(const VkOffset3D* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkOffset3D(VkOffset3D* val, char* outputBuffer) {
+static inline void vt_serialize_VkOffset3D(const VkOffset3D* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(int32_t*)(outputBuffer + bufferOffset) = val->x;
     bufferOffset += 4;
@@ -162,11 +162,11 @@ static inline void vt_unserialize_VkOffset3D(VkOffset3D* val, char* inputBuffer,
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkImageSubresourceLayers(VkImageSubresourceLayers* val) {
+static inline int vt_sizeof_VkImageSubresourceLayers(const VkImageSubresourceLayers* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkImageSubresourceLayers(VkImageSubresourceLayers* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageSubresourceLayers(const VkImageSubresourceLayers* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkImageAspectFlags*)(outputBuffer + bufferOffset) = val->aspectMask;
     bufferOffset += 4;
@@ -190,7 +190,7 @@ static inline void vt_unserialize_VkImageSubresourceLayers(VkImageSubresourceLay
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkImageResolve2(VkImageResolve2* val) {
+static inline int vt_sizeof_VkImageResolve2(const VkImageResolve2* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkImageSubresourceLayers(&val->srcSubresource);
     bufferSize += vt_sizeof_VkOffset3D(&val->srcOffset);
@@ -200,7 +200,7 @@ static inline int vt_sizeof_VkImageResolve2(VkImageResolve2* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageResolve2(VkImageResolve2* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageResolve2(const VkImageResolve2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -235,7 +235,7 @@ static inline void vt_unserialize_VkImageResolve2(VkImageResolve2* val, char* in
     bufferOffset += vt_sizeof_VkExtent3D(&val->extent);
 }
 
-static inline int vt_sizeof_VkBufferImageCopy2(VkBufferImageCopy2* val) {
+static inline int vt_sizeof_VkBufferImageCopy2(const VkBufferImageCopy2* val) {
     int bufferSize = 20;
     bufferSize += vt_sizeof_VkImageSubresourceLayers(&val->imageSubresource);
     bufferSize += vt_sizeof_VkOffset3D(&val->imageOffset);
@@ -243,7 +243,7 @@ static inline int vt_sizeof_VkBufferImageCopy2(VkBufferImageCopy2* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkBufferImageCopy2(VkBufferImageCopy2* val, char* outputBuffer) {
+static inline void vt_serialize_VkBufferImageCopy2(const VkBufferImageCopy2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -282,7 +282,7 @@ static inline void vt_unserialize_VkBufferImageCopy2(VkBufferImageCopy2* val, ch
     bufferOffset += vt_sizeof_VkExtent3D(&val->imageExtent);
 }
 
-static inline int vt_sizeof_VkImageBlit2(VkImageBlit2* val) {
+static inline int vt_sizeof_VkImageBlit2(const VkImageBlit2* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkImageSubresourceLayers(&val->srcSubresource);
     bufferSize += 2 * vt_sizeof_VkOffset3D(&val->srcOffsets[0]);
@@ -291,7 +291,7 @@ static inline int vt_sizeof_VkImageBlit2(VkImageBlit2* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageBlit2(VkImageBlit2* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageBlit2(const VkImageBlit2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -314,15 +314,15 @@ static inline void vt_unserialize_VkImageBlit2(VkImageBlit2* val, char* inputBuf
 #endif
     vt_unserialize_VkImageSubresourceLayers(&val->srcSubresource, inputBuffer + bufferOffset, memoryPool);
     bufferOffset += vt_sizeof_VkImageSubresourceLayers(&val->srcSubresource);
-    memcpy(val->srcOffsets, inputBuffer + bufferOffset, 2 * vt_sizeof_VkOffset3D(&val->srcOffsets[0]));
+    memcpy((void*)val->srcOffsets, inputBuffer + bufferOffset, 2 * vt_sizeof_VkOffset3D(&val->srcOffsets[0]));
     bufferOffset += 2 * vt_sizeof_VkOffset3D(&val->srcOffsets[0]);
     vt_unserialize_VkImageSubresourceLayers(&val->dstSubresource, inputBuffer + bufferOffset, memoryPool);
     bufferOffset += vt_sizeof_VkImageSubresourceLayers(&val->dstSubresource);
-    memcpy(val->dstOffsets, inputBuffer + bufferOffset, 2 * vt_sizeof_VkOffset3D(&val->dstOffsets[0]));
+    memcpy((void*)val->dstOffsets, inputBuffer + bufferOffset, 2 * vt_sizeof_VkOffset3D(&val->dstOffsets[0]));
     bufferOffset += 2 * vt_sizeof_VkOffset3D(&val->dstOffsets[0]);
 }
 
-static inline int vt_sizeof_VkImageCopy2(VkImageCopy2* val) {
+static inline int vt_sizeof_VkImageCopy2(const VkImageCopy2* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkImageSubresourceLayers(&val->srcSubresource);
     bufferSize += vt_sizeof_VkOffset3D(&val->srcOffset);
@@ -332,7 +332,7 @@ static inline int vt_sizeof_VkImageCopy2(VkImageCopy2* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageCopy2(VkImageCopy2* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageCopy2(const VkImageCopy2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -367,11 +367,11 @@ static inline void vt_unserialize_VkImageCopy2(VkImageCopy2* val, char* inputBuf
     bufferOffset += vt_sizeof_VkExtent3D(&val->extent);
 }
 
-static inline int vt_sizeof_VkBufferCopy2(VkBufferCopy2* val) {
+static inline int vt_sizeof_VkBufferCopy2(const VkBufferCopy2* val) {
     return 28;
 }
 
-static inline void vt_serialize_VkBufferCopy2(VkBufferCopy2* val, char* outputBuffer) {
+static inline void vt_serialize_VkBufferCopy2(const VkBufferCopy2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -398,13 +398,13 @@ static inline void vt_unserialize_VkBufferCopy2(VkBufferCopy2* val, char* inputB
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkCommandBufferInheritanceRenderingInfo(VkCommandBufferInheritanceRenderingInfo* val) {
+static inline int vt_sizeof_VkCommandBufferInheritanceRenderingInfo(const VkCommandBufferInheritanceRenderingInfo* val) {
     int bufferSize = 32;
     bufferSize += val->pColorAttachmentFormats ? val->colorAttachmentCount * 4 : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkCommandBufferInheritanceRenderingInfo(VkCommandBufferInheritanceRenderingInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkCommandBufferInheritanceRenderingInfo(const VkCommandBufferInheritanceRenderingInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -452,7 +452,7 @@ static inline void vt_unserialize_VkCommandBufferInheritanceRenderingInfo(VkComm
     bufferOffset += 4;
     if (dataSize6 > 0) {
         VkFormat* arrValues = mp_alloc(memoryPool, dataSize6 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize6 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize6 * 4);
         bufferOffset += dataSize6 * 4;
         val->pColorAttachmentFormats = arrValues;
     }
@@ -465,11 +465,11 @@ static inline void vt_unserialize_VkCommandBufferInheritanceRenderingInfo(VkComm
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkCommandBufferInheritanceConditionalRenderingInfoEXT(VkCommandBufferInheritanceConditionalRenderingInfoEXT* val) {
+static inline int vt_sizeof_VkCommandBufferInheritanceConditionalRenderingInfoEXT(const VkCommandBufferInheritanceConditionalRenderingInfoEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkCommandBufferInheritanceConditionalRenderingInfoEXT(VkCommandBufferInheritanceConditionalRenderingInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkCommandBufferInheritanceConditionalRenderingInfoEXT(const VkCommandBufferInheritanceConditionalRenderingInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -488,9 +488,9 @@ static inline void vt_unserialize_VkCommandBufferInheritanceConditionalRendering
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkCommandBufferInheritanceInfo(VkCommandBufferInheritanceInfo* val) {
+static inline int vt_sizeof_VkCommandBufferInheritanceInfo(const VkCommandBufferInheritanceInfo* val) {
     int bufferSize = 20;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -523,12 +523,12 @@ static inline int vt_sizeof_VkCommandBufferInheritanceInfo(VkCommandBufferInheri
     return bufferSize;
 }
 
-static inline void vt_serialize_VkCommandBufferInheritanceInfo(VkCommandBufferInheritanceInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkCommandBufferInheritanceInfo(const VkCommandBufferInheritanceInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -681,11 +681,11 @@ static inline void vt_unserialize_VkCommandBufferInheritanceInfo(VkCommandBuffer
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkAttachmentReference(VkAttachmentReference* val) {
+static inline int vt_sizeof_VkAttachmentReference(const VkAttachmentReference* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkAttachmentReference(VkAttachmentReference* val, char* outputBuffer) {
+static inline void vt_serialize_VkAttachmentReference(const VkAttachmentReference* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->attachment;
     bufferOffset += 4;
@@ -701,11 +701,11 @@ static inline void vt_unserialize_VkAttachmentReference(VkAttachmentReference* v
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSubpassDependency(VkSubpassDependency* val) {
+static inline int vt_sizeof_VkSubpassDependency(const VkSubpassDependency* val) {
     return 28;
 }
 
-static inline void vt_serialize_VkSubpassDependency(VkSubpassDependency* val, char* outputBuffer) {
+static inline void vt_serialize_VkSubpassDependency(const VkSubpassDependency* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->srcSubpass;
     bufferOffset += 4;
@@ -741,7 +741,7 @@ static inline void vt_unserialize_VkSubpassDependency(VkSubpassDependency* val, 
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSubpassDescription(VkSubpassDescription* val) {
+static inline int vt_sizeof_VkSubpassDescription(const VkSubpassDescription* val) {
     int bufferSize = 40;
     if (val->pInputAttachments) {
         int arrSize = val->inputAttachmentCount ? val->inputAttachmentCount : 0;
@@ -769,7 +769,7 @@ static inline int vt_sizeof_VkSubpassDescription(VkSubpassDescription* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSubpassDescription(VkSubpassDescription* val, char* outputBuffer) {
+static inline void vt_serialize_VkSubpassDescription(const VkSubpassDescription* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkSubpassDescriptionFlags*)(outputBuffer + bufferOffset) = val->flags;
     bufferOffset += 4;
@@ -921,7 +921,7 @@ static inline void vt_unserialize_VkSubpassDescription(VkSubpassDescription* val
     bufferOffset += 4;
     if (dataSize8 > 0) {
         val->pDepthStencilAttachment = mp_alloc(memoryPool, sizeof(VkAttachmentReference));
-        vt_unserialize_VkAttachmentReference(val->pDepthStencilAttachment, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkAttachmentReference((VkAttachmentReference*)val->pDepthStencilAttachment, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize8;
     }
     else val->pDepthStencilAttachment = NULL;
@@ -932,18 +932,18 @@ static inline void vt_unserialize_VkSubpassDescription(VkSubpassDescription* val
     bufferOffset += 4;
     if (dataSize10 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize10 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize10 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize10 * 4);
         bufferOffset += dataSize10 * 4;
         val->pPreserveAttachments = arrValues;
     }
     else val->pPreserveAttachments = NULL;
 }
 
-static inline int vt_sizeof_VkAttachmentDescription(VkAttachmentDescription* val) {
+static inline int vt_sizeof_VkAttachmentDescription(const VkAttachmentDescription* val) {
     return 36;
 }
 
-static inline void vt_serialize_VkAttachmentDescription(VkAttachmentDescription* val, char* outputBuffer) {
+static inline void vt_serialize_VkAttachmentDescription(const VkAttachmentDescription* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkAttachmentDescriptionFlags*)(outputBuffer + bufferOffset) = val->flags;
     bufferOffset += 4;
@@ -987,13 +987,13 @@ static inline void vt_unserialize_VkAttachmentDescription(VkAttachmentDescriptio
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkDescriptorBufferInfo(VkDescriptorBufferInfo* val) {
+static inline int vt_sizeof_VkDescriptorBufferInfo(const VkDescriptorBufferInfo* val) {
     int bufferSize = 16;
     bufferSize += vt_sizeof_VkBuffer(val->buffer);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDescriptorBufferInfo(VkDescriptorBufferInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDescriptorBufferInfo(const VkDescriptorBufferInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
 
 #ifdef VT_SERVER
@@ -1027,14 +1027,14 @@ static inline void vt_unserialize_VkDescriptorBufferInfo(VkDescriptorBufferInfo*
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkDescriptorImageInfo(VkDescriptorImageInfo* val) {
+static inline int vt_sizeof_VkDescriptorImageInfo(const VkDescriptorImageInfo* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkSampler(val->sampler);
     bufferSize += vt_sizeof_VkImageView(val->imageView);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDescriptorImageInfo(VkDescriptorImageInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDescriptorImageInfo(const VkDescriptorImageInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
 
 #ifdef VT_SERVER
@@ -1082,11 +1082,11 @@ static inline void vt_unserialize_VkDescriptorImageInfo(VkDescriptorImageInfo* v
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkDescriptorPoolSize(VkDescriptorPoolSize* val) {
+static inline int vt_sizeof_VkDescriptorPoolSize(const VkDescriptorPoolSize* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkDescriptorPoolSize(VkDescriptorPoolSize* val, char* outputBuffer) {
+static inline void vt_serialize_VkDescriptorPoolSize(const VkDescriptorPoolSize* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkDescriptorType*)(outputBuffer + bufferOffset) = val->type;
     bufferOffset += 4;
@@ -1102,7 +1102,7 @@ static inline void vt_unserialize_VkDescriptorPoolSize(VkDescriptorPoolSize* val
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkDescriptorSetLayoutBinding(VkDescriptorSetLayoutBinding* val) {
+static inline int vt_sizeof_VkDescriptorSetLayoutBinding(const VkDescriptorSetLayoutBinding* val) {
     int bufferSize = 20;
     if (val->pImmutableSamplers) {
         for (int i = 0; i < val->descriptorCount; i++) {
@@ -1112,7 +1112,7 @@ static inline int vt_sizeof_VkDescriptorSetLayoutBinding(VkDescriptorSetLayoutBi
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDescriptorSetLayoutBinding(VkDescriptorSetLayoutBinding* val, char* outputBuffer) {
+static inline void vt_serialize_VkDescriptorSetLayoutBinding(const VkDescriptorSetLayoutBinding* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->binding;
     bufferOffset += 4;
@@ -1176,11 +1176,11 @@ static inline void vt_unserialize_VkDescriptorSetLayoutBinding(VkDescriptorSetLa
     else val->pImmutableSamplers = NULL;
 }
 
-static inline int vt_sizeof_VkSpecializationMapEntry(VkSpecializationMapEntry* val) {
+static inline int vt_sizeof_VkSpecializationMapEntry(const VkSpecializationMapEntry* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkSpecializationMapEntry(VkSpecializationMapEntry* val, char* outputBuffer) {
+static inline void vt_serialize_VkSpecializationMapEntry(const VkSpecializationMapEntry* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->constantID;
     bufferOffset += 4;
@@ -1200,11 +1200,11 @@ static inline void vt_unserialize_VkSpecializationMapEntry(VkSpecializationMapEn
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkImageSubresource(VkImageSubresource* val) {
+static inline int vt_sizeof_VkImageSubresource(const VkImageSubresource* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkImageSubresource(VkImageSubresource* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageSubresource(const VkImageSubresource* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkImageAspectFlags*)(outputBuffer + bufferOffset) = val->aspectMask;
     bufferOffset += 4;
@@ -1224,7 +1224,7 @@ static inline void vt_unserialize_VkImageSubresource(VkImageSubresource* val, ch
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSpecializationInfo(VkSpecializationInfo* val) {
+static inline int vt_sizeof_VkSpecializationInfo(const VkSpecializationInfo* val) {
     int bufferSize = 20;
     if (val->pMapEntries) {
         int arrSize = val->mapEntryCount ? val->mapEntryCount : 0;
@@ -1237,7 +1237,7 @@ static inline int vt_sizeof_VkSpecializationInfo(VkSpecializationInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSpecializationInfo(VkSpecializationInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSpecializationInfo(const VkSpecializationInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->mapEntryCount;
     bufferOffset += 4;
@@ -1300,19 +1300,19 @@ static inline void vt_unserialize_VkSpecializationInfo(VkSpecializationInfo* val
     bufferOffset += 4;
     if (dataSize4 > 0) {
         val->pData = mp_alloc(memoryPool, dataSize4);
-        memcpy(val->pData, inputBuffer + bufferOffset, dataSize4);
+        memcpy((void*)val->pData, inputBuffer + bufferOffset, dataSize4);
         bufferOffset += dataSize4;
     }
     else val->pData = NULL;
 }
 
-static inline int vt_sizeof_VkPipelineShaderStageModuleIdentifierCreateInfoEXT(VkPipelineShaderStageModuleIdentifierCreateInfoEXT* val) {
+static inline int vt_sizeof_VkPipelineShaderStageModuleIdentifierCreateInfoEXT(const VkPipelineShaderStageModuleIdentifierCreateInfoEXT* val) {
     int bufferSize = 12;
     bufferSize += val->pIdentifier ? val->identifierSize * 1 : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineShaderStageModuleIdentifierCreateInfoEXT(VkPipelineShaderStageModuleIdentifierCreateInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineShaderStageModuleIdentifierCreateInfoEXT(const VkPipelineShaderStageModuleIdentifierCreateInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -1346,18 +1346,18 @@ static inline void vt_unserialize_VkPipelineShaderStageModuleIdentifierCreateInf
     bufferOffset += 4;
     if (dataSize4 > 0) {
         uint8_t* arrValues = mp_alloc(memoryPool, dataSize4 * 1);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize4 * 1);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize4 * 1);
         bufferOffset += dataSize4 * 1;
         val->pIdentifier = arrValues;
     }
     else val->pIdentifier = NULL;
 }
 
-static inline int vt_sizeof_VkPipelineShaderStageRequiredSubgroupSizeCreateInfo(VkPipelineShaderStageRequiredSubgroupSizeCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineShaderStageRequiredSubgroupSizeCreateInfo(const VkPipelineShaderStageRequiredSubgroupSizeCreateInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPipelineShaderStageRequiredSubgroupSizeCreateInfo(VkPipelineShaderStageRequiredSubgroupSizeCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineShaderStageRequiredSubgroupSizeCreateInfo(const VkPipelineShaderStageRequiredSubgroupSizeCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -1376,13 +1376,13 @@ static inline void vt_unserialize_VkPipelineShaderStageRequiredSubgroupSizeCreat
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkShaderModuleCreateInfo(VkShaderModuleCreateInfo* val) {
+static inline int vt_sizeof_VkShaderModuleCreateInfo(const VkShaderModuleCreateInfo* val) {
     int bufferSize = 20;
     bufferSize += val->codeSize;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkShaderModuleCreateInfo(VkShaderModuleCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkShaderModuleCreateInfo(const VkShaderModuleCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -1416,11 +1416,11 @@ static inline void vt_unserialize_VkShaderModuleCreateInfo(VkShaderModuleCreateI
     bufferOffset += dataSize5;
 }
 
-static inline int vt_sizeof_VkVertexInputBindingDivisorDescriptionKHR(VkVertexInputBindingDivisorDescriptionKHR* val) {
+static inline int vt_sizeof_VkVertexInputBindingDivisorDescriptionKHR(const VkVertexInputBindingDivisorDescriptionKHR* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkVertexInputBindingDivisorDescriptionKHR(VkVertexInputBindingDivisorDescriptionKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkVertexInputBindingDivisorDescriptionKHR(const VkVertexInputBindingDivisorDescriptionKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->binding;
     bufferOffset += 4;
@@ -1436,11 +1436,11 @@ static inline void vt_unserialize_VkVertexInputBindingDivisorDescriptionKHR(VkVe
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkVertexInputAttributeDescription(VkVertexInputAttributeDescription* val) {
+static inline int vt_sizeof_VkVertexInputAttributeDescription(const VkVertexInputAttributeDescription* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkVertexInputAttributeDescription(VkVertexInputAttributeDescription* val, char* outputBuffer) {
+static inline void vt_serialize_VkVertexInputAttributeDescription(const VkVertexInputAttributeDescription* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->location;
     bufferOffset += 4;
@@ -1464,11 +1464,11 @@ static inline void vt_unserialize_VkVertexInputAttributeDescription(VkVertexInpu
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkVertexInputBindingDescription(VkVertexInputBindingDescription* val) {
+static inline int vt_sizeof_VkVertexInputBindingDescription(const VkVertexInputBindingDescription* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkVertexInputBindingDescription(VkVertexInputBindingDescription* val, char* outputBuffer) {
+static inline void vt_serialize_VkVertexInputBindingDescription(const VkVertexInputBindingDescription* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->binding;
     bufferOffset += 4;
@@ -1488,7 +1488,7 @@ static inline void vt_unserialize_VkVertexInputBindingDescription(VkVertexInputB
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineVertexInputDivisorStateCreateInfoKHR(VkPipelineVertexInputDivisorStateCreateInfoKHR* val) {
+static inline int vt_sizeof_VkPipelineVertexInputDivisorStateCreateInfoKHR(const VkPipelineVertexInputDivisorStateCreateInfoKHR* val) {
     int bufferSize = 12;
     if (val->pVertexBindingDivisors) {
         int arrSize = val->vertexBindingDivisorCount ? val->vertexBindingDivisorCount : 0;
@@ -1500,7 +1500,7 @@ static inline int vt_sizeof_VkPipelineVertexInputDivisorStateCreateInfoKHR(VkPip
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineVertexInputDivisorStateCreateInfoKHR(VkPipelineVertexInputDivisorStateCreateInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineVertexInputDivisorStateCreateInfoKHR(const VkPipelineVertexInputDivisorStateCreateInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -1552,11 +1552,11 @@ static inline void vt_unserialize_VkPipelineVertexInputDivisorStateCreateInfoKHR
     else val->pVertexBindingDivisors = NULL;
 }
 
-static inline int vt_sizeof_VkExtent2D(VkExtent2D* val) {
+static inline int vt_sizeof_VkExtent2D(const VkExtent2D* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkExtent2D(VkExtent2D* val, char* outputBuffer) {
+static inline void vt_serialize_VkExtent2D(const VkExtent2D* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->width;
     bufferOffset += 4;
@@ -1572,11 +1572,11 @@ static inline void vt_unserialize_VkExtent2D(VkExtent2D* val, char* inputBuffer,
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkOffset2D(VkOffset2D* val) {
+static inline int vt_sizeof_VkOffset2D(const VkOffset2D* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkOffset2D(VkOffset2D* val, char* outputBuffer) {
+static inline void vt_serialize_VkOffset2D(const VkOffset2D* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(int32_t*)(outputBuffer + bufferOffset) = val->x;
     bufferOffset += 4;
@@ -1592,11 +1592,11 @@ static inline void vt_unserialize_VkOffset2D(VkOffset2D* val, char* inputBuffer,
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineTessellationDomainOriginStateCreateInfo(VkPipelineTessellationDomainOriginStateCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineTessellationDomainOriginStateCreateInfo(const VkPipelineTessellationDomainOriginStateCreateInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPipelineTessellationDomainOriginStateCreateInfo(VkPipelineTessellationDomainOriginStateCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineTessellationDomainOriginStateCreateInfo(const VkPipelineTessellationDomainOriginStateCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -1615,14 +1615,14 @@ static inline void vt_unserialize_VkPipelineTessellationDomainOriginStateCreateI
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkRect2D(VkRect2D* val) {
+static inline int vt_sizeof_VkRect2D(const VkRect2D* val) {
     int bufferSize = 0;
     bufferSize += vt_sizeof_VkOffset2D(&val->offset);
     bufferSize += vt_sizeof_VkExtent2D(&val->extent);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkRect2D(VkRect2D* val, char* outputBuffer) {
+static inline void vt_serialize_VkRect2D(const VkRect2D* val, char* outputBuffer) {
     int bufferOffset = 0;
     vt_serialize_VkOffset2D(&val->offset, outputBuffer + bufferOffset);
     bufferOffset += vt_sizeof_VkOffset2D(&val->offset);
@@ -1638,11 +1638,11 @@ static inline void vt_unserialize_VkRect2D(VkRect2D* val, char* inputBuffer, Mem
     bufferOffset += vt_sizeof_VkExtent2D(&val->extent);
 }
 
-static inline int vt_sizeof_VkViewport(VkViewport* val) {
+static inline int vt_sizeof_VkViewport(const VkViewport* val) {
     return 24;
 }
 
-static inline void vt_serialize_VkViewport(VkViewport* val, char* outputBuffer) {
+static inline void vt_serialize_VkViewport(const VkViewport* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(float*)(outputBuffer + bufferOffset) = val->x;
     bufferOffset += 4;
@@ -1674,11 +1674,11 @@ static inline void vt_unserialize_VkViewport(VkViewport* val, char* inputBuffer,
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineViewportDepthClipControlCreateInfoEXT(VkPipelineViewportDepthClipControlCreateInfoEXT* val) {
+static inline int vt_sizeof_VkPipelineViewportDepthClipControlCreateInfoEXT(const VkPipelineViewportDepthClipControlCreateInfoEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPipelineViewportDepthClipControlCreateInfoEXT(VkPipelineViewportDepthClipControlCreateInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineViewportDepthClipControlCreateInfoEXT(const VkPipelineViewportDepthClipControlCreateInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -1697,11 +1697,11 @@ static inline void vt_unserialize_VkPipelineViewportDepthClipControlCreateInfoEX
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineRasterizationProvokingVertexStateCreateInfoEXT(VkPipelineRasterizationProvokingVertexStateCreateInfoEXT* val) {
+static inline int vt_sizeof_VkPipelineRasterizationProvokingVertexStateCreateInfoEXT(const VkPipelineRasterizationProvokingVertexStateCreateInfoEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPipelineRasterizationProvokingVertexStateCreateInfoEXT(VkPipelineRasterizationProvokingVertexStateCreateInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineRasterizationProvokingVertexStateCreateInfoEXT(const VkPipelineRasterizationProvokingVertexStateCreateInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -1720,11 +1720,11 @@ static inline void vt_unserialize_VkPipelineRasterizationProvokingVertexStateCre
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineRasterizationDepthClipStateCreateInfoEXT(VkPipelineRasterizationDepthClipStateCreateInfoEXT* val) {
+static inline int vt_sizeof_VkPipelineRasterizationDepthClipStateCreateInfoEXT(const VkPipelineRasterizationDepthClipStateCreateInfoEXT* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPipelineRasterizationDepthClipStateCreateInfoEXT(VkPipelineRasterizationDepthClipStateCreateInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineRasterizationDepthClipStateCreateInfoEXT(const VkPipelineRasterizationDepthClipStateCreateInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -1747,11 +1747,11 @@ static inline void vt_unserialize_VkPipelineRasterizationDepthClipStateCreateInf
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSampleLocationEXT(VkSampleLocationEXT* val) {
+static inline int vt_sizeof_VkSampleLocationEXT(const VkSampleLocationEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkSampleLocationEXT(VkSampleLocationEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkSampleLocationEXT(const VkSampleLocationEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(float*)(outputBuffer + bufferOffset) = val->x;
     bufferOffset += 4;
@@ -1767,11 +1767,11 @@ static inline void vt_unserialize_VkSampleLocationEXT(VkSampleLocationEXT* val, 
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineRasterizationStateStreamCreateInfoEXT(VkPipelineRasterizationStateStreamCreateInfoEXT* val) {
+static inline int vt_sizeof_VkPipelineRasterizationStateStreamCreateInfoEXT(const VkPipelineRasterizationStateStreamCreateInfoEXT* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPipelineRasterizationStateStreamCreateInfoEXT(VkPipelineRasterizationStateStreamCreateInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineRasterizationStateStreamCreateInfoEXT(const VkPipelineRasterizationStateStreamCreateInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -1794,7 +1794,7 @@ static inline void vt_unserialize_VkPipelineRasterizationStateStreamCreateInfoEX
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSampleLocationsInfoEXT(VkSampleLocationsInfoEXT* val) {
+static inline int vt_sizeof_VkSampleLocationsInfoEXT(const VkSampleLocationsInfoEXT* val) {
     int bufferSize = 16;
     bufferSize += vt_sizeof_VkExtent2D(&val->sampleLocationGridSize);
     if (val->pSampleLocations) {
@@ -1807,7 +1807,7 @@ static inline int vt_sizeof_VkSampleLocationsInfoEXT(VkSampleLocationsInfoEXT* v
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSampleLocationsInfoEXT(VkSampleLocationsInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkSampleLocationsInfoEXT(const VkSampleLocationsInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -1867,11 +1867,11 @@ static inline void vt_unserialize_VkSampleLocationsInfoEXT(VkSampleLocationsInfo
     else val->pSampleLocations = NULL;
 }
 
-static inline int vt_sizeof_VkPipelineRasterizationConservativeStateCreateInfoEXT(VkPipelineRasterizationConservativeStateCreateInfoEXT* val) {
+static inline int vt_sizeof_VkPipelineRasterizationConservativeStateCreateInfoEXT(const VkPipelineRasterizationConservativeStateCreateInfoEXT* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkPipelineRasterizationConservativeStateCreateInfoEXT(VkPipelineRasterizationConservativeStateCreateInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineRasterizationConservativeStateCreateInfoEXT(const VkPipelineRasterizationConservativeStateCreateInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -1898,13 +1898,13 @@ static inline void vt_unserialize_VkPipelineRasterizationConservativeStateCreate
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineSampleLocationsStateCreateInfoEXT(VkPipelineSampleLocationsStateCreateInfoEXT* val) {
+static inline int vt_sizeof_VkPipelineSampleLocationsStateCreateInfoEXT(const VkPipelineSampleLocationsStateCreateInfoEXT* val) {
     int bufferSize = 8;
     bufferSize += vt_sizeof_VkSampleLocationsInfoEXT(&val->sampleLocationsInfo);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineSampleLocationsStateCreateInfoEXT(VkPipelineSampleLocationsStateCreateInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineSampleLocationsStateCreateInfoEXT(const VkPipelineSampleLocationsStateCreateInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -1927,11 +1927,11 @@ static inline void vt_unserialize_VkPipelineSampleLocationsStateCreateInfoEXT(Vk
     bufferOffset += vt_sizeof_VkSampleLocationsInfoEXT(&val->sampleLocationsInfo);
 }
 
-static inline int vt_sizeof_VkStencilOpState(VkStencilOpState* val) {
+static inline int vt_sizeof_VkStencilOpState(const VkStencilOpState* val) {
     return 28;
 }
 
-static inline void vt_serialize_VkStencilOpState(VkStencilOpState* val, char* outputBuffer) {
+static inline void vt_serialize_VkStencilOpState(const VkStencilOpState* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStencilOp*)(outputBuffer + bufferOffset) = val->failOp;
     bufferOffset += 4;
@@ -1967,11 +1967,11 @@ static inline void vt_unserialize_VkStencilOpState(VkStencilOpState* val, char* 
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineColorBlendAttachmentState(VkPipelineColorBlendAttachmentState* val) {
+static inline int vt_sizeof_VkPipelineColorBlendAttachmentState(const VkPipelineColorBlendAttachmentState* val) {
     return 32;
 }
 
-static inline void vt_serialize_VkPipelineColorBlendAttachmentState(VkPipelineColorBlendAttachmentState* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineColorBlendAttachmentState(const VkPipelineColorBlendAttachmentState* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkBool32*)(outputBuffer + bufferOffset) = val->blendEnable;
     bufferOffset += 4;
@@ -2011,13 +2011,13 @@ static inline void vt_unserialize_VkPipelineColorBlendAttachmentState(VkPipeline
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineColorWriteCreateInfoEXT(VkPipelineColorWriteCreateInfoEXT* val) {
+static inline int vt_sizeof_VkPipelineColorWriteCreateInfoEXT(const VkPipelineColorWriteCreateInfoEXT* val) {
     int bufferSize = 12;
     bufferSize += val->pColorWriteEnables ? val->attachmentCount * 4 : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineColorWriteCreateInfoEXT(VkPipelineColorWriteCreateInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineColorWriteCreateInfoEXT(const VkPipelineColorWriteCreateInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -2051,20 +2051,20 @@ static inline void vt_unserialize_VkPipelineColorWriteCreateInfoEXT(VkPipelineCo
     bufferOffset += 4;
     if (dataSize4 > 0) {
         VkBool32* arrValues = mp_alloc(memoryPool, dataSize4 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
         bufferOffset += dataSize4 * 4;
         val->pColorWriteEnables = arrValues;
     }
     else val->pColorWriteEnables = NULL;
 }
 
-static inline int vt_sizeof_VkPipelineDynamicStateCreateInfo(VkPipelineDynamicStateCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineDynamicStateCreateInfo(const VkPipelineDynamicStateCreateInfo* val) {
     int bufferSize = 16;
     bufferSize += val->pDynamicStates ? val->dynamicStateCount * 4 : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineDynamicStateCreateInfo(VkPipelineDynamicStateCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineDynamicStateCreateInfo(const VkPipelineDynamicStateCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -2102,16 +2102,16 @@ static inline void vt_unserialize_VkPipelineDynamicStateCreateInfo(VkPipelineDyn
     bufferOffset += 4;
     if (dataSize5 > 0) {
         VkDynamicState* arrValues = mp_alloc(memoryPool, dataSize5 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize5 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize5 * 4);
         bufferOffset += dataSize5 * 4;
         val->pDynamicStates = arrValues;
     }
     else val->pDynamicStates = NULL;
 }
 
-static inline int vt_sizeof_VkPipelineColorBlendStateCreateInfo(VkPipelineColorBlendStateCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineColorBlendStateCreateInfo(const VkPipelineColorBlendStateCreateInfo* val) {
     int bufferSize = 24;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -2145,12 +2145,12 @@ static inline int vt_sizeof_VkPipelineColorBlendStateCreateInfo(VkPipelineColorB
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineColorBlendStateCreateInfo(VkPipelineColorBlendStateCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineColorBlendStateCreateInfo(const VkPipelineColorBlendStateCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -2276,18 +2276,18 @@ static inline void vt_unserialize_VkPipelineColorBlendStateCreateInfo(VkPipeline
         val->pAttachments = arrValues;
     }
     else val->pAttachments = NULL;
-    memcpy(val->blendConstants, inputBuffer + bufferOffset, 4 * 4);
+    memcpy((void*)val->blendConstants, inputBuffer + bufferOffset, 4 * 4);
     bufferOffset += 4 * 4;
 }
 
-static inline int vt_sizeof_VkPipelineDepthStencilStateCreateInfo(VkPipelineDepthStencilStateCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineDepthStencilStateCreateInfo(const VkPipelineDepthStencilStateCreateInfo* val) {
     int bufferSize = 36;
     bufferSize += vt_sizeof_VkStencilOpState(&val->front);
     bufferSize += vt_sizeof_VkStencilOpState(&val->back);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineDepthStencilStateCreateInfo(VkPipelineDepthStencilStateCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineDepthStencilStateCreateInfo(const VkPipelineDepthStencilStateCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -2342,9 +2342,9 @@ static inline void vt_unserialize_VkPipelineDepthStencilStateCreateInfo(VkPipeli
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineMultisampleStateCreateInfo(VkPipelineMultisampleStateCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineMultisampleStateCreateInfo(const VkPipelineMultisampleStateCreateInfo* val) {
     int bufferSize = 28;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -2370,12 +2370,12 @@ static inline int vt_sizeof_VkPipelineMultisampleStateCreateInfo(VkPipelineMulti
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineMultisampleStateCreateInfo(VkPipelineMultisampleStateCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineMultisampleStateCreateInfo(const VkPipelineMultisampleStateCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -2477,9 +2477,9 @@ static inline void vt_unserialize_VkPipelineMultisampleStateCreateInfo(VkPipelin
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineRasterizationStateCreateInfo(VkPipelineRasterizationStateCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineRasterizationStateCreateInfo(const VkPipelineRasterizationStateCreateInfo* val) {
     int bufferSize = 48;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -2520,12 +2520,12 @@ static inline int vt_sizeof_VkPipelineRasterizationStateCreateInfo(VkPipelineRas
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineRasterizationStateCreateInfo(VkPipelineRasterizationStateCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineRasterizationStateCreateInfo(const VkPipelineRasterizationStateCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -2718,9 +2718,9 @@ static inline void vt_unserialize_VkPipelineRasterizationStateCreateInfo(VkPipel
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineViewportStateCreateInfo(VkPipelineViewportStateCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineViewportStateCreateInfo(const VkPipelineViewportStateCreateInfo* val) {
     int bufferSize = 24;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -2760,12 +2760,12 @@ static inline int vt_sizeof_VkPipelineViewportStateCreateInfo(VkPipelineViewport
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineViewportStateCreateInfo(VkPipelineViewportStateCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineViewportStateCreateInfo(const VkPipelineViewportStateCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -2920,9 +2920,9 @@ static inline void vt_unserialize_VkPipelineViewportStateCreateInfo(VkPipelineVi
     else val->pScissors = NULL;
 }
 
-static inline int vt_sizeof_VkPipelineTessellationStateCreateInfo(VkPipelineTessellationStateCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineTessellationStateCreateInfo(const VkPipelineTessellationStateCreateInfo* val) {
     int bufferSize = 12;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -2948,12 +2948,12 @@ static inline int vt_sizeof_VkPipelineTessellationStateCreateInfo(VkPipelineTess
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineTessellationStateCreateInfo(VkPipelineTessellationStateCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineTessellationStateCreateInfo(const VkPipelineTessellationStateCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -3038,11 +3038,11 @@ static inline void vt_unserialize_VkPipelineTessellationStateCreateInfo(VkPipeli
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineInputAssemblyStateCreateInfo(VkPipelineInputAssemblyStateCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineInputAssemblyStateCreateInfo(const VkPipelineInputAssemblyStateCreateInfo* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkPipelineInputAssemblyStateCreateInfo(VkPipelineInputAssemblyStateCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineInputAssemblyStateCreateInfo(const VkPipelineInputAssemblyStateCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -3069,9 +3069,9 @@ static inline void vt_unserialize_VkPipelineInputAssemblyStateCreateInfo(VkPipel
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineVertexInputStateCreateInfo(VkPipelineVertexInputStateCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineVertexInputStateCreateInfo(const VkPipelineVertexInputStateCreateInfo* val) {
     int bufferSize = 24;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -3111,12 +3111,12 @@ static inline int vt_sizeof_VkPipelineVertexInputStateCreateInfo(VkPipelineVerte
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineVertexInputStateCreateInfo(VkPipelineVertexInputStateCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineVertexInputStateCreateInfo(const VkPipelineVertexInputStateCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -3271,9 +3271,9 @@ static inline void vt_unserialize_VkPipelineVertexInputStateCreateInfo(VkPipelin
     else val->pVertexAttributeDescriptions = NULL;
 }
 
-static inline int vt_sizeof_VkPipelineShaderStageCreateInfo(VkPipelineShaderStageCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineShaderStageCreateInfo(const VkPipelineShaderStageCreateInfo* val) {
     int bufferSize = 20;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -3312,12 +3312,12 @@ static inline int vt_sizeof_VkPipelineShaderStageCreateInfo(VkPipelineShaderStag
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineShaderStageCreateInfo(VkPipelineShaderStageCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineShaderStageCreateInfo(const VkPipelineShaderStageCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -3504,13 +3504,13 @@ static inline void vt_unserialize_VkPipelineShaderStageCreateInfo(VkPipelineShad
     bufferOffset += 4;
     if (dataSize7 > 0) {
         val->pSpecializationInfo = mp_alloc(memoryPool, sizeof(VkSpecializationInfo));
-        vt_unserialize_VkSpecializationInfo(val->pSpecializationInfo, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkSpecializationInfo((VkSpecializationInfo*)val->pSpecializationInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize7;
     }
     else val->pSpecializationInfo = NULL;
 }
 
-static inline int vt_sizeof_VkSparseImageMemoryBind(VkSparseImageMemoryBind* val) {
+static inline int vt_sizeof_VkSparseImageMemoryBind(const VkSparseImageMemoryBind* val) {
     int bufferSize = 12;
     bufferSize += vt_sizeof_VkImageSubresource(&val->subresource);
     bufferSize += vt_sizeof_VkOffset3D(&val->offset);
@@ -3519,7 +3519,7 @@ static inline int vt_sizeof_VkSparseImageMemoryBind(VkSparseImageMemoryBind* val
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSparseImageMemoryBind(VkSparseImageMemoryBind* val, char* outputBuffer) {
+static inline void vt_serialize_VkSparseImageMemoryBind(const VkSparseImageMemoryBind* val, char* outputBuffer) {
     int bufferOffset = 0;
     vt_serialize_VkImageSubresource(&val->subresource, outputBuffer + bufferOffset);
     bufferOffset += vt_sizeof_VkImageSubresource(&val->subresource);
@@ -3565,13 +3565,13 @@ static inline void vt_unserialize_VkSparseImageMemoryBind(VkSparseImageMemoryBin
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSparseMemoryBind(VkSparseMemoryBind* val) {
+static inline int vt_sizeof_VkSparseMemoryBind(const VkSparseMemoryBind* val) {
     int bufferSize = 28;
     bufferSize += vt_sizeof_VkDeviceMemory(val->memory);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSparseMemoryBind(VkSparseMemoryBind* val, char* outputBuffer) {
+static inline void vt_serialize_VkSparseMemoryBind(const VkSparseMemoryBind* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkDeviceSize*)(outputBuffer + bufferOffset) = val->resourceOffset;
     bufferOffset += 8;
@@ -3613,7 +3613,7 @@ static inline void vt_unserialize_VkSparseMemoryBind(VkSparseMemoryBind* val, ch
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSparseImageMemoryBindInfo(VkSparseImageMemoryBindInfo* val) {
+static inline int vt_sizeof_VkSparseImageMemoryBindInfo(const VkSparseImageMemoryBindInfo* val) {
     int bufferSize = 8;
     bufferSize += vt_sizeof_VkImage(val->image);
     if (val->pBinds) {
@@ -3626,7 +3626,7 @@ static inline int vt_sizeof_VkSparseImageMemoryBindInfo(VkSparseImageMemoryBindI
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSparseImageMemoryBindInfo(VkSparseImageMemoryBindInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSparseImageMemoryBindInfo(const VkSparseImageMemoryBindInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
 
 #ifdef VT_SERVER
@@ -3689,7 +3689,7 @@ static inline void vt_unserialize_VkSparseImageMemoryBindInfo(VkSparseImageMemor
     else val->pBinds = NULL;
 }
 
-static inline int vt_sizeof_VkSparseImageOpaqueMemoryBindInfo(VkSparseImageOpaqueMemoryBindInfo* val) {
+static inline int vt_sizeof_VkSparseImageOpaqueMemoryBindInfo(const VkSparseImageOpaqueMemoryBindInfo* val) {
     int bufferSize = 8;
     bufferSize += vt_sizeof_VkImage(val->image);
     if (val->pBinds) {
@@ -3702,7 +3702,7 @@ static inline int vt_sizeof_VkSparseImageOpaqueMemoryBindInfo(VkSparseImageOpaqu
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSparseImageOpaqueMemoryBindInfo(VkSparseImageOpaqueMemoryBindInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSparseImageOpaqueMemoryBindInfo(const VkSparseImageOpaqueMemoryBindInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
 
 #ifdef VT_SERVER
@@ -3765,7 +3765,7 @@ static inline void vt_unserialize_VkSparseImageOpaqueMemoryBindInfo(VkSparseImag
     else val->pBinds = NULL;
 }
 
-static inline int vt_sizeof_VkSparseBufferMemoryBindInfo(VkSparseBufferMemoryBindInfo* val) {
+static inline int vt_sizeof_VkSparseBufferMemoryBindInfo(const VkSparseBufferMemoryBindInfo* val) {
     int bufferSize = 8;
     bufferSize += vt_sizeof_VkBuffer(val->buffer);
     if (val->pBinds) {
@@ -3778,7 +3778,7 @@ static inline int vt_sizeof_VkSparseBufferMemoryBindInfo(VkSparseBufferMemoryBin
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSparseBufferMemoryBindInfo(VkSparseBufferMemoryBindInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSparseBufferMemoryBindInfo(const VkSparseBufferMemoryBindInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
 
 #ifdef VT_SERVER
@@ -3841,11 +3841,11 @@ static inline void vt_unserialize_VkSparseBufferMemoryBindInfo(VkSparseBufferMem
     else val->pBinds = NULL;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceFeatures(VkPhysicalDeviceFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceFeatures(const VkPhysicalDeviceFeatures* val) {
     return 220;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceFeatures(VkPhysicalDeviceFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceFeatures(const VkPhysicalDeviceFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkBool32*)(outputBuffer + bufferOffset) = val->robustBufferAccess;
     bufferOffset += 4;
@@ -4073,13 +4073,13 @@ static inline void vt_unserialize_VkPhysicalDeviceFeatures(VkPhysicalDeviceFeatu
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkDeviceQueueCreateInfo(VkDeviceQueueCreateInfo* val) {
+static inline int vt_sizeof_VkDeviceQueueCreateInfo(const VkDeviceQueueCreateInfo* val) {
     int bufferSize = 20;
     bufferSize += val->pQueuePriorities ? val->queueCount * 4 : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDeviceQueueCreateInfo(VkDeviceQueueCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDeviceQueueCreateInfo(const VkDeviceQueueCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -4121,21 +4121,21 @@ static inline void vt_unserialize_VkDeviceQueueCreateInfo(VkDeviceQueueCreateInf
     bufferOffset += 4;
     if (dataSize6 > 0) {
         float* arrValues = mp_alloc(memoryPool, dataSize6 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize6 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize6 * 4);
         bufferOffset += dataSize6 * 4;
         val->pQueuePriorities = arrValues;
     }
     else val->pQueuePriorities = NULL;
 }
 
-static inline int vt_sizeof_VkApplicationInfo(VkApplicationInfo* val) {
+static inline int vt_sizeof_VkApplicationInfo(const VkApplicationInfo* val) {
     int bufferSize = 24;
     bufferSize += val->pApplicationName ? strlen(val->pApplicationName) + 1 : 0;
     bufferSize += val->pEngineName ? strlen(val->pEngineName) + 1 : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkApplicationInfo(VkApplicationInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkApplicationInfo(const VkApplicationInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -4204,11 +4204,11 @@ static inline void vt_unserialize_VkApplicationInfo(VkApplicationInfo* val, char
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineCreationFeedback(VkPipelineCreationFeedback* val) {
+static inline int vt_sizeof_VkPipelineCreationFeedback(const VkPipelineCreationFeedback* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPipelineCreationFeedback(VkPipelineCreationFeedback* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineCreationFeedback(const VkPipelineCreationFeedback* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkPipelineCreationFeedbackFlags*)(outputBuffer + bufferOffset) = val->flags;
     bufferOffset += 4;
@@ -4224,11 +4224,11 @@ static inline void vt_unserialize_VkPipelineCreationFeedback(VkPipelineCreationF
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkPushConstantRange(VkPushConstantRange* val) {
+static inline int vt_sizeof_VkPushConstantRange(const VkPushConstantRange* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPushConstantRange(VkPushConstantRange* val, char* outputBuffer) {
+static inline void vt_serialize_VkPushConstantRange(const VkPushConstantRange* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkShaderStageFlags*)(outputBuffer + bufferOffset) = val->stageFlags;
     bufferOffset += 4;
@@ -4248,13 +4248,13 @@ static inline void vt_unserialize_VkPushConstantRange(VkPushConstantRange* val, 
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSemaphoreSubmitInfo(VkSemaphoreSubmitInfo* val) {
+static inline int vt_sizeof_VkSemaphoreSubmitInfo(const VkSemaphoreSubmitInfo* val) {
     int bufferSize = 24;
     bufferSize += vt_sizeof_VkSemaphore(val->semaphore);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSemaphoreSubmitInfo(VkSemaphoreSubmitInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSemaphoreSubmitInfo(const VkSemaphoreSubmitInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -4299,13 +4299,13 @@ static inline void vt_unserialize_VkSemaphoreSubmitInfo(VkSemaphoreSubmitInfo* v
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkCommandBufferSubmitInfo(VkCommandBufferSubmitInfo* val) {
+static inline int vt_sizeof_VkCommandBufferSubmitInfo(const VkCommandBufferSubmitInfo* val) {
     int bufferSize = 8;
     bufferSize += vt_sizeof_VkCommandBuffer(val->commandBuffer);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkCommandBufferSubmitInfo(VkCommandBufferSubmitInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkCommandBufferSubmitInfo(const VkCommandBufferSubmitInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -4342,11 +4342,11 @@ static inline void vt_unserialize_VkCommandBufferSubmitInfo(VkCommandBufferSubmi
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkImageSubresourceRange(VkImageSubresourceRange* val) {
+static inline int vt_sizeof_VkImageSubresourceRange(const VkImageSubresourceRange* val) {
     return 20;
 }
 
-static inline void vt_serialize_VkImageSubresourceRange(VkImageSubresourceRange* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageSubresourceRange(const VkImageSubresourceRange* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkImageAspectFlags*)(outputBuffer + bufferOffset) = val->aspectMask;
     bufferOffset += 4;
@@ -4374,13 +4374,13 @@ static inline void vt_unserialize_VkImageSubresourceRange(VkImageSubresourceRang
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSparseImageFormatProperties(VkSparseImageFormatProperties* val) {
+static inline int vt_sizeof_VkSparseImageFormatProperties(const VkSparseImageFormatProperties* val) {
     int bufferSize = 8;
     bufferSize += vt_sizeof_VkExtent3D(&val->imageGranularity);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSparseImageFormatProperties(VkSparseImageFormatProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkSparseImageFormatProperties(const VkSparseImageFormatProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkImageAspectFlags*)(outputBuffer + bufferOffset) = val->aspectMask;
     bufferOffset += 4;
@@ -4400,11 +4400,11 @@ static inline void vt_unserialize_VkSparseImageFormatProperties(VkSparseImageFor
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkComponentMapping(VkComponentMapping* val) {
+static inline int vt_sizeof_VkComponentMapping(const VkComponentMapping* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkComponentMapping(VkComponentMapping* val, char* outputBuffer) {
+static inline void vt_serialize_VkComponentMapping(const VkComponentMapping* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkComponentSwizzle*)(outputBuffer + bufferOffset) = val->r;
     bufferOffset += 4;
@@ -4428,13 +4428,13 @@ static inline void vt_unserialize_VkComponentMapping(VkComponentMapping* val, ch
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSparseImageMemoryRequirements(VkSparseImageMemoryRequirements* val) {
+static inline int vt_sizeof_VkSparseImageMemoryRequirements(const VkSparseImageMemoryRequirements* val) {
     int bufferSize = 28;
     bufferSize += vt_sizeof_VkSparseImageFormatProperties(&val->formatProperties);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSparseImageMemoryRequirements(VkSparseImageMemoryRequirements* val, char* outputBuffer) {
+static inline void vt_serialize_VkSparseImageMemoryRequirements(const VkSparseImageMemoryRequirements* val, char* outputBuffer) {
     int bufferOffset = 0;
     vt_serialize_VkSparseImageFormatProperties(&val->formatProperties, outputBuffer + bufferOffset);
     bufferOffset += vt_sizeof_VkSparseImageFormatProperties(&val->formatProperties);
@@ -4462,11 +4462,11 @@ static inline void vt_unserialize_VkSparseImageMemoryRequirements(VkSparseImageM
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkMemoryRequirements(VkMemoryRequirements* val) {
+static inline int vt_sizeof_VkMemoryRequirements(const VkMemoryRequirements* val) {
     return 20;
 }
 
-static inline void vt_serialize_VkMemoryRequirements(VkMemoryRequirements* val, char* outputBuffer) {
+static inline void vt_serialize_VkMemoryRequirements(const VkMemoryRequirements* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkDeviceSize*)(outputBuffer + bufferOffset) = val->size;
     bufferOffset += 8;
@@ -4486,11 +4486,11 @@ static inline void vt_unserialize_VkMemoryRequirements(VkMemoryRequirements* val
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkImagePlaneMemoryRequirementsInfo(VkImagePlaneMemoryRequirementsInfo* val) {
+static inline int vt_sizeof_VkImagePlaneMemoryRequirementsInfo(const VkImagePlaneMemoryRequirementsInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkImagePlaneMemoryRequirementsInfo(VkImagePlaneMemoryRequirementsInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkImagePlaneMemoryRequirementsInfo(const VkImagePlaneMemoryRequirementsInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -4509,11 +4509,11 @@ static inline void vt_unserialize_VkImagePlaneMemoryRequirementsInfo(VkImagePlan
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkInputAttachmentAspectReference(VkInputAttachmentAspectReference* val) {
+static inline int vt_sizeof_VkInputAttachmentAspectReference(const VkInputAttachmentAspectReference* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkInputAttachmentAspectReference(VkInputAttachmentAspectReference* val, char* outputBuffer) {
+static inline void vt_serialize_VkInputAttachmentAspectReference(const VkInputAttachmentAspectReference* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->subpass;
     bufferOffset += 4;
@@ -4533,11 +4533,11 @@ static inline void vt_unserialize_VkInputAttachmentAspectReference(VkInputAttach
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkAttachmentDescriptionStencilLayout(VkAttachmentDescriptionStencilLayout* val) {
+static inline int vt_sizeof_VkAttachmentDescriptionStencilLayout(const VkAttachmentDescriptionStencilLayout* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkAttachmentDescriptionStencilLayout(VkAttachmentDescriptionStencilLayout* val, char* outputBuffer) {
+static inline void vt_serialize_VkAttachmentDescriptionStencilLayout(const VkAttachmentDescriptionStencilLayout* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -4560,11 +4560,11 @@ static inline void vt_unserialize_VkAttachmentDescriptionStencilLayout(VkAttachm
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkAttachmentReferenceStencilLayout(VkAttachmentReferenceStencilLayout* val) {
+static inline int vt_sizeof_VkAttachmentReferenceStencilLayout(const VkAttachmentReferenceStencilLayout* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkAttachmentReferenceStencilLayout(VkAttachmentReferenceStencilLayout* val, char* outputBuffer) {
+static inline void vt_serialize_VkAttachmentReferenceStencilLayout(const VkAttachmentReferenceStencilLayout* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -4583,11 +4583,11 @@ static inline void vt_unserialize_VkAttachmentReferenceStencilLayout(VkAttachmen
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkMemoryBarrier2(VkMemoryBarrier2* val) {
+static inline int vt_sizeof_VkMemoryBarrier2(const VkMemoryBarrier2* val) {
     return 36;
 }
 
-static inline void vt_serialize_VkMemoryBarrier2(VkMemoryBarrier2* val, char* outputBuffer) {
+static inline void vt_serialize_VkMemoryBarrier2(const VkMemoryBarrier2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -4618,9 +4618,9 @@ static inline void vt_unserialize_VkMemoryBarrier2(VkMemoryBarrier2* val, char* 
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkAttachmentReference2(VkAttachmentReference2* val) {
+static inline int vt_sizeof_VkAttachmentReference2(const VkAttachmentReference2* val) {
     int bufferSize = 16;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -4646,12 +4646,12 @@ static inline int vt_sizeof_VkAttachmentReference2(VkAttachmentReference2* val) 
     return bufferSize;
 }
 
-static inline void vt_serialize_VkAttachmentReference2(VkAttachmentReference2* val, char* outputBuffer) {
+static inline void vt_serialize_VkAttachmentReference2(const VkAttachmentReference2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -4740,13 +4740,13 @@ static inline void vt_unserialize_VkAttachmentReference2(VkAttachmentReference2*
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSubpassDescriptionDepthStencilResolve(VkSubpassDescriptionDepthStencilResolve* val) {
+static inline int vt_sizeof_VkSubpassDescriptionDepthStencilResolve(const VkSubpassDescriptionDepthStencilResolve* val) {
     int bufferSize = 16;
     bufferSize += val->pDepthStencilResolveAttachment ? vt_sizeof_VkAttachmentReference2(val->pDepthStencilResolveAttachment) : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSubpassDescriptionDepthStencilResolve(VkSubpassDescriptionDepthStencilResolve* val, char* outputBuffer) {
+static inline void vt_serialize_VkSubpassDescriptionDepthStencilResolve(const VkSubpassDescriptionDepthStencilResolve* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -4784,15 +4784,15 @@ static inline void vt_unserialize_VkSubpassDescriptionDepthStencilResolve(VkSubp
     bufferOffset += 4;
     if (dataSize5 > 0) {
         val->pDepthStencilResolveAttachment = mp_alloc(memoryPool, sizeof(VkAttachmentReference2));
-        vt_unserialize_VkAttachmentReference2(val->pDepthStencilResolveAttachment, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkAttachmentReference2((VkAttachmentReference2*)val->pDepthStencilResolveAttachment, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize5;
     }
     else val->pDepthStencilResolveAttachment = NULL;
 }
 
-static inline int vt_sizeof_VkSubpassDependency2(VkSubpassDependency2* val) {
+static inline int vt_sizeof_VkSubpassDependency2(const VkSubpassDependency2* val) {
     int bufferSize = 36;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -4818,12 +4818,12 @@ static inline int vt_sizeof_VkSubpassDependency2(VkSubpassDependency2* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSubpassDependency2(VkSubpassDependency2* val, char* outputBuffer) {
+static inline void vt_serialize_VkSubpassDependency2(const VkSubpassDependency2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -4932,9 +4932,9 @@ static inline void vt_unserialize_VkSubpassDependency2(VkSubpassDependency2* val
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSubpassDescription2(VkSubpassDescription2* val) {
+static inline int vt_sizeof_VkSubpassDescription2(const VkSubpassDescription2* val) {
     int bufferSize = 48;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -4983,12 +4983,12 @@ static inline int vt_sizeof_VkSubpassDescription2(VkSubpassDescription2* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSubpassDescription2(VkSubpassDescription2* val, char* outputBuffer) {
+static inline void vt_serialize_VkSubpassDescription2(const VkSubpassDescription2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -5213,7 +5213,7 @@ static inline void vt_unserialize_VkSubpassDescription2(VkSubpassDescription2* v
     bufferOffset += 4;
     if (dataSize11 > 0) {
         val->pDepthStencilAttachment = mp_alloc(memoryPool, sizeof(VkAttachmentReference2));
-        vt_unserialize_VkAttachmentReference2(val->pDepthStencilAttachment, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkAttachmentReference2((VkAttachmentReference2*)val->pDepthStencilAttachment, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize11;
     }
     else val->pDepthStencilAttachment = NULL;
@@ -5224,16 +5224,16 @@ static inline void vt_unserialize_VkSubpassDescription2(VkSubpassDescription2* v
     bufferOffset += 4;
     if (dataSize13 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize13 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize13 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize13 * 4);
         bufferOffset += dataSize13 * 4;
         val->pPreserveAttachments = arrValues;
     }
     else val->pPreserveAttachments = NULL;
 }
 
-static inline int vt_sizeof_VkAttachmentDescription2(VkAttachmentDescription2* val) {
+static inline int vt_sizeof_VkAttachmentDescription2(const VkAttachmentDescription2* val) {
     int bufferSize = 40;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -5259,12 +5259,12 @@ static inline int vt_sizeof_VkAttachmentDescription2(VkAttachmentDescription2* v
     return bufferSize;
 }
 
-static inline void vt_serialize_VkAttachmentDescription2(VkAttachmentDescription2* val, char* outputBuffer) {
+static inline void vt_serialize_VkAttachmentDescription2(const VkAttachmentDescription2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -5377,13 +5377,13 @@ static inline void vt_unserialize_VkAttachmentDescription2(VkAttachmentDescripti
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkFramebufferAttachmentImageInfo(VkFramebufferAttachmentImageInfo* val) {
+static inline int vt_sizeof_VkFramebufferAttachmentImageInfo(const VkFramebufferAttachmentImageInfo* val) {
     int bufferSize = 32;
     bufferSize += val->pViewFormats ? val->viewFormatCount * 4 : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkFramebufferAttachmentImageInfo(VkFramebufferAttachmentImageInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkFramebufferAttachmentImageInfo(const VkFramebufferAttachmentImageInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -5437,18 +5437,18 @@ static inline void vt_unserialize_VkFramebufferAttachmentImageInfo(VkFramebuffer
     bufferOffset += 4;
     if (dataSize9 > 0) {
         VkFormat* arrValues = mp_alloc(memoryPool, dataSize9 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize9 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize9 * 4);
         bufferOffset += dataSize9 * 4;
         val->pViewFormats = arrValues;
     }
     else val->pViewFormats = NULL;
 }
 
-static inline int vt_sizeof_VkMemoryHeap(VkMemoryHeap* val) {
+static inline int vt_sizeof_VkMemoryHeap(const VkMemoryHeap* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkMemoryHeap(VkMemoryHeap* val, char* outputBuffer) {
+static inline void vt_serialize_VkMemoryHeap(const VkMemoryHeap* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkDeviceSize*)(outputBuffer + bufferOffset) = val->size;
     bufferOffset += 8;
@@ -5464,11 +5464,11 @@ static inline void vt_unserialize_VkMemoryHeap(VkMemoryHeap* val, char* inputBuf
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkMemoryType(VkMemoryType* val) {
+static inline int vt_sizeof_VkMemoryType(const VkMemoryType* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkMemoryType(VkMemoryType* val, char* outputBuffer) {
+static inline void vt_serialize_VkMemoryType(const VkMemoryType* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkMemoryPropertyFlags*)(outputBuffer + bufferOffset) = val->propertyFlags;
     bufferOffset += 4;
@@ -5484,14 +5484,14 @@ static inline void vt_unserialize_VkMemoryType(VkMemoryType* val, char* inputBuf
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceMemoryProperties(VkPhysicalDeviceMemoryProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceMemoryProperties(const VkPhysicalDeviceMemoryProperties* val) {
     int bufferSize = 8;
     bufferSize += val->memoryTypeCount * vt_sizeof_VkMemoryType(&val->memoryTypes[0]);
     bufferSize += val->memoryHeapCount * vt_sizeof_VkMemoryHeap(&val->memoryHeaps[0]);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceMemoryProperties(VkPhysicalDeviceMemoryProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceMemoryProperties(const VkPhysicalDeviceMemoryProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->memoryTypeCount;
     bufferOffset += 4;
@@ -5507,22 +5507,22 @@ static inline void vt_unserialize_VkPhysicalDeviceMemoryProperties(VkPhysicalDev
     int bufferOffset = 0;
     val->memoryTypeCount = *(uint32_t*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
-    if (val->memoryTypeCount <= VK_MAX_MEMORY_TYPES) memcpy(val->memoryTypes, inputBuffer + bufferOffset, val->memoryTypeCount * vt_sizeof_VkMemoryType(&val->memoryTypes[0]));
+    if (val->memoryTypeCount <= VK_MAX_MEMORY_TYPES) memcpy((void*)val->memoryTypes, inputBuffer + bufferOffset, val->memoryTypeCount * vt_sizeof_VkMemoryType(&val->memoryTypes[0]));
     bufferOffset += val->memoryTypeCount * vt_sizeof_VkMemoryType(&val->memoryTypes[0]);
     val->memoryHeapCount = *(uint32_t*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
-    if (val->memoryHeapCount <= VK_MAX_MEMORY_HEAPS) memcpy(val->memoryHeaps, inputBuffer + bufferOffset, val->memoryHeapCount * vt_sizeof_VkMemoryHeap(&val->memoryHeaps[0]));
+    if (val->memoryHeapCount <= VK_MAX_MEMORY_HEAPS) memcpy((void*)val->memoryHeaps, inputBuffer + bufferOffset, val->memoryHeapCount * vt_sizeof_VkMemoryHeap(&val->memoryHeaps[0]));
     bufferOffset += val->memoryHeapCount * vt_sizeof_VkMemoryHeap(&val->memoryHeaps[0]);
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceMemoryBudgetPropertiesEXT(VkPhysicalDeviceMemoryBudgetPropertiesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceMemoryBudgetPropertiesEXT(const VkPhysicalDeviceMemoryBudgetPropertiesEXT* val) {
     int bufferSize = 4;
     bufferSize += VK_MAX_MEMORY_HEAPS;
     bufferSize += VK_MAX_MEMORY_HEAPS;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceMemoryBudgetPropertiesEXT(VkPhysicalDeviceMemoryBudgetPropertiesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceMemoryBudgetPropertiesEXT(const VkPhysicalDeviceMemoryBudgetPropertiesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -5539,19 +5539,19 @@ static inline void vt_unserialize_VkPhysicalDeviceMemoryBudgetPropertiesEXT(VkPh
 #ifdef VT_SERVER
     val->pNext = NULL;
 #endif
-    memcpy(val->heapBudget, inputBuffer + bufferOffset, VK_MAX_MEMORY_HEAPS);
+    memcpy((void*)val->heapBudget, inputBuffer + bufferOffset, VK_MAX_MEMORY_HEAPS);
     bufferOffset += VK_MAX_MEMORY_HEAPS;
-    memcpy(val->heapUsage, inputBuffer + bufferOffset, VK_MAX_MEMORY_HEAPS);
+    memcpy((void*)val->heapUsage, inputBuffer + bufferOffset, VK_MAX_MEMORY_HEAPS);
     bufferOffset += VK_MAX_MEMORY_HEAPS;
 }
 
-static inline int vt_sizeof_VkQueueFamilyProperties(VkQueueFamilyProperties* val) {
+static inline int vt_sizeof_VkQueueFamilyProperties(const VkQueueFamilyProperties* val) {
     int bufferSize = 12;
     bufferSize += vt_sizeof_VkExtent3D(&val->minImageTransferGranularity);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkQueueFamilyProperties(VkQueueFamilyProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkQueueFamilyProperties(const VkQueueFamilyProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkQueueFlags*)(outputBuffer + bufferOffset) = val->queueFlags;
     bufferOffset += 4;
@@ -5575,11 +5575,11 @@ static inline void vt_unserialize_VkQueueFamilyProperties(VkQueueFamilyPropertie
     bufferOffset += vt_sizeof_VkExtent3D(&val->minImageTransferGranularity);
 }
 
-static inline int vt_sizeof_VkImageStencilUsageCreateInfo(VkImageStencilUsageCreateInfo* val) {
+static inline int vt_sizeof_VkImageStencilUsageCreateInfo(const VkImageStencilUsageCreateInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkImageStencilUsageCreateInfo(VkImageStencilUsageCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageStencilUsageCreateInfo(const VkImageStencilUsageCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -5598,11 +5598,11 @@ static inline void vt_unserialize_VkImageStencilUsageCreateInfo(VkImageStencilUs
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceExternalImageFormatInfo(VkPhysicalDeviceExternalImageFormatInfo* val) {
+static inline int vt_sizeof_VkPhysicalDeviceExternalImageFormatInfo(const VkPhysicalDeviceExternalImageFormatInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceExternalImageFormatInfo(VkPhysicalDeviceExternalImageFormatInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceExternalImageFormatInfo(const VkPhysicalDeviceExternalImageFormatInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -5621,13 +5621,13 @@ static inline void vt_unserialize_VkPhysicalDeviceExternalImageFormatInfo(VkPhys
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkImageFormatProperties(VkImageFormatProperties* val) {
+static inline int vt_sizeof_VkImageFormatProperties(const VkImageFormatProperties* val) {
     int bufferSize = 20;
     bufferSize += vt_sizeof_VkExtent3D(&val->maxExtent);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageFormatProperties(VkImageFormatProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageFormatProperties(const VkImageFormatProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     vt_serialize_VkExtent3D(&val->maxExtent, outputBuffer + bufferOffset);
     bufferOffset += vt_sizeof_VkExtent3D(&val->maxExtent);
@@ -5655,11 +5655,11 @@ static inline void vt_unserialize_VkImageFormatProperties(VkImageFormatPropertie
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkSamplerYcbcrConversionImageFormatProperties(VkSamplerYcbcrConversionImageFormatProperties* val) {
+static inline int vt_sizeof_VkSamplerYcbcrConversionImageFormatProperties(const VkSamplerYcbcrConversionImageFormatProperties* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkSamplerYcbcrConversionImageFormatProperties(VkSamplerYcbcrConversionImageFormatProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkSamplerYcbcrConversionImageFormatProperties(const VkSamplerYcbcrConversionImageFormatProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -5678,11 +5678,11 @@ static inline void vt_unserialize_VkSamplerYcbcrConversionImageFormatProperties(
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkExternalMemoryProperties(VkExternalMemoryProperties* val) {
+static inline int vt_sizeof_VkExternalMemoryProperties(const VkExternalMemoryProperties* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkExternalMemoryProperties(VkExternalMemoryProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkExternalMemoryProperties(const VkExternalMemoryProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkExternalMemoryFeatureFlags*)(outputBuffer + bufferOffset) = val->externalMemoryFeatures;
     bufferOffset += 4;
@@ -5702,13 +5702,13 @@ static inline void vt_unserialize_VkExternalMemoryProperties(VkExternalMemoryPro
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkExternalImageFormatProperties(VkExternalImageFormatProperties* val) {
+static inline int vt_sizeof_VkExternalImageFormatProperties(const VkExternalImageFormatProperties* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkExternalMemoryProperties(&val->externalMemoryProperties);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkExternalImageFormatProperties(VkExternalImageFormatProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkExternalImageFormatProperties(const VkExternalImageFormatProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -5727,11 +5727,11 @@ static inline void vt_unserialize_VkExternalImageFormatProperties(VkExternalImag
     bufferOffset += vt_sizeof_VkExternalMemoryProperties(&val->externalMemoryProperties);
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceSparseProperties(VkPhysicalDeviceSparseProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceSparseProperties(const VkPhysicalDeviceSparseProperties* val) {
     return 20;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceSparseProperties(VkPhysicalDeviceSparseProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceSparseProperties(const VkPhysicalDeviceSparseProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkBool32*)(outputBuffer + bufferOffset) = val->residencyStandard2DBlockShape;
     bufferOffset += 4;
@@ -5759,7 +5759,7 @@ static inline void vt_unserialize_VkPhysicalDeviceSparseProperties(VkPhysicalDev
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceLimits(VkPhysicalDeviceLimits* val) {
+static inline int vt_sizeof_VkPhysicalDeviceLimits(const VkPhysicalDeviceLimits* val) {
     int bufferSize = 436;
     bufferSize += 3 * 4;
     bufferSize += 3 * 4;
@@ -5770,7 +5770,7 @@ static inline int vt_sizeof_VkPhysicalDeviceLimits(VkPhysicalDeviceLimits* val) 
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceLimits(VkPhysicalDeviceLimits* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceLimits(const VkPhysicalDeviceLimits* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->maxImageDimension1D;
     bufferOffset += 4;
@@ -6092,11 +6092,11 @@ static inline void vt_unserialize_VkPhysicalDeviceLimits(VkPhysicalDeviceLimits*
     bufferOffset += 4;
     val->maxComputeSharedMemorySize = *(uint32_t*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
-    memcpy(val->maxComputeWorkGroupCount, inputBuffer + bufferOffset, 3 * 4);
+    memcpy((void*)val->maxComputeWorkGroupCount, inputBuffer + bufferOffset, 3 * 4);
     bufferOffset += 3 * 4;
     val->maxComputeWorkGroupInvocations = *(uint32_t*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
-    memcpy(val->maxComputeWorkGroupSize, inputBuffer + bufferOffset, 3 * 4);
+    memcpy((void*)val->maxComputeWorkGroupSize, inputBuffer + bufferOffset, 3 * 4);
     bufferOffset += 3 * 4;
     val->subPixelPrecisionBits = *(uint32_t*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
@@ -6114,9 +6114,9 @@ static inline void vt_unserialize_VkPhysicalDeviceLimits(VkPhysicalDeviceLimits*
     bufferOffset += 4;
     val->maxViewports = *(uint32_t*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
-    memcpy(val->maxViewportDimensions, inputBuffer + bufferOffset, 2 * 4);
+    memcpy((void*)val->maxViewportDimensions, inputBuffer + bufferOffset, 2 * 4);
     bufferOffset += 2 * 4;
-    memcpy(val->viewportBoundsRange, inputBuffer + bufferOffset, 2 * 4);
+    memcpy((void*)val->viewportBoundsRange, inputBuffer + bufferOffset, 2 * 4);
     bufferOffset += 2 * 4;
     val->viewportSubPixelBits = *(uint32_t*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
@@ -6182,9 +6182,9 @@ static inline void vt_unserialize_VkPhysicalDeviceLimits(VkPhysicalDeviceLimits*
     bufferOffset += 4;
     val->discreteQueuePriorities = *(uint32_t*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
-    memcpy(val->pointSizeRange, inputBuffer + bufferOffset, 2 * 4);
+    memcpy((void*)val->pointSizeRange, inputBuffer + bufferOffset, 2 * 4);
     bufferOffset += 2 * 4;
-    memcpy(val->lineWidthRange, inputBuffer + bufferOffset, 2 * 4);
+    memcpy((void*)val->lineWidthRange, inputBuffer + bufferOffset, 2 * 4);
     bufferOffset += 2 * 4;
     val->pointSizeGranularity = *(float*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
@@ -6202,11 +6202,11 @@ static inline void vt_unserialize_VkPhysicalDeviceLimits(VkPhysicalDeviceLimits*
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkFormatProperties(VkFormatProperties* val) {
+static inline int vt_sizeof_VkFormatProperties(const VkFormatProperties* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkFormatProperties(VkFormatProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkFormatProperties(const VkFormatProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkFormatFeatureFlags*)(outputBuffer + bufferOffset) = val->linearTilingFeatures;
     bufferOffset += 4;
@@ -6226,11 +6226,11 @@ static inline void vt_unserialize_VkFormatProperties(VkFormatProperties* val, ch
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkFormatProperties3(VkFormatProperties3* val) {
+static inline int vt_sizeof_VkFormatProperties3(const VkFormatProperties3* val) {
     return 28;
 }
 
-static inline void vt_serialize_VkFormatProperties3(VkFormatProperties3* val, char* outputBuffer) {
+static inline void vt_serialize_VkFormatProperties3(const VkFormatProperties3* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -6257,7 +6257,7 @@ static inline void vt_unserialize_VkFormatProperties3(VkFormatProperties3* val, 
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceProperties(VkPhysicalDeviceProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceProperties(const VkPhysicalDeviceProperties* val) {
     int bufferSize = 20;
     bufferSize += strlen(val->deviceName) + 1;
     bufferSize += VK_UUID_SIZE;
@@ -6266,7 +6266,7 @@ static inline int vt_sizeof_VkPhysicalDeviceProperties(VkPhysicalDevicePropertie
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceProperties(VkPhysicalDeviceProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceProperties(const VkPhysicalDeviceProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->apiVersion;
     bufferOffset += 4;
@@ -6307,10 +6307,10 @@ static inline void vt_unserialize_VkPhysicalDeviceProperties(VkPhysicalDevicePro
     int dataSize6 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize6 > 0) {
-        memcpy(val->deviceName, inputBuffer + bufferOffset, dataSize6);
+        memcpy((void*)val->deviceName, inputBuffer + bufferOffset, dataSize6);
         bufferOffset += dataSize6;
     }
-    memcpy(val->pipelineCacheUUID, inputBuffer + bufferOffset, VK_UUID_SIZE);
+    memcpy((void*)val->pipelineCacheUUID, inputBuffer + bufferOffset, VK_UUID_SIZE);
     bufferOffset += VK_UUID_SIZE;
     vt_unserialize_VkPhysicalDeviceLimits(&val->limits, inputBuffer + bufferOffset, memoryPool);
     bufferOffset += vt_sizeof_VkPhysicalDeviceLimits(&val->limits);
@@ -6318,11 +6318,11 @@ static inline void vt_unserialize_VkPhysicalDeviceProperties(VkPhysicalDevicePro
     bufferOffset += vt_sizeof_VkPhysicalDeviceSparseProperties(&val->sparseProperties);
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceMapMemoryPlacedPropertiesEXT(VkPhysicalDeviceMapMemoryPlacedPropertiesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceMapMemoryPlacedPropertiesEXT(const VkPhysicalDeviceMapMemoryPlacedPropertiesEXT* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceMapMemoryPlacedPropertiesEXT(VkPhysicalDeviceMapMemoryPlacedPropertiesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceMapMemoryPlacedPropertiesEXT(const VkPhysicalDeviceMapMemoryPlacedPropertiesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -6341,13 +6341,13 @@ static inline void vt_unserialize_VkPhysicalDeviceMapMemoryPlacedPropertiesEXT(V
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceShaderModuleIdentifierPropertiesEXT(VkPhysicalDeviceShaderModuleIdentifierPropertiesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceShaderModuleIdentifierPropertiesEXT(const VkPhysicalDeviceShaderModuleIdentifierPropertiesEXT* val) {
     int bufferSize = 4;
     bufferSize += VK_UUID_SIZE;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceShaderModuleIdentifierPropertiesEXT(VkPhysicalDeviceShaderModuleIdentifierPropertiesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceShaderModuleIdentifierPropertiesEXT(const VkPhysicalDeviceShaderModuleIdentifierPropertiesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -6362,15 +6362,15 @@ static inline void vt_unserialize_VkPhysicalDeviceShaderModuleIdentifierProperti
 #ifdef VT_SERVER
     val->pNext = NULL;
 #endif
-    memcpy(val->shaderModuleIdentifierAlgorithmUUID, inputBuffer + bufferOffset, VK_UUID_SIZE);
+    memcpy((void*)val->shaderModuleIdentifierAlgorithmUUID, inputBuffer + bufferOffset, VK_UUID_SIZE);
     bufferOffset += VK_UUID_SIZE;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT(VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT(const VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT(VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT(const VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -6393,11 +6393,11 @@ static inline void vt_unserialize_VkPhysicalDeviceGraphicsPipelineLibraryPropert
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceShaderIntegerDotProductProperties(VkPhysicalDeviceShaderIntegerDotProductProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceShaderIntegerDotProductProperties(const VkPhysicalDeviceShaderIntegerDotProductProperties* val) {
     return 124;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceShaderIntegerDotProductProperties(VkPhysicalDeviceShaderIntegerDotProductProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceShaderIntegerDotProductProperties(const VkPhysicalDeviceShaderIntegerDotProductProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -6532,11 +6532,11 @@ static inline void vt_unserialize_VkPhysicalDeviceShaderIntegerDotProductPropert
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceProvokingVertexPropertiesEXT(VkPhysicalDeviceProvokingVertexPropertiesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceProvokingVertexPropertiesEXT(const VkPhysicalDeviceProvokingVertexPropertiesEXT* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceProvokingVertexPropertiesEXT(VkPhysicalDeviceProvokingVertexPropertiesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceProvokingVertexPropertiesEXT(const VkPhysicalDeviceProvokingVertexPropertiesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -6559,11 +6559,11 @@ static inline void vt_unserialize_VkPhysicalDeviceProvokingVertexPropertiesEXT(V
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceRobustness2PropertiesEXT(VkPhysicalDeviceRobustness2PropertiesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceRobustness2PropertiesEXT(const VkPhysicalDeviceRobustness2PropertiesEXT* val) {
     return 20;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceRobustness2PropertiesEXT(VkPhysicalDeviceRobustness2PropertiesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceRobustness2PropertiesEXT(const VkPhysicalDeviceRobustness2PropertiesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -6586,11 +6586,11 @@ static inline void vt_unserialize_VkPhysicalDeviceRobustness2PropertiesEXT(VkPhy
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceExtendedDynamicState3PropertiesEXT(VkPhysicalDeviceExtendedDynamicState3PropertiesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceExtendedDynamicState3PropertiesEXT(const VkPhysicalDeviceExtendedDynamicState3PropertiesEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceExtendedDynamicState3PropertiesEXT(VkPhysicalDeviceExtendedDynamicState3PropertiesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceExtendedDynamicState3PropertiesEXT(const VkPhysicalDeviceExtendedDynamicState3PropertiesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -6609,11 +6609,11 @@ static inline void vt_unserialize_VkPhysicalDeviceExtendedDynamicState3Propertie
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceCustomBorderColorPropertiesEXT(VkPhysicalDeviceCustomBorderColorPropertiesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceCustomBorderColorPropertiesEXT(const VkPhysicalDeviceCustomBorderColorPropertiesEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceCustomBorderColorPropertiesEXT(VkPhysicalDeviceCustomBorderColorPropertiesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceCustomBorderColorPropertiesEXT(const VkPhysicalDeviceCustomBorderColorPropertiesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -6632,11 +6632,11 @@ static inline void vt_unserialize_VkPhysicalDeviceCustomBorderColorPropertiesEXT
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceVulkan13Properties(VkPhysicalDeviceVulkan13Properties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceVulkan13Properties(const VkPhysicalDeviceVulkan13Properties* val) {
     return 196;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceVulkan13Properties(VkPhysicalDeviceVulkan13Properties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceVulkan13Properties(const VkPhysicalDeviceVulkan13Properties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -6831,11 +6831,11 @@ static inline void vt_unserialize_VkPhysicalDeviceVulkan13Properties(VkPhysicalD
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkConformanceVersion(VkConformanceVersion* val) {
+static inline int vt_sizeof_VkConformanceVersion(const VkConformanceVersion* val) {
     return 4;
 }
 
-static inline void vt_serialize_VkConformanceVersion(VkConformanceVersion* val, char* outputBuffer) {
+static inline void vt_serialize_VkConformanceVersion(const VkConformanceVersion* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint8_t*)(outputBuffer + bufferOffset) = val->major;
     bufferOffset += 1;
@@ -6859,7 +6859,7 @@ static inline void vt_unserialize_VkConformanceVersion(VkConformanceVersion* val
     bufferOffset += 1;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceVulkan12Properties(VkPhysicalDeviceVulkan12Properties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceVulkan12Properties(const VkPhysicalDeviceVulkan12Properties* val) {
     int bufferSize = 204;
     bufferSize += strlen(val->driverName) + 1;
     bufferSize += strlen(val->driverInfo) + 1;
@@ -6867,7 +6867,7 @@ static inline int vt_sizeof_VkPhysicalDeviceVulkan12Properties(VkPhysicalDeviceV
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceVulkan12Properties(VkPhysicalDeviceVulkan12Properties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceVulkan12Properties(const VkPhysicalDeviceVulkan12Properties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -6996,14 +6996,14 @@ static inline void vt_unserialize_VkPhysicalDeviceVulkan12Properties(VkPhysicalD
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        memcpy(val->driverName, inputBuffer + bufferOffset, dataSize4);
+        memcpy((void*)val->driverName, inputBuffer + bufferOffset, dataSize4);
         bufferOffset += dataSize4;
     }
 
     int dataSize5 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize5 > 0) {
-        memcpy(val->driverInfo, inputBuffer + bufferOffset, dataSize5);
+        memcpy((void*)val->driverInfo, inputBuffer + bufferOffset, dataSize5);
         bufferOffset += dataSize5;
     }
     vt_unserialize_VkConformanceVersion(&val->conformanceVersion, inputBuffer + bufferOffset, memoryPool);
@@ -7106,7 +7106,7 @@ static inline void vt_unserialize_VkPhysicalDeviceVulkan12Properties(VkPhysicalD
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceVulkan11Properties(VkPhysicalDeviceVulkan11Properties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceVulkan11Properties(const VkPhysicalDeviceVulkan11Properties* val) {
     int bufferSize = 56;
     bufferSize += VK_UUID_SIZE;
     bufferSize += VK_UUID_SIZE;
@@ -7114,7 +7114,7 @@ static inline int vt_sizeof_VkPhysicalDeviceVulkan11Properties(VkPhysicalDeviceV
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceVulkan11Properties(VkPhysicalDeviceVulkan11Properties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceVulkan11Properties(const VkPhysicalDeviceVulkan11Properties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7157,11 +7157,11 @@ static inline void vt_unserialize_VkPhysicalDeviceVulkan11Properties(VkPhysicalD
 #ifdef VT_SERVER
     val->pNext = NULL;
 #endif
-    memcpy(val->deviceUUID, inputBuffer + bufferOffset, VK_UUID_SIZE);
+    memcpy((void*)val->deviceUUID, inputBuffer + bufferOffset, VK_UUID_SIZE);
     bufferOffset += VK_UUID_SIZE;
-    memcpy(val->driverUUID, inputBuffer + bufferOffset, VK_UUID_SIZE);
+    memcpy((void*)val->driverUUID, inputBuffer + bufferOffset, VK_UUID_SIZE);
     bufferOffset += VK_UUID_SIZE;
-    memcpy(val->deviceLUID, inputBuffer + bufferOffset, VK_LUID_SIZE);
+    memcpy((void*)val->deviceLUID, inputBuffer + bufferOffset, VK_LUID_SIZE);
     bufferOffset += VK_LUID_SIZE;
     val->deviceNodeMask = *(uint32_t*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
@@ -7189,11 +7189,11 @@ static inline void vt_unserialize_VkPhysicalDeviceVulkan11Properties(VkPhysicalD
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceSubgroupSizeControlProperties(VkPhysicalDeviceSubgroupSizeControlProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceSubgroupSizeControlProperties(const VkPhysicalDeviceSubgroupSizeControlProperties* val) {
     return 20;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceSubgroupSizeControlProperties(VkPhysicalDeviceSubgroupSizeControlProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceSubgroupSizeControlProperties(const VkPhysicalDeviceSubgroupSizeControlProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7224,11 +7224,11 @@ static inline void vt_unserialize_VkPhysicalDeviceSubgroupSizeControlProperties(
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceTexelBufferAlignmentProperties(VkPhysicalDeviceTexelBufferAlignmentProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceTexelBufferAlignmentProperties(const VkPhysicalDeviceTexelBufferAlignmentProperties* val) {
     return 28;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceTexelBufferAlignmentProperties(VkPhysicalDeviceTexelBufferAlignmentProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceTexelBufferAlignmentProperties(const VkPhysicalDeviceTexelBufferAlignmentProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7259,11 +7259,11 @@ static inline void vt_unserialize_VkPhysicalDeviceTexelBufferAlignmentProperties
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceDepthStencilResolveProperties(VkPhysicalDeviceDepthStencilResolveProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceDepthStencilResolveProperties(const VkPhysicalDeviceDepthStencilResolveProperties* val) {
     return 20;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceDepthStencilResolveProperties(VkPhysicalDeviceDepthStencilResolveProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceDepthStencilResolveProperties(const VkPhysicalDeviceDepthStencilResolveProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7294,11 +7294,11 @@ static inline void vt_unserialize_VkPhysicalDeviceDepthStencilResolveProperties(
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceVertexAttributeDivisorPropertiesKHR(VkPhysicalDeviceVertexAttributeDivisorPropertiesKHR* val) {
+static inline int vt_sizeof_VkPhysicalDeviceVertexAttributeDivisorPropertiesKHR(const VkPhysicalDeviceVertexAttributeDivisorPropertiesKHR* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceVertexAttributeDivisorPropertiesKHR(VkPhysicalDeviceVertexAttributeDivisorPropertiesKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceVertexAttributeDivisorPropertiesKHR(const VkPhysicalDeviceVertexAttributeDivisorPropertiesKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7321,11 +7321,11 @@ static inline void vt_unserialize_VkPhysicalDeviceVertexAttributeDivisorProperti
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT(VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT(const VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT(VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT(const VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7344,11 +7344,11 @@ static inline void vt_unserialize_VkPhysicalDeviceVertexAttributeDivisorProperti
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceTimelineSemaphoreProperties(VkPhysicalDeviceTimelineSemaphoreProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceTimelineSemaphoreProperties(const VkPhysicalDeviceTimelineSemaphoreProperties* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceTimelineSemaphoreProperties(VkPhysicalDeviceTimelineSemaphoreProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceTimelineSemaphoreProperties(const VkPhysicalDeviceTimelineSemaphoreProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7367,11 +7367,11 @@ static inline void vt_unserialize_VkPhysicalDeviceTimelineSemaphoreProperties(Vk
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceDescriptorIndexingProperties(VkPhysicalDeviceDescriptorIndexingProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceDescriptorIndexingProperties(const VkPhysicalDeviceDescriptorIndexingProperties* val) {
     return 96;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceDescriptorIndexingProperties(VkPhysicalDeviceDescriptorIndexingProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceDescriptorIndexingProperties(const VkPhysicalDeviceDescriptorIndexingProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7478,11 +7478,11 @@ static inline void vt_unserialize_VkPhysicalDeviceDescriptorIndexingProperties(V
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceConservativeRasterizationPropertiesEXT(VkPhysicalDeviceConservativeRasterizationPropertiesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceConservativeRasterizationPropertiesEXT(const VkPhysicalDeviceConservativeRasterizationPropertiesEXT* val) {
     return 40;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceConservativeRasterizationPropertiesEXT(VkPhysicalDeviceConservativeRasterizationPropertiesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceConservativeRasterizationPropertiesEXT(const VkPhysicalDeviceConservativeRasterizationPropertiesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7533,11 +7533,11 @@ static inline void vt_unserialize_VkPhysicalDeviceConservativeRasterizationPrope
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceFloatControlsProperties(VkPhysicalDeviceFloatControlsProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceFloatControlsProperties(const VkPhysicalDeviceFloatControlsProperties* val) {
     return 72;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceFloatControlsProperties(VkPhysicalDeviceFloatControlsProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceFloatControlsProperties(const VkPhysicalDeviceFloatControlsProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7620,11 +7620,11 @@ static inline void vt_unserialize_VkPhysicalDeviceFloatControlsProperties(VkPhys
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceMaintenance4Properties(VkPhysicalDeviceMaintenance4Properties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceMaintenance4Properties(const VkPhysicalDeviceMaintenance4Properties* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceMaintenance4Properties(VkPhysicalDeviceMaintenance4Properties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceMaintenance4Properties(const VkPhysicalDeviceMaintenance4Properties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7643,11 +7643,11 @@ static inline void vt_unserialize_VkPhysicalDeviceMaintenance4Properties(VkPhysi
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceMaintenance3Properties(VkPhysicalDeviceMaintenance3Properties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceMaintenance3Properties(const VkPhysicalDeviceMaintenance3Properties* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceMaintenance3Properties(VkPhysicalDeviceMaintenance3Properties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceMaintenance3Properties(const VkPhysicalDeviceMaintenance3Properties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7670,11 +7670,11 @@ static inline void vt_unserialize_VkPhysicalDeviceMaintenance3Properties(VkPhysi
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceInlineUniformBlockProperties(VkPhysicalDeviceInlineUniformBlockProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceInlineUniformBlockProperties(const VkPhysicalDeviceInlineUniformBlockProperties* val) {
     return 24;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceInlineUniformBlockProperties(VkPhysicalDeviceInlineUniformBlockProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceInlineUniformBlockProperties(const VkPhysicalDeviceInlineUniformBlockProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7709,14 +7709,14 @@ static inline void vt_unserialize_VkPhysicalDeviceInlineUniformBlockProperties(V
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceSampleLocationsPropertiesEXT(VkPhysicalDeviceSampleLocationsPropertiesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceSampleLocationsPropertiesEXT(const VkPhysicalDeviceSampleLocationsPropertiesEXT* val) {
     int bufferSize = 16;
     bufferSize += vt_sizeof_VkExtent2D(&val->maxSampleLocationGridSize);
     bufferSize += 2 * 4;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceSampleLocationsPropertiesEXT(VkPhysicalDeviceSampleLocationsPropertiesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceSampleLocationsPropertiesEXT(const VkPhysicalDeviceSampleLocationsPropertiesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7743,7 +7743,7 @@ static inline void vt_unserialize_VkPhysicalDeviceSampleLocationsPropertiesEXT(V
     bufferOffset += 4;
     vt_unserialize_VkExtent2D(&val->maxSampleLocationGridSize, inputBuffer + bufferOffset, memoryPool);
     bufferOffset += vt_sizeof_VkExtent2D(&val->maxSampleLocationGridSize);
-    memcpy(val->sampleLocationCoordinateRange, inputBuffer + bufferOffset, 2 * 4);
+    memcpy((void*)val->sampleLocationCoordinateRange, inputBuffer + bufferOffset, 2 * 4);
     bufferOffset += 2 * 4;
     val->sampleLocationSubPixelBits = *(uint32_t*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
@@ -7751,11 +7751,11 @@ static inline void vt_unserialize_VkPhysicalDeviceSampleLocationsPropertiesEXT(V
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceSamplerFilterMinmaxProperties(VkPhysicalDeviceSamplerFilterMinmaxProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceSamplerFilterMinmaxProperties(const VkPhysicalDeviceSamplerFilterMinmaxProperties* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceSamplerFilterMinmaxProperties(VkPhysicalDeviceSamplerFilterMinmaxProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceSamplerFilterMinmaxProperties(const VkPhysicalDeviceSamplerFilterMinmaxProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7778,11 +7778,11 @@ static inline void vt_unserialize_VkPhysicalDeviceSamplerFilterMinmaxProperties(
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceProtectedMemoryProperties(VkPhysicalDeviceProtectedMemoryProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceProtectedMemoryProperties(const VkPhysicalDeviceProtectedMemoryProperties* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceProtectedMemoryProperties(VkPhysicalDeviceProtectedMemoryProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceProtectedMemoryProperties(const VkPhysicalDeviceProtectedMemoryProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7801,11 +7801,11 @@ static inline void vt_unserialize_VkPhysicalDeviceProtectedMemoryProperties(VkPh
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDevicePointClippingProperties(VkPhysicalDevicePointClippingProperties* val) {
+static inline int vt_sizeof_VkPhysicalDevicePointClippingProperties(const VkPhysicalDevicePointClippingProperties* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDevicePointClippingProperties(VkPhysicalDevicePointClippingProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDevicePointClippingProperties(const VkPhysicalDevicePointClippingProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7824,11 +7824,11 @@ static inline void vt_unserialize_VkPhysicalDevicePointClippingProperties(VkPhys
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceSubgroupProperties(VkPhysicalDeviceSubgroupProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceSubgroupProperties(const VkPhysicalDeviceSubgroupProperties* val) {
     return 20;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceSubgroupProperties(VkPhysicalDeviceSubgroupProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceSubgroupProperties(const VkPhysicalDeviceSubgroupProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7859,11 +7859,11 @@ static inline void vt_unserialize_VkPhysicalDeviceSubgroupProperties(VkPhysicalD
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceMultiviewProperties(VkPhysicalDeviceMultiviewProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceMultiviewProperties(const VkPhysicalDeviceMultiviewProperties* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceMultiviewProperties(VkPhysicalDeviceMultiviewProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceMultiviewProperties(const VkPhysicalDeviceMultiviewProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7886,7 +7886,7 @@ static inline void vt_unserialize_VkPhysicalDeviceMultiviewProperties(VkPhysical
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceIDProperties(VkPhysicalDeviceIDProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceIDProperties(const VkPhysicalDeviceIDProperties* val) {
     int bufferSize = 12;
     bufferSize += VK_UUID_SIZE;
     bufferSize += VK_UUID_SIZE;
@@ -7894,7 +7894,7 @@ static inline int vt_sizeof_VkPhysicalDeviceIDProperties(VkPhysicalDeviceIDPrope
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceIDProperties(VkPhysicalDeviceIDProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceIDProperties(const VkPhysicalDeviceIDProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7917,11 +7917,11 @@ static inline void vt_unserialize_VkPhysicalDeviceIDProperties(VkPhysicalDeviceI
 #ifdef VT_SERVER
     val->pNext = NULL;
 #endif
-    memcpy(val->deviceUUID, inputBuffer + bufferOffset, VK_UUID_SIZE);
+    memcpy((void*)val->deviceUUID, inputBuffer + bufferOffset, VK_UUID_SIZE);
     bufferOffset += VK_UUID_SIZE;
-    memcpy(val->driverUUID, inputBuffer + bufferOffset, VK_UUID_SIZE);
+    memcpy((void*)val->driverUUID, inputBuffer + bufferOffset, VK_UUID_SIZE);
     bufferOffset += VK_UUID_SIZE;
-    memcpy(val->deviceLUID, inputBuffer + bufferOffset, VK_LUID_SIZE);
+    memcpy((void*)val->deviceLUID, inputBuffer + bufferOffset, VK_LUID_SIZE);
     bufferOffset += VK_LUID_SIZE;
     val->deviceNodeMask = *(uint32_t*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
@@ -7929,7 +7929,7 @@ static inline void vt_unserialize_VkPhysicalDeviceIDProperties(VkPhysicalDeviceI
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceDriverProperties(VkPhysicalDeviceDriverProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceDriverProperties(const VkPhysicalDeviceDriverProperties* val) {
     int bufferSize = 8;
     bufferSize += strlen(val->driverName) + 1;
     bufferSize += strlen(val->driverInfo) + 1;
@@ -7937,7 +7937,7 @@ static inline int vt_sizeof_VkPhysicalDeviceDriverProperties(VkPhysicalDeviceDri
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceDriverProperties(VkPhysicalDeviceDriverProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceDriverProperties(const VkPhysicalDeviceDriverProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -7970,25 +7970,25 @@ static inline void vt_unserialize_VkPhysicalDeviceDriverProperties(VkPhysicalDev
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        memcpy(val->driverName, inputBuffer + bufferOffset, dataSize4);
+        memcpy((void*)val->driverName, inputBuffer + bufferOffset, dataSize4);
         bufferOffset += dataSize4;
     }
 
     int dataSize5 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize5 > 0) {
-        memcpy(val->driverInfo, inputBuffer + bufferOffset, dataSize5);
+        memcpy((void*)val->driverInfo, inputBuffer + bufferOffset, dataSize5);
         bufferOffset += dataSize5;
     }
     vt_unserialize_VkConformanceVersion(&val->conformanceVersion, inputBuffer + bufferOffset, memoryPool);
     bufferOffset += vt_sizeof_VkConformanceVersion(&val->conformanceVersion);
 }
 
-static inline int vt_sizeof_VkPhysicalDevicePushDescriptorPropertiesKHR(VkPhysicalDevicePushDescriptorPropertiesKHR* val) {
+static inline int vt_sizeof_VkPhysicalDevicePushDescriptorPropertiesKHR(const VkPhysicalDevicePushDescriptorPropertiesKHR* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDevicePushDescriptorPropertiesKHR(VkPhysicalDevicePushDescriptorPropertiesKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDevicePushDescriptorPropertiesKHR(const VkPhysicalDevicePushDescriptorPropertiesKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8007,11 +8007,11 @@ static inline void vt_unserialize_VkPhysicalDevicePushDescriptorPropertiesKHR(Vk
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceMapMemoryPlacedFeaturesEXT(VkPhysicalDeviceMapMemoryPlacedFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceMapMemoryPlacedFeaturesEXT(const VkPhysicalDeviceMapMemoryPlacedFeaturesEXT* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceMapMemoryPlacedFeaturesEXT(VkPhysicalDeviceMapMemoryPlacedFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceMapMemoryPlacedFeaturesEXT(const VkPhysicalDeviceMapMemoryPlacedFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8038,11 +8038,11 @@ static inline void vt_unserialize_VkPhysicalDeviceMapMemoryPlacedFeaturesEXT(VkP
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT(VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT(const VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT(VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT(const VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8061,11 +8061,11 @@ static inline void vt_unserialize_VkPhysicalDeviceShaderModuleIdentifierFeatures
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT(VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT(const VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT(VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT(const VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8084,11 +8084,11 @@ static inline void vt_unserialize_VkPhysicalDeviceGraphicsPipelineLibraryFeature
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceShaderIntegerDotProductFeatures(VkPhysicalDeviceShaderIntegerDotProductFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceShaderIntegerDotProductFeatures(const VkPhysicalDeviceShaderIntegerDotProductFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceShaderIntegerDotProductFeatures(VkPhysicalDeviceShaderIntegerDotProductFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceShaderIntegerDotProductFeatures(const VkPhysicalDeviceShaderIntegerDotProductFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8107,11 +8107,11 @@ static inline void vt_unserialize_VkPhysicalDeviceShaderIntegerDotProductFeature
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceProvokingVertexFeaturesEXT(VkPhysicalDeviceProvokingVertexFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceProvokingVertexFeaturesEXT(const VkPhysicalDeviceProvokingVertexFeaturesEXT* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceProvokingVertexFeaturesEXT(VkPhysicalDeviceProvokingVertexFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceProvokingVertexFeaturesEXT(const VkPhysicalDeviceProvokingVertexFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8134,11 +8134,11 @@ static inline void vt_unserialize_VkPhysicalDeviceProvokingVertexFeaturesEXT(VkP
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceSynchronization2Features(VkPhysicalDeviceSynchronization2Features* val) {
+static inline int vt_sizeof_VkPhysicalDeviceSynchronization2Features(const VkPhysicalDeviceSynchronization2Features* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceSynchronization2Features(VkPhysicalDeviceSynchronization2Features* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceSynchronization2Features(const VkPhysicalDeviceSynchronization2Features* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8157,11 +8157,11 @@ static inline void vt_unserialize_VkPhysicalDeviceSynchronization2Features(VkPhy
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceColorWriteEnableFeaturesEXT(VkPhysicalDeviceColorWriteEnableFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceColorWriteEnableFeaturesEXT(const VkPhysicalDeviceColorWriteEnableFeaturesEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceColorWriteEnableFeaturesEXT(VkPhysicalDeviceColorWriteEnableFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceColorWriteEnableFeaturesEXT(const VkPhysicalDeviceColorWriteEnableFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8180,11 +8180,11 @@ static inline void vt_unserialize_VkPhysicalDeviceColorWriteEnableFeaturesEXT(Vk
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceDepthClipControlFeaturesEXT(VkPhysicalDeviceDepthClipControlFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceDepthClipControlFeaturesEXT(const VkPhysicalDeviceDepthClipControlFeaturesEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceDepthClipControlFeaturesEXT(VkPhysicalDeviceDepthClipControlFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceDepthClipControlFeaturesEXT(const VkPhysicalDeviceDepthClipControlFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8203,11 +8203,11 @@ static inline void vt_unserialize_VkPhysicalDeviceDepthClipControlFeaturesEXT(Vk
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT(VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT(const VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT(VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT(const VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8226,11 +8226,11 @@ static inline void vt_unserialize_VkPhysicalDeviceMutableDescriptorTypeFeaturesE
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceShaderTerminateInvocationFeatures(VkPhysicalDeviceShaderTerminateInvocationFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceShaderTerminateInvocationFeatures(const VkPhysicalDeviceShaderTerminateInvocationFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceShaderTerminateInvocationFeatures(VkPhysicalDeviceShaderTerminateInvocationFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceShaderTerminateInvocationFeatures(const VkPhysicalDeviceShaderTerminateInvocationFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8249,11 +8249,11 @@ static inline void vt_unserialize_VkPhysicalDeviceShaderTerminateInvocationFeatu
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDevice4444FormatsFeaturesEXT(VkPhysicalDevice4444FormatsFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDevice4444FormatsFeaturesEXT(const VkPhysicalDevice4444FormatsFeaturesEXT* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDevice4444FormatsFeaturesEXT(VkPhysicalDevice4444FormatsFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDevice4444FormatsFeaturesEXT(const VkPhysicalDevice4444FormatsFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8276,11 +8276,11 @@ static inline void vt_unserialize_VkPhysicalDevice4444FormatsFeaturesEXT(VkPhysi
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceImageRobustnessFeatures(VkPhysicalDeviceImageRobustnessFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceImageRobustnessFeatures(const VkPhysicalDeviceImageRobustnessFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceImageRobustnessFeatures(VkPhysicalDeviceImageRobustnessFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceImageRobustnessFeatures(const VkPhysicalDeviceImageRobustnessFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8299,11 +8299,11 @@ static inline void vt_unserialize_VkPhysicalDeviceImageRobustnessFeatures(VkPhys
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceRobustness2FeaturesEXT(VkPhysicalDeviceRobustness2FeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceRobustness2FeaturesEXT(const VkPhysicalDeviceRobustness2FeaturesEXT* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceRobustness2FeaturesEXT(VkPhysicalDeviceRobustness2FeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceRobustness2FeaturesEXT(const VkPhysicalDeviceRobustness2FeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8330,11 +8330,11 @@ static inline void vt_unserialize_VkPhysicalDeviceRobustness2FeaturesEXT(VkPhysi
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures(VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures(const VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures(VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures(const VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8353,11 +8353,11 @@ static inline void vt_unserialize_VkPhysicalDeviceZeroInitializeWorkgroupMemoryF
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceExtendedDynamicState3FeaturesEXT(VkPhysicalDeviceExtendedDynamicState3FeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceExtendedDynamicState3FeaturesEXT(const VkPhysicalDeviceExtendedDynamicState3FeaturesEXT* val) {
     return 128;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceExtendedDynamicState3FeaturesEXT(VkPhysicalDeviceExtendedDynamicState3FeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceExtendedDynamicState3FeaturesEXT(const VkPhysicalDeviceExtendedDynamicState3FeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8496,11 +8496,11 @@ static inline void vt_unserialize_VkPhysicalDeviceExtendedDynamicState3FeaturesE
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceExtendedDynamicStateFeaturesEXT(VkPhysicalDeviceExtendedDynamicStateFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceExtendedDynamicStateFeaturesEXT(const VkPhysicalDeviceExtendedDynamicStateFeaturesEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceExtendedDynamicStateFeaturesEXT(VkPhysicalDeviceExtendedDynamicStateFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceExtendedDynamicStateFeaturesEXT(const VkPhysicalDeviceExtendedDynamicStateFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8519,11 +8519,11 @@ static inline void vt_unserialize_VkPhysicalDeviceExtendedDynamicStateFeaturesEX
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceBorderColorSwizzleFeaturesEXT(VkPhysicalDeviceBorderColorSwizzleFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceBorderColorSwizzleFeaturesEXT(const VkPhysicalDeviceBorderColorSwizzleFeaturesEXT* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceBorderColorSwizzleFeaturesEXT(VkPhysicalDeviceBorderColorSwizzleFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceBorderColorSwizzleFeaturesEXT(const VkPhysicalDeviceBorderColorSwizzleFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8546,11 +8546,11 @@ static inline void vt_unserialize_VkPhysicalDeviceBorderColorSwizzleFeaturesEXT(
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceCustomBorderColorFeaturesEXT(VkPhysicalDeviceCustomBorderColorFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceCustomBorderColorFeaturesEXT(const VkPhysicalDeviceCustomBorderColorFeaturesEXT* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceCustomBorderColorFeaturesEXT(VkPhysicalDeviceCustomBorderColorFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceCustomBorderColorFeaturesEXT(const VkPhysicalDeviceCustomBorderColorFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8573,11 +8573,11 @@ static inline void vt_unserialize_VkPhysicalDeviceCustomBorderColorFeaturesEXT(V
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceVulkan13Features(VkPhysicalDeviceVulkan13Features* val) {
+static inline int vt_sizeof_VkPhysicalDeviceVulkan13Features(const VkPhysicalDeviceVulkan13Features* val) {
     return 64;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceVulkan13Features(VkPhysicalDeviceVulkan13Features* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceVulkan13Features(const VkPhysicalDeviceVulkan13Features* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8652,11 +8652,11 @@ static inline void vt_unserialize_VkPhysicalDeviceVulkan13Features(VkPhysicalDev
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceVulkan12Features(VkPhysicalDeviceVulkan12Features* val) {
+static inline int vt_sizeof_VkPhysicalDeviceVulkan12Features(const VkPhysicalDeviceVulkan12Features* val) {
     return 192;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceVulkan12Features(VkPhysicalDeviceVulkan12Features* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceVulkan12Features(const VkPhysicalDeviceVulkan12Features* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8859,11 +8859,11 @@ static inline void vt_unserialize_VkPhysicalDeviceVulkan12Features(VkPhysicalDev
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceVulkan11Features(VkPhysicalDeviceVulkan11Features* val) {
+static inline int vt_sizeof_VkPhysicalDeviceVulkan11Features(const VkPhysicalDeviceVulkan11Features* val) {
     return 52;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceVulkan11Features(VkPhysicalDeviceVulkan11Features* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceVulkan11Features(const VkPhysicalDeviceVulkan11Features* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8926,11 +8926,11 @@ static inline void vt_unserialize_VkPhysicalDeviceVulkan11Features(VkPhysicalDev
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDevicePipelineCreationCacheControlFeatures(VkPhysicalDevicePipelineCreationCacheControlFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDevicePipelineCreationCacheControlFeatures(const VkPhysicalDevicePipelineCreationCacheControlFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDevicePipelineCreationCacheControlFeatures(VkPhysicalDevicePipelineCreationCacheControlFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDevicePipelineCreationCacheControlFeatures(const VkPhysicalDevicePipelineCreationCacheControlFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8949,11 +8949,11 @@ static inline void vt_unserialize_VkPhysicalDevicePipelineCreationCacheControlFe
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceSubgroupSizeControlFeatures(VkPhysicalDeviceSubgroupSizeControlFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceSubgroupSizeControlFeatures(const VkPhysicalDeviceSubgroupSizeControlFeatures* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceSubgroupSizeControlFeatures(VkPhysicalDeviceSubgroupSizeControlFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceSubgroupSizeControlFeatures(const VkPhysicalDeviceSubgroupSizeControlFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8976,11 +8976,11 @@ static inline void vt_unserialize_VkPhysicalDeviceSubgroupSizeControlFeatures(Vk
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT(VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT(const VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT(VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT(const VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -8999,11 +8999,11 @@ static inline void vt_unserialize_VkPhysicalDeviceTexelBufferAlignmentFeaturesEX
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures(VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures(const VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures(VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures(const VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9022,11 +9022,11 @@ static inline void vt_unserialize_VkPhysicalDeviceShaderDemoteToHelperInvocation
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures(VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures(const VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures(VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures(const VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9045,11 +9045,11 @@ static inline void vt_unserialize_VkPhysicalDeviceSeparateDepthStencilLayoutsFea
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT(VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT(const VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT(VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT(const VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9076,11 +9076,11 @@ static inline void vt_unserialize_VkPhysicalDeviceFragmentShaderInterlockFeature
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceTextureCompressionASTCHDRFeatures(VkPhysicalDeviceTextureCompressionASTCHDRFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceTextureCompressionASTCHDRFeatures(const VkPhysicalDeviceTextureCompressionASTCHDRFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceTextureCompressionASTCHDRFeatures(VkPhysicalDeviceTextureCompressionASTCHDRFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceTextureCompressionASTCHDRFeatures(const VkPhysicalDeviceTextureCompressionASTCHDRFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9099,11 +9099,11 @@ static inline void vt_unserialize_VkPhysicalDeviceTextureCompressionASTCHDRFeatu
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceImagelessFramebufferFeatures(VkPhysicalDeviceImagelessFramebufferFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceImagelessFramebufferFeatures(const VkPhysicalDeviceImagelessFramebufferFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceImagelessFramebufferFeatures(VkPhysicalDeviceImagelessFramebufferFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceImagelessFramebufferFeatures(const VkPhysicalDeviceImagelessFramebufferFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9122,11 +9122,11 @@ static inline void vt_unserialize_VkPhysicalDeviceImagelessFramebufferFeatures(V
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceBufferDeviceAddressFeatures(VkPhysicalDeviceBufferDeviceAddressFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceBufferDeviceAddressFeatures(const VkPhysicalDeviceBufferDeviceAddressFeatures* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceBufferDeviceAddressFeatures(VkPhysicalDeviceBufferDeviceAddressFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceBufferDeviceAddressFeatures(const VkPhysicalDeviceBufferDeviceAddressFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9153,11 +9153,11 @@ static inline void vt_unserialize_VkPhysicalDeviceBufferDeviceAddressFeatures(Vk
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceDepthClipEnableFeaturesEXT(VkPhysicalDeviceDepthClipEnableFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceDepthClipEnableFeaturesEXT(const VkPhysicalDeviceDepthClipEnableFeaturesEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceDepthClipEnableFeaturesEXT(VkPhysicalDeviceDepthClipEnableFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceDepthClipEnableFeaturesEXT(const VkPhysicalDeviceDepthClipEnableFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9176,11 +9176,11 @@ static inline void vt_unserialize_VkPhysicalDeviceDepthClipEnableFeaturesEXT(VkP
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceUniformBufferStandardLayoutFeatures(VkPhysicalDeviceUniformBufferStandardLayoutFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceUniformBufferStandardLayoutFeatures(const VkPhysicalDeviceUniformBufferStandardLayoutFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceUniformBufferStandardLayoutFeatures(VkPhysicalDeviceUniformBufferStandardLayoutFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceUniformBufferStandardLayoutFeatures(const VkPhysicalDeviceUniformBufferStandardLayoutFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9199,11 +9199,11 @@ static inline void vt_unserialize_VkPhysicalDeviceUniformBufferStandardLayoutFea
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceScalarBlockLayoutFeatures(VkPhysicalDeviceScalarBlockLayoutFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceScalarBlockLayoutFeatures(const VkPhysicalDeviceScalarBlockLayoutFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceScalarBlockLayoutFeatures(VkPhysicalDeviceScalarBlockLayoutFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceScalarBlockLayoutFeatures(const VkPhysicalDeviceScalarBlockLayoutFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9222,11 +9222,11 @@ static inline void vt_unserialize_VkPhysicalDeviceScalarBlockLayoutFeatures(VkPh
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceVertexAttributeDivisorFeaturesKHR(VkPhysicalDeviceVertexAttributeDivisorFeaturesKHR* val) {
+static inline int vt_sizeof_VkPhysicalDeviceVertexAttributeDivisorFeaturesKHR(const VkPhysicalDeviceVertexAttributeDivisorFeaturesKHR* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceVertexAttributeDivisorFeaturesKHR(VkPhysicalDeviceVertexAttributeDivisorFeaturesKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceVertexAttributeDivisorFeaturesKHR(const VkPhysicalDeviceVertexAttributeDivisorFeaturesKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9249,11 +9249,11 @@ static inline void vt_unserialize_VkPhysicalDeviceVertexAttributeDivisorFeatures
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceShaderAtomicInt64Features(VkPhysicalDeviceShaderAtomicInt64Features* val) {
+static inline int vt_sizeof_VkPhysicalDeviceShaderAtomicInt64Features(const VkPhysicalDeviceShaderAtomicInt64Features* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceShaderAtomicInt64Features(VkPhysicalDeviceShaderAtomicInt64Features* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceShaderAtomicInt64Features(const VkPhysicalDeviceShaderAtomicInt64Features* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9276,11 +9276,11 @@ static inline void vt_unserialize_VkPhysicalDeviceShaderAtomicInt64Features(VkPh
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceVulkanMemoryModelFeatures(VkPhysicalDeviceVulkanMemoryModelFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceVulkanMemoryModelFeatures(const VkPhysicalDeviceVulkanMemoryModelFeatures* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceVulkanMemoryModelFeatures(VkPhysicalDeviceVulkanMemoryModelFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceVulkanMemoryModelFeatures(const VkPhysicalDeviceVulkanMemoryModelFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9307,11 +9307,11 @@ static inline void vt_unserialize_VkPhysicalDeviceVulkanMemoryModelFeatures(VkPh
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceConditionalRenderingFeaturesEXT(VkPhysicalDeviceConditionalRenderingFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceConditionalRenderingFeaturesEXT(const VkPhysicalDeviceConditionalRenderingFeaturesEXT* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceConditionalRenderingFeaturesEXT(VkPhysicalDeviceConditionalRenderingFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceConditionalRenderingFeaturesEXT(const VkPhysicalDeviceConditionalRenderingFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9334,11 +9334,11 @@ static inline void vt_unserialize_VkPhysicalDeviceConditionalRenderingFeaturesEX
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDevice8BitStorageFeatures(VkPhysicalDevice8BitStorageFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDevice8BitStorageFeatures(const VkPhysicalDevice8BitStorageFeatures* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkPhysicalDevice8BitStorageFeatures(VkPhysicalDevice8BitStorageFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDevice8BitStorageFeatures(const VkPhysicalDevice8BitStorageFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9365,11 +9365,11 @@ static inline void vt_unserialize_VkPhysicalDevice8BitStorageFeatures(VkPhysical
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceTimelineSemaphoreFeatures(VkPhysicalDeviceTimelineSemaphoreFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceTimelineSemaphoreFeatures(const VkPhysicalDeviceTimelineSemaphoreFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceTimelineSemaphoreFeatures(VkPhysicalDeviceTimelineSemaphoreFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceTimelineSemaphoreFeatures(const VkPhysicalDeviceTimelineSemaphoreFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9388,11 +9388,11 @@ static inline void vt_unserialize_VkPhysicalDeviceTimelineSemaphoreFeatures(VkPh
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceDescriptorIndexingFeatures(VkPhysicalDeviceDescriptorIndexingFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceDescriptorIndexingFeatures(const VkPhysicalDeviceDescriptorIndexingFeatures* val) {
     return 84;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceDescriptorIndexingFeatures(VkPhysicalDeviceDescriptorIndexingFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceDescriptorIndexingFeatures(const VkPhysicalDeviceDescriptorIndexingFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9487,11 +9487,11 @@ static inline void vt_unserialize_VkPhysicalDeviceDescriptorIndexingFeatures(VkP
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceHostQueryResetFeatures(VkPhysicalDeviceHostQueryResetFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceHostQueryResetFeatures(const VkPhysicalDeviceHostQueryResetFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceHostQueryResetFeatures(VkPhysicalDeviceHostQueryResetFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceHostQueryResetFeatures(const VkPhysicalDeviceHostQueryResetFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9510,11 +9510,11 @@ static inline void vt_unserialize_VkPhysicalDeviceHostQueryResetFeatures(VkPhysi
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceShaderFloat16Int8Features(VkPhysicalDeviceShaderFloat16Int8Features* val) {
+static inline int vt_sizeof_VkPhysicalDeviceShaderFloat16Int8Features(const VkPhysicalDeviceShaderFloat16Int8Features* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceShaderFloat16Int8Features(VkPhysicalDeviceShaderFloat16Int8Features* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceShaderFloat16Int8Features(const VkPhysicalDeviceShaderFloat16Int8Features* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9537,11 +9537,11 @@ static inline void vt_unserialize_VkPhysicalDeviceShaderFloat16Int8Features(VkPh
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceShaderDrawParametersFeatures(VkPhysicalDeviceShaderDrawParametersFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceShaderDrawParametersFeatures(const VkPhysicalDeviceShaderDrawParametersFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceShaderDrawParametersFeatures(VkPhysicalDeviceShaderDrawParametersFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceShaderDrawParametersFeatures(const VkPhysicalDeviceShaderDrawParametersFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9560,11 +9560,11 @@ static inline void vt_unserialize_VkPhysicalDeviceShaderDrawParametersFeatures(V
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceMaintenance4Features(VkPhysicalDeviceMaintenance4Features* val) {
+static inline int vt_sizeof_VkPhysicalDeviceMaintenance4Features(const VkPhysicalDeviceMaintenance4Features* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceMaintenance4Features(VkPhysicalDeviceMaintenance4Features* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceMaintenance4Features(const VkPhysicalDeviceMaintenance4Features* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9583,11 +9583,11 @@ static inline void vt_unserialize_VkPhysicalDeviceMaintenance4Features(VkPhysica
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceInlineUniformBlockFeatures(VkPhysicalDeviceInlineUniformBlockFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceInlineUniformBlockFeatures(const VkPhysicalDeviceInlineUniformBlockFeatures* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceInlineUniformBlockFeatures(VkPhysicalDeviceInlineUniformBlockFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceInlineUniformBlockFeatures(const VkPhysicalDeviceInlineUniformBlockFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9610,11 +9610,11 @@ static inline void vt_unserialize_VkPhysicalDeviceInlineUniformBlockFeatures(VkP
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceProtectedMemoryFeatures(VkPhysicalDeviceProtectedMemoryFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceProtectedMemoryFeatures(const VkPhysicalDeviceProtectedMemoryFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceProtectedMemoryFeatures(VkPhysicalDeviceProtectedMemoryFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceProtectedMemoryFeatures(const VkPhysicalDeviceProtectedMemoryFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9633,11 +9633,11 @@ static inline void vt_unserialize_VkPhysicalDeviceProtectedMemoryFeatures(VkPhys
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceSamplerYcbcrConversionFeatures(VkPhysicalDeviceSamplerYcbcrConversionFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceSamplerYcbcrConversionFeatures(const VkPhysicalDeviceSamplerYcbcrConversionFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceSamplerYcbcrConversionFeatures(VkPhysicalDeviceSamplerYcbcrConversionFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceSamplerYcbcrConversionFeatures(const VkPhysicalDeviceSamplerYcbcrConversionFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9656,11 +9656,11 @@ static inline void vt_unserialize_VkPhysicalDeviceSamplerYcbcrConversionFeatures
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures(VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures(const VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures(VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures(const VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9679,11 +9679,11 @@ static inline void vt_unserialize_VkPhysicalDeviceShaderSubgroupExtendedTypesFea
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDevice16BitStorageFeatures(VkPhysicalDevice16BitStorageFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDevice16BitStorageFeatures(const VkPhysicalDevice16BitStorageFeatures* val) {
     return 20;
 }
 
-static inline void vt_serialize_VkPhysicalDevice16BitStorageFeatures(VkPhysicalDevice16BitStorageFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDevice16BitStorageFeatures(const VkPhysicalDevice16BitStorageFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9714,11 +9714,11 @@ static inline void vt_unserialize_VkPhysicalDevice16BitStorageFeatures(VkPhysica
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceMultiviewFeatures(VkPhysicalDeviceMultiviewFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceMultiviewFeatures(const VkPhysicalDeviceMultiviewFeatures* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceMultiviewFeatures(VkPhysicalDeviceMultiviewFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceMultiviewFeatures(const VkPhysicalDeviceMultiviewFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9745,11 +9745,11 @@ static inline void vt_unserialize_VkPhysicalDeviceMultiviewFeatures(VkPhysicalDe
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceVariablePointersFeatures(VkPhysicalDeviceVariablePointersFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceVariablePointersFeatures(const VkPhysicalDeviceVariablePointersFeatures* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceVariablePointersFeatures(VkPhysicalDeviceVariablePointersFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceVariablePointersFeatures(const VkPhysicalDeviceVariablePointersFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9772,11 +9772,11 @@ static inline void vt_unserialize_VkPhysicalDeviceVariablePointersFeatures(VkPhy
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkClearDepthStencilValue(VkClearDepthStencilValue* val) {
+static inline int vt_sizeof_VkClearDepthStencilValue(const VkClearDepthStencilValue* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkClearDepthStencilValue(VkClearDepthStencilValue* val, char* outputBuffer) {
+static inline void vt_serialize_VkClearDepthStencilValue(const VkClearDepthStencilValue* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(float*)(outputBuffer + bufferOffset) = val->depth;
     bufferOffset += 4;
@@ -9792,11 +9792,11 @@ static inline void vt_unserialize_VkClearDepthStencilValue(VkClearDepthStencilVa
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkClearColorValue(VkClearColorValue* val) {
+static inline int vt_sizeof_VkClearColorValue(const VkClearColorValue* val) {
     return sizeof(VkClearColorValue);
 }
 
-static inline void vt_serialize_VkClearColorValue(VkClearColorValue* val, char* outputBuffer) {
+static inline void vt_serialize_VkClearColorValue(const VkClearColorValue* val, char* outputBuffer) {
     memcpy(outputBuffer, val, sizeof(VkClearColorValue));
 }
 
@@ -9804,11 +9804,11 @@ static inline void vt_unserialize_VkClearColorValue(VkClearColorValue* val, char
     memcpy(val, inputBuffer, sizeof(VkClearColorValue));
 }
 
-static inline int vt_sizeof_VkPhysicalDevicePrivateDataFeatures(VkPhysicalDevicePrivateDataFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDevicePrivateDataFeatures(const VkPhysicalDevicePrivateDataFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDevicePrivateDataFeatures(VkPhysicalDevicePrivateDataFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDevicePrivateDataFeatures(const VkPhysicalDevicePrivateDataFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9827,11 +9827,11 @@ static inline void vt_unserialize_VkPhysicalDevicePrivateDataFeatures(VkPhysical
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkClearValue(VkClearValue* val) {
+static inline int vt_sizeof_VkClearValue(const VkClearValue* val) {
     return sizeof(VkClearValue);
 }
 
-static inline void vt_serialize_VkClearValue(VkClearValue* val, char* outputBuffer) {
+static inline void vt_serialize_VkClearValue(const VkClearValue* val, char* outputBuffer) {
     memcpy(outputBuffer, val, sizeof(VkClearValue));
 }
 
@@ -9839,7 +9839,7 @@ static inline void vt_unserialize_VkClearValue(VkClearValue* val, char* inputBuf
     memcpy(val, inputBuffer, sizeof(VkClearValue));
 }
 
-static inline int vt_sizeof_VkRenderingAttachmentInfo(VkRenderingAttachmentInfo* val) {
+static inline int vt_sizeof_VkRenderingAttachmentInfo(const VkRenderingAttachmentInfo* val) {
     int bufferSize = 24;
     bufferSize += vt_sizeof_VkImageView(val->imageView);
     bufferSize += vt_sizeof_VkImageView(val->resolveImageView);
@@ -9847,7 +9847,7 @@ static inline int vt_sizeof_VkRenderingAttachmentInfo(VkRenderingAttachmentInfo*
     return bufferSize;
 }
 
-static inline void vt_serialize_VkRenderingAttachmentInfo(VkRenderingAttachmentInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkRenderingAttachmentInfo(const VkRenderingAttachmentInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9922,7 +9922,7 @@ static inline void vt_unserialize_VkRenderingAttachmentInfo(VkRenderingAttachmen
     bufferOffset += vt_sizeof_VkClearValue(&val->clearValue);
 }
 
-static inline int vt_sizeof_VkDeviceGroupRenderPassBeginInfo(VkDeviceGroupRenderPassBeginInfo* val) {
+static inline int vt_sizeof_VkDeviceGroupRenderPassBeginInfo(const VkDeviceGroupRenderPassBeginInfo* val) {
     int bufferSize = 16;
     if (val->pDeviceRenderAreas) {
         int arrSize = val->deviceRenderAreaCount ? val->deviceRenderAreaCount : 0;
@@ -9934,7 +9934,7 @@ static inline int vt_sizeof_VkDeviceGroupRenderPassBeginInfo(VkDeviceGroupRender
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDeviceGroupRenderPassBeginInfo(VkDeviceGroupRenderPassBeginInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDeviceGroupRenderPassBeginInfo(const VkDeviceGroupRenderPassBeginInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -9990,13 +9990,13 @@ static inline void vt_unserialize_VkDeviceGroupRenderPassBeginInfo(VkDeviceGroup
     else val->pDeviceRenderAreas = NULL;
 }
 
-static inline int vt_sizeof_VkDeviceGroupPresentInfoKHR(VkDeviceGroupPresentInfoKHR* val) {
+static inline int vt_sizeof_VkDeviceGroupPresentInfoKHR(const VkDeviceGroupPresentInfoKHR* val) {
     int bufferSize = 16;
     bufferSize += val->pDeviceMasks ? val->swapchainCount * 4 : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDeviceGroupPresentInfoKHR(VkDeviceGroupPresentInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkDeviceGroupPresentInfoKHR(const VkDeviceGroupPresentInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -10032,7 +10032,7 @@ static inline void vt_unserialize_VkDeviceGroupPresentInfoKHR(VkDeviceGroupPrese
     bufferOffset += 4;
     if (dataSize4 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize4 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
         bufferOffset += dataSize4 * 4;
         val->pDeviceMasks = arrValues;
     }
@@ -10041,13 +10041,13 @@ static inline void vt_unserialize_VkDeviceGroupPresentInfoKHR(VkDeviceGroupPrese
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkImageFormatListCreateInfo(VkImageFormatListCreateInfo* val) {
+static inline int vt_sizeof_VkImageFormatListCreateInfo(const VkImageFormatListCreateInfo* val) {
     int bufferSize = 12;
     bufferSize += val->pViewFormats ? val->viewFormatCount * 4 : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageFormatListCreateInfo(VkImageFormatListCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageFormatListCreateInfo(const VkImageFormatListCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -10081,18 +10081,18 @@ static inline void vt_unserialize_VkImageFormatListCreateInfo(VkImageFormatListC
     bufferOffset += 4;
     if (dataSize4 > 0) {
         VkFormat* arrValues = mp_alloc(memoryPool, dataSize4 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
         bufferOffset += dataSize4 * 4;
         val->pViewFormats = arrValues;
     }
     else val->pViewFormats = NULL;
 }
 
-static inline int vt_sizeof_VkDeviceGroupSwapchainCreateInfoKHR(VkDeviceGroupSwapchainCreateInfoKHR* val) {
+static inline int vt_sizeof_VkDeviceGroupSwapchainCreateInfoKHR(const VkDeviceGroupSwapchainCreateInfoKHR* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkDeviceGroupSwapchainCreateInfoKHR(VkDeviceGroupSwapchainCreateInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkDeviceGroupSwapchainCreateInfoKHR(const VkDeviceGroupSwapchainCreateInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -10111,7 +10111,7 @@ static inline void vt_unserialize_VkDeviceGroupSwapchainCreateInfoKHR(VkDeviceGr
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSurfaceCapabilitiesKHR(VkSurfaceCapabilitiesKHR* val) {
+static inline int vt_sizeof_VkSurfaceCapabilitiesKHR(const VkSurfaceCapabilitiesKHR* val) {
     int bufferSize = 28;
     bufferSize += vt_sizeof_VkExtent2D(&val->currentExtent);
     bufferSize += vt_sizeof_VkExtent2D(&val->minImageExtent);
@@ -10119,7 +10119,7 @@ static inline int vt_sizeof_VkSurfaceCapabilitiesKHR(VkSurfaceCapabilitiesKHR* v
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSurfaceCapabilitiesKHR(VkSurfaceCapabilitiesKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkSurfaceCapabilitiesKHR(const VkSurfaceCapabilitiesKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->minImageCount;
     bufferOffset += 4;
@@ -10167,11 +10167,11 @@ static inline void vt_unserialize_VkSurfaceCapabilitiesKHR(VkSurfaceCapabilities
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSurfaceFormatKHR(VkSurfaceFormatKHR* val) {
+static inline int vt_sizeof_VkSurfaceFormatKHR(const VkSurfaceFormatKHR* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkSurfaceFormatKHR(VkSurfaceFormatKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkSurfaceFormatKHR(const VkSurfaceFormatKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkFormat*)(outputBuffer + bufferOffset) = val->format;
     bufferOffset += 4;
@@ -10187,9 +10187,9 @@ static inline void vt_unserialize_VkSurfaceFormatKHR(VkSurfaceFormatKHR* val, ch
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSwapchainCreateInfoKHR(VkSwapchainCreateInfoKHR* val) {
+static inline int vt_sizeof_VkSwapchainCreateInfoKHR(const VkSwapchainCreateInfoKHR* val) {
     int bufferSize = 56;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -10224,12 +10224,12 @@ static inline int vt_sizeof_VkSwapchainCreateInfoKHR(VkSwapchainCreateInfoKHR* v
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSwapchainCreateInfoKHR(VkSwapchainCreateInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkSwapchainCreateInfoKHR(const VkSwapchainCreateInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -10380,7 +10380,7 @@ static inline void vt_unserialize_VkSwapchainCreateInfoKHR(VkSwapchainCreateInfo
     val->flags = *(VkSwapchainCreateFlagsKHR*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
 
-    vt_unserialize_VkSurfaceKHR(val->surface, inputBuffer + bufferOffset, memoryPool);
+    vt_unserialize_VkSurfaceKHR((VkSurfaceKHR*)val->surface, inputBuffer + bufferOffset, memoryPool);
     bufferOffset += vt_sizeof_VkSurfaceKHR(val->surface);
     val->minImageCount = *(uint32_t*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
@@ -10403,7 +10403,7 @@ static inline void vt_unserialize_VkSwapchainCreateInfoKHR(VkSwapchainCreateInfo
     bufferOffset += 4;
     if (dataSize13 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize13 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize13 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize13 * 4);
         bufferOffset += dataSize13 * 4;
         val->pQueueFamilyIndices = arrValues;
     }
@@ -10428,9 +10428,9 @@ static inline void vt_unserialize_VkSwapchainCreateInfoKHR(VkSwapchainCreateInfo
     bufferOffset += vt_sizeof_VkSwapchainKHR(val->oldSwapchain);
 }
 
-static inline int vt_sizeof_VkPresentInfoKHR(VkPresentInfoKHR* val) {
+static inline int vt_sizeof_VkPresentInfoKHR(const VkPresentInfoKHR* val) {
     int bufferSize = 28;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -10468,12 +10468,12 @@ static inline int vt_sizeof_VkPresentInfoKHR(VkPresentInfoKHR* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPresentInfoKHR(VkPresentInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkPresentInfoKHR(const VkPresentInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -10665,7 +10665,7 @@ static inline void vt_unserialize_VkPresentInfoKHR(VkPresentInfoKHR* val, char* 
     bufferOffset += 4;
     if (dataSize7 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize7 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize7 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize7 * 4);
         bufferOffset += dataSize7 * 4;
         val->pImageIndices = arrValues;
     }
@@ -10675,20 +10675,20 @@ static inline void vt_unserialize_VkPresentInfoKHR(VkPresentInfoKHR* val, char* 
     bufferOffset += 4;
     if (dataSize8 > 0) {
         VkResult* arrValues = mp_alloc(memoryPool, dataSize8 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize8 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize8 * 4);
         bufferOffset += dataSize8 * 4;
         val->pResults = arrValues;
     }
     else val->pResults = NULL;
 }
 
-static inline int vt_sizeof_VkImageSwapchainCreateInfoKHR(VkImageSwapchainCreateInfoKHR* val) {
+static inline int vt_sizeof_VkImageSwapchainCreateInfoKHR(const VkImageSwapchainCreateInfoKHR* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkSwapchainKHR(val->swapchain);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageSwapchainCreateInfoKHR(VkImageSwapchainCreateInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageSwapchainCreateInfoKHR(const VkImageSwapchainCreateInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -10721,13 +10721,13 @@ static inline void vt_unserialize_VkImageSwapchainCreateInfoKHR(VkImageSwapchain
     bufferOffset += vt_sizeof_VkSwapchainKHR(val->swapchain);
 }
 
-static inline int vt_sizeof_VkBindImageMemorySwapchainInfoKHR(VkBindImageMemorySwapchainInfoKHR* val) {
+static inline int vt_sizeof_VkBindImageMemorySwapchainInfoKHR(const VkBindImageMemorySwapchainInfoKHR* val) {
     int bufferSize = 8;
     bufferSize += vt_sizeof_VkSwapchainKHR(val->swapchain);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkBindImageMemorySwapchainInfoKHR(VkBindImageMemorySwapchainInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkBindImageMemorySwapchainInfoKHR(const VkBindImageMemorySwapchainInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -10764,7 +10764,7 @@ static inline void vt_unserialize_VkBindImageMemorySwapchainInfoKHR(VkBindImageM
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkAcquireNextImageInfoKHR(VkAcquireNextImageInfoKHR* val) {
+static inline int vt_sizeof_VkAcquireNextImageInfoKHR(const VkAcquireNextImageInfoKHR* val) {
     int bufferSize = 16;
     bufferSize += vt_sizeof_VkSwapchainKHR(val->swapchain);
     bufferSize += vt_sizeof_VkSemaphore(val->semaphore);
@@ -10772,7 +10772,7 @@ static inline int vt_sizeof_VkAcquireNextImageInfoKHR(VkAcquireNextImageInfoKHR*
     return bufferSize;
 }
 
-static inline void vt_serialize_VkAcquireNextImageInfoKHR(VkAcquireNextImageInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkAcquireNextImageInfoKHR(const VkAcquireNextImageInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -10849,13 +10849,13 @@ static inline void vt_unserialize_VkAcquireNextImageInfoKHR(VkAcquireNextImageIn
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkDeviceGroupPresentCapabilitiesKHR(VkDeviceGroupPresentCapabilitiesKHR* val) {
+static inline int vt_sizeof_VkDeviceGroupPresentCapabilitiesKHR(const VkDeviceGroupPresentCapabilitiesKHR* val) {
     int bufferSize = 8;
     bufferSize += VK_MAX_DEVICE_GROUP_SIZE;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDeviceGroupPresentCapabilitiesKHR(VkDeviceGroupPresentCapabilitiesKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkDeviceGroupPresentCapabilitiesKHR(const VkDeviceGroupPresentCapabilitiesKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -10872,17 +10872,17 @@ static inline void vt_unserialize_VkDeviceGroupPresentCapabilitiesKHR(VkDeviceGr
 #ifdef VT_SERVER
     val->pNext = NULL;
 #endif
-    memcpy(val->presentMask, inputBuffer + bufferOffset, VK_MAX_DEVICE_GROUP_SIZE);
+    memcpy((void*)val->presentMask, inputBuffer + bufferOffset, VK_MAX_DEVICE_GROUP_SIZE);
     bufferOffset += VK_MAX_DEVICE_GROUP_SIZE;
     val->modes = *(VkDeviceGroupPresentModeFlagsKHR*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceTransformFeedbackFeaturesEXT(VkPhysicalDeviceTransformFeedbackFeaturesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceTransformFeedbackFeaturesEXT(const VkPhysicalDeviceTransformFeedbackFeaturesEXT* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceTransformFeedbackFeaturesEXT(VkPhysicalDeviceTransformFeedbackFeaturesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceTransformFeedbackFeaturesEXT(const VkPhysicalDeviceTransformFeedbackFeaturesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -10905,11 +10905,11 @@ static inline void vt_unserialize_VkPhysicalDeviceTransformFeedbackFeaturesEXT(V
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceTransformFeedbackPropertiesEXT(VkPhysicalDeviceTransformFeedbackPropertiesEXT* val) {
+static inline int vt_sizeof_VkPhysicalDeviceTransformFeedbackPropertiesEXT(const VkPhysicalDeviceTransformFeedbackPropertiesEXT* val) {
     return 48;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceTransformFeedbackPropertiesEXT(VkPhysicalDeviceTransformFeedbackPropertiesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceTransformFeedbackPropertiesEXT(const VkPhysicalDeviceTransformFeedbackPropertiesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -10964,9 +10964,9 @@ static inline void vt_unserialize_VkPhysicalDeviceTransformFeedbackPropertiesEXT
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkRenderingInfo(VkRenderingInfo* val) {
+static inline int vt_sizeof_VkRenderingInfo(const VkRenderingInfo* val) {
     int bufferSize = 32;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -11002,12 +11002,12 @@ static inline int vt_sizeof_VkRenderingInfo(VkRenderingInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkRenderingInfo(VkRenderingInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkRenderingInfo(const VkRenderingInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -11164,7 +11164,7 @@ static inline void vt_unserialize_VkRenderingInfo(VkRenderingInfo* val, char* in
     bufferOffset += 4;
     if (dataSize9 > 0) {
         val->pDepthAttachment = mp_alloc(memoryPool, sizeof(VkRenderingAttachmentInfo));
-        vt_unserialize_VkRenderingAttachmentInfo(val->pDepthAttachment, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkRenderingAttachmentInfo((VkRenderingAttachmentInfo*)val->pDepthAttachment, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize9;
     }
     else val->pDepthAttachment = NULL;
@@ -11173,19 +11173,19 @@ static inline void vt_unserialize_VkRenderingInfo(VkRenderingInfo* val, char* in
     bufferOffset += 4;
     if (dataSize10 > 0) {
         val->pStencilAttachment = mp_alloc(memoryPool, sizeof(VkRenderingAttachmentInfo));
-        vt_unserialize_VkRenderingAttachmentInfo(val->pStencilAttachment, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkRenderingAttachmentInfo((VkRenderingAttachmentInfo*)val->pStencilAttachment, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize10;
     }
     else val->pStencilAttachment = NULL;
 }
 
-static inline int vt_sizeof_VkPipelineRenderingCreateInfo(VkPipelineRenderingCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineRenderingCreateInfo(const VkPipelineRenderingCreateInfo* val) {
     int bufferSize = 24;
     bufferSize += val->pColorAttachmentFormats ? val->colorAttachmentCount * 4 : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineRenderingCreateInfo(VkPipelineRenderingCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineRenderingCreateInfo(const VkPipelineRenderingCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -11227,7 +11227,7 @@ static inline void vt_unserialize_VkPipelineRenderingCreateInfo(VkPipelineRender
     bufferOffset += 4;
     if (dataSize5 > 0) {
         VkFormat* arrValues = mp_alloc(memoryPool, dataSize5 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize5 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize5 * 4);
         bufferOffset += dataSize5 * 4;
         val->pColorAttachmentFormats = arrValues;
     }
@@ -11238,11 +11238,11 @@ static inline void vt_unserialize_VkPipelineRenderingCreateInfo(VkPipelineRender
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceDynamicRenderingFeatures(VkPhysicalDeviceDynamicRenderingFeatures* val) {
+static inline int vt_sizeof_VkPhysicalDeviceDynamicRenderingFeatures(const VkPhysicalDeviceDynamicRenderingFeatures* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceDynamicRenderingFeatures(VkPhysicalDeviceDynamicRenderingFeatures* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceDynamicRenderingFeatures(const VkPhysicalDeviceDynamicRenderingFeatures* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -11261,9 +11261,9 @@ static inline void vt_unserialize_VkPhysicalDeviceDynamicRenderingFeatures(VkPhy
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceFeatures2(VkPhysicalDeviceFeatures2* val) {
+static inline int vt_sizeof_VkPhysicalDeviceFeatures2(const VkPhysicalDeviceFeatures2* val) {
     int bufferSize = 4;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -11555,12 +11555,12 @@ static inline int vt_sizeof_VkPhysicalDeviceFeatures2(VkPhysicalDeviceFeatures2*
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceFeatures2(VkPhysicalDeviceFeatures2* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceFeatures2(const VkPhysicalDeviceFeatures2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -12913,9 +12913,9 @@ static inline void vt_unserialize_VkPhysicalDeviceFeatures2(VkPhysicalDeviceFeat
     bufferOffset += vt_sizeof_VkPhysicalDeviceFeatures(&val->features);
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceProperties2(VkPhysicalDeviceProperties2* val) {
+static inline int vt_sizeof_VkPhysicalDeviceProperties2(const VkPhysicalDeviceProperties2* val) {
     int bufferSize = 4;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -13102,12 +13102,12 @@ static inline int vt_sizeof_VkPhysicalDeviceProperties2(VkPhysicalDeviceProperti
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceProperties2(VkPhysicalDeviceProperties2* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceProperties2(const VkPhysicalDeviceProperties2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -13956,9 +13956,9 @@ static inline void vt_unserialize_VkPhysicalDeviceProperties2(VkPhysicalDevicePr
     bufferOffset += vt_sizeof_VkPhysicalDeviceProperties(&val->properties);
 }
 
-static inline int vt_sizeof_VkFormatProperties2(VkFormatProperties2* val) {
+static inline int vt_sizeof_VkFormatProperties2(const VkFormatProperties2* val) {
     int bufferSize = 4;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -13985,12 +13985,12 @@ static inline int vt_sizeof_VkFormatProperties2(VkFormatProperties2* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkFormatProperties2(VkFormatProperties2* val, char* outputBuffer) {
+static inline void vt_serialize_VkFormatProperties2(const VkFormatProperties2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -14071,9 +14071,9 @@ static inline void vt_unserialize_VkFormatProperties2(VkFormatProperties2* val, 
     bufferOffset += vt_sizeof_VkFormatProperties(&val->formatProperties);
 }
 
-static inline int vt_sizeof_VkImageFormatProperties2(VkImageFormatProperties2* val) {
+static inline int vt_sizeof_VkImageFormatProperties2(const VkImageFormatProperties2* val) {
     int bufferSize = 4;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -14105,12 +14105,12 @@ static inline int vt_sizeof_VkImageFormatProperties2(VkImageFormatProperties2* v
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageFormatProperties2(VkImageFormatProperties2* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageFormatProperties2(const VkImageFormatProperties2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -14215,9 +14215,9 @@ static inline void vt_unserialize_VkImageFormatProperties2(VkImageFormatProperti
     bufferOffset += vt_sizeof_VkImageFormatProperties(&val->imageFormatProperties);
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceImageFormatInfo2(VkPhysicalDeviceImageFormatInfo2* val) {
+static inline int vt_sizeof_VkPhysicalDeviceImageFormatInfo2(const VkPhysicalDeviceImageFormatInfo2* val) {
     int bufferSize = 24;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -14253,12 +14253,12 @@ static inline int vt_sizeof_VkPhysicalDeviceImageFormatInfo2(VkPhysicalDeviceIma
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceImageFormatInfo2(VkPhysicalDeviceImageFormatInfo2* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceImageFormatInfo2(const VkPhysicalDeviceImageFormatInfo2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -14403,13 +14403,13 @@ static inline void vt_unserialize_VkPhysicalDeviceImageFormatInfo2(VkPhysicalDev
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkQueueFamilyProperties2(VkQueueFamilyProperties2* val) {
+static inline int vt_sizeof_VkQueueFamilyProperties2(const VkQueueFamilyProperties2* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkQueueFamilyProperties(&val->queueFamilyProperties);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkQueueFamilyProperties2(VkQueueFamilyProperties2* val, char* outputBuffer) {
+static inline void vt_serialize_VkQueueFamilyProperties2(const VkQueueFamilyProperties2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -14428,9 +14428,9 @@ static inline void vt_unserialize_VkQueueFamilyProperties2(VkQueueFamilyProperti
     bufferOffset += vt_sizeof_VkQueueFamilyProperties(&val->queueFamilyProperties);
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceMemoryProperties2(VkPhysicalDeviceMemoryProperties2* val) {
+static inline int vt_sizeof_VkPhysicalDeviceMemoryProperties2(const VkPhysicalDeviceMemoryProperties2* val) {
     int bufferSize = 4;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -14457,12 +14457,12 @@ static inline int vt_sizeof_VkPhysicalDeviceMemoryProperties2(VkPhysicalDeviceMe
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceMemoryProperties2(VkPhysicalDeviceMemoryProperties2* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceMemoryProperties2(const VkPhysicalDeviceMemoryProperties2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -14543,13 +14543,13 @@ static inline void vt_unserialize_VkPhysicalDeviceMemoryProperties2(VkPhysicalDe
     bufferOffset += vt_sizeof_VkPhysicalDeviceMemoryProperties(&val->memoryProperties);
 }
 
-static inline int vt_sizeof_VkSparseImageFormatProperties2(VkSparseImageFormatProperties2* val) {
+static inline int vt_sizeof_VkSparseImageFormatProperties2(const VkSparseImageFormatProperties2* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkSparseImageFormatProperties(&val->properties);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSparseImageFormatProperties2(VkSparseImageFormatProperties2* val, char* outputBuffer) {
+static inline void vt_serialize_VkSparseImageFormatProperties2(const VkSparseImageFormatProperties2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -14568,11 +14568,11 @@ static inline void vt_unserialize_VkSparseImageFormatProperties2(VkSparseImageFo
     bufferOffset += vt_sizeof_VkSparseImageFormatProperties(&val->properties);
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceSparseImageFormatInfo2(VkPhysicalDeviceSparseImageFormatInfo2* val) {
+static inline int vt_sizeof_VkPhysicalDeviceSparseImageFormatInfo2(const VkPhysicalDeviceSparseImageFormatInfo2* val) {
     return 24;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceSparseImageFormatInfo2(VkPhysicalDeviceSparseImageFormatInfo2* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceSparseImageFormatInfo2(const VkPhysicalDeviceSparseImageFormatInfo2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -14607,11 +14607,11 @@ static inline void vt_unserialize_VkPhysicalDeviceSparseImageFormatInfo2(VkPhysi
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkExternalMemoryImageCreateInfo(VkExternalMemoryImageCreateInfo* val) {
+static inline int vt_sizeof_VkExternalMemoryImageCreateInfo(const VkExternalMemoryImageCreateInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkExternalMemoryImageCreateInfo(VkExternalMemoryImageCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkExternalMemoryImageCreateInfo(const VkExternalMemoryImageCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -14630,11 +14630,11 @@ static inline void vt_unserialize_VkExternalMemoryImageCreateInfo(VkExternalMemo
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkExternalMemoryBufferCreateInfo(VkExternalMemoryBufferCreateInfo* val) {
+static inline int vt_sizeof_VkExternalMemoryBufferCreateInfo(const VkExternalMemoryBufferCreateInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkExternalMemoryBufferCreateInfo(VkExternalMemoryBufferCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkExternalMemoryBufferCreateInfo(const VkExternalMemoryBufferCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -14653,11 +14653,11 @@ static inline void vt_unserialize_VkExternalMemoryBufferCreateInfo(VkExternalMem
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkExportMemoryAllocateInfo(VkExportMemoryAllocateInfo* val) {
+static inline int vt_sizeof_VkExportMemoryAllocateInfo(const VkExportMemoryAllocateInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkExportMemoryAllocateInfo(VkExportMemoryAllocateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkExportMemoryAllocateInfo(const VkExportMemoryAllocateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -14676,11 +14676,11 @@ static inline void vt_unserialize_VkExportMemoryAllocateInfo(VkExportMemoryAlloc
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkImportMemoryFdInfoKHR(VkImportMemoryFdInfoKHR* val) {
+static inline int vt_sizeof_VkImportMemoryFdInfoKHR(const VkImportMemoryFdInfoKHR* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkImportMemoryFdInfoKHR(VkImportMemoryFdInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkImportMemoryFdInfoKHR(const VkImportMemoryFdInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -14703,11 +14703,11 @@ static inline void vt_unserialize_VkImportMemoryFdInfoKHR(VkImportMemoryFdInfoKH
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkMemoryFdPropertiesKHR(VkMemoryFdPropertiesKHR* val) {
+static inline int vt_sizeof_VkMemoryFdPropertiesKHR(const VkMemoryFdPropertiesKHR* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkMemoryFdPropertiesKHR(VkMemoryFdPropertiesKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkMemoryFdPropertiesKHR(const VkMemoryFdPropertiesKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -14726,13 +14726,13 @@ static inline void vt_unserialize_VkMemoryFdPropertiesKHR(VkMemoryFdPropertiesKH
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkMemoryGetFdInfoKHR(VkMemoryGetFdInfoKHR* val) {
+static inline int vt_sizeof_VkMemoryGetFdInfoKHR(const VkMemoryGetFdInfoKHR* val) {
     int bufferSize = 8;
     bufferSize += vt_sizeof_VkDeviceMemory(val->memory);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkMemoryGetFdInfoKHR(VkMemoryGetFdInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkMemoryGetFdInfoKHR(const VkMemoryGetFdInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -14769,11 +14769,11 @@ static inline void vt_unserialize_VkMemoryGetFdInfoKHR(VkMemoryGetFdInfoKHR* val
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkExportSemaphoreCreateInfo(VkExportSemaphoreCreateInfo* val) {
+static inline int vt_sizeof_VkExportSemaphoreCreateInfo(const VkExportSemaphoreCreateInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkExportSemaphoreCreateInfo(VkExportSemaphoreCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkExportSemaphoreCreateInfo(const VkExportSemaphoreCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -14792,13 +14792,13 @@ static inline void vt_unserialize_VkExportSemaphoreCreateInfo(VkExportSemaphoreC
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkImportSemaphoreFdInfoKHR(VkImportSemaphoreFdInfoKHR* val) {
+static inline int vt_sizeof_VkImportSemaphoreFdInfoKHR(const VkImportSemaphoreFdInfoKHR* val) {
     int bufferSize = 16;
     bufferSize += vt_sizeof_VkSemaphore(val->semaphore);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImportSemaphoreFdInfoKHR(VkImportSemaphoreFdInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkImportSemaphoreFdInfoKHR(const VkImportSemaphoreFdInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -14843,13 +14843,13 @@ static inline void vt_unserialize_VkImportSemaphoreFdInfoKHR(VkImportSemaphoreFd
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSemaphoreGetFdInfoKHR(VkSemaphoreGetFdInfoKHR* val) {
+static inline int vt_sizeof_VkSemaphoreGetFdInfoKHR(const VkSemaphoreGetFdInfoKHR* val) {
     int bufferSize = 8;
     bufferSize += vt_sizeof_VkSemaphore(val->semaphore);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSemaphoreGetFdInfoKHR(VkSemaphoreGetFdInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkSemaphoreGetFdInfoKHR(const VkSemaphoreGetFdInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -14886,13 +14886,13 @@ static inline void vt_unserialize_VkSemaphoreGetFdInfoKHR(VkSemaphoreGetFdInfoKH
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkConditionalRenderingBeginInfoEXT(VkConditionalRenderingBeginInfoEXT* val) {
+static inline int vt_sizeof_VkConditionalRenderingBeginInfoEXT(const VkConditionalRenderingBeginInfoEXT* val) {
     int bufferSize = 16;
     bufferSize += vt_sizeof_VkBuffer(val->buffer);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkConditionalRenderingBeginInfoEXT(VkConditionalRenderingBeginInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkConditionalRenderingBeginInfoEXT(const VkConditionalRenderingBeginInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -14933,11 +14933,11 @@ static inline void vt_unserialize_VkConditionalRenderingBeginInfoEXT(VkCondition
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkDescriptorUpdateTemplateEntry(VkDescriptorUpdateTemplateEntry* val) {
+static inline int vt_sizeof_VkDescriptorUpdateTemplateEntry(const VkDescriptorUpdateTemplateEntry* val) {
     return 32;
 }
 
-static inline void vt_serialize_VkDescriptorUpdateTemplateEntry(VkDescriptorUpdateTemplateEntry* val, char* outputBuffer) {
+static inline void vt_serialize_VkDescriptorUpdateTemplateEntry(const VkDescriptorUpdateTemplateEntry* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->dstBinding;
     bufferOffset += 4;
@@ -14969,7 +14969,7 @@ static inline void vt_unserialize_VkDescriptorUpdateTemplateEntry(VkDescriptorUp
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkDescriptorUpdateTemplateCreateInfo(VkDescriptorUpdateTemplateCreateInfo* val) {
+static inline int vt_sizeof_VkDescriptorUpdateTemplateCreateInfo(const VkDescriptorUpdateTemplateCreateInfo* val) {
     int bufferSize = 28;
     if (val->pDescriptorUpdateEntries) {
         int arrSize = val->descriptorUpdateEntryCount ? val->descriptorUpdateEntryCount : 0;
@@ -14983,7 +14983,7 @@ static inline int vt_sizeof_VkDescriptorUpdateTemplateCreateInfo(VkDescriptorUpd
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDescriptorUpdateTemplateCreateInfo(VkDescriptorUpdateTemplateCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDescriptorUpdateTemplateCreateInfo(const VkDescriptorUpdateTemplateCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15087,7 +15087,7 @@ static inline void vt_unserialize_VkDescriptorUpdateTemplateCreateInfo(VkDescrip
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkFramebufferAttachmentsCreateInfo(VkFramebufferAttachmentsCreateInfo* val) {
+static inline int vt_sizeof_VkFramebufferAttachmentsCreateInfo(const VkFramebufferAttachmentsCreateInfo* val) {
     int bufferSize = 12;
     if (val->pAttachmentImageInfos) {
         int arrSize = val->attachmentImageInfoCount ? val->attachmentImageInfoCount : 0;
@@ -15099,7 +15099,7 @@ static inline int vt_sizeof_VkFramebufferAttachmentsCreateInfo(VkFramebufferAtta
     return bufferSize;
 }
 
-static inline void vt_serialize_VkFramebufferAttachmentsCreateInfo(VkFramebufferAttachmentsCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkFramebufferAttachmentsCreateInfo(const VkFramebufferAttachmentsCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15151,7 +15151,7 @@ static inline void vt_unserialize_VkFramebufferAttachmentsCreateInfo(VkFramebuff
     else val->pAttachmentImageInfos = NULL;
 }
 
-static inline int vt_sizeof_VkRenderPassAttachmentBeginInfo(VkRenderPassAttachmentBeginInfo* val) {
+static inline int vt_sizeof_VkRenderPassAttachmentBeginInfo(const VkRenderPassAttachmentBeginInfo* val) {
     int bufferSize = 12;
     if (val->pAttachments) {
         for (int i = 0; i < val->attachmentCount; i++) {
@@ -15161,7 +15161,7 @@ static inline int vt_sizeof_VkRenderPassAttachmentBeginInfo(VkRenderPassAttachme
     return bufferSize;
 }
 
-static inline void vt_serialize_VkRenderPassAttachmentBeginInfo(VkRenderPassAttachmentBeginInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkRenderPassAttachmentBeginInfo(const VkRenderPassAttachmentBeginInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15220,7 +15220,7 @@ static inline void vt_unserialize_VkRenderPassAttachmentBeginInfo(VkRenderPassAt
     else val->pAttachments = NULL;
 }
 
-static inline int vt_sizeof_VkRenderPassCreateInfo2(VkRenderPassCreateInfo2* val) {
+static inline int vt_sizeof_VkRenderPassCreateInfo2(const VkRenderPassCreateInfo2* val) {
     int bufferSize = 40;
     if (val->pAttachments) {
         int arrSize = val->attachmentCount ? val->attachmentCount : 0;
@@ -15247,7 +15247,7 @@ static inline int vt_sizeof_VkRenderPassCreateInfo2(VkRenderPassCreateInfo2* val
     return bufferSize;
 }
 
-static inline void vt_serialize_VkRenderPassCreateInfo2(VkRenderPassCreateInfo2* val, char* outputBuffer) {
+static inline void vt_serialize_VkRenderPassCreateInfo2(const VkRenderPassCreateInfo2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15396,18 +15396,18 @@ static inline void vt_unserialize_VkRenderPassCreateInfo2(VkRenderPassCreateInfo
     bufferOffset += 4;
     if (dataSize11 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize11 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize11 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize11 * 4);
         bufferOffset += dataSize11 * 4;
         val->pCorrelatedViewMasks = arrValues;
     }
     else val->pCorrelatedViewMasks = NULL;
 }
 
-static inline int vt_sizeof_VkSubpassBeginInfo(VkSubpassBeginInfo* val) {
+static inline int vt_sizeof_VkSubpassBeginInfo(const VkSubpassBeginInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkSubpassBeginInfo(VkSubpassBeginInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSubpassBeginInfo(const VkSubpassBeginInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15426,11 +15426,11 @@ static inline void vt_unserialize_VkSubpassBeginInfo(VkSubpassBeginInfo* val, ch
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSubpassEndInfo(VkSubpassEndInfo* val) {
+static inline int vt_sizeof_VkSubpassEndInfo(const VkSubpassEndInfo* val) {
     return 4;
 }
 
-static inline void vt_serialize_VkSubpassEndInfo(VkSubpassEndInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSubpassEndInfo(const VkSubpassEndInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15445,11 +15445,11 @@ static inline void vt_unserialize_VkSubpassEndInfo(VkSubpassEndInfo* val, char* 
 #endif
 }
 
-static inline int vt_sizeof_VkExportFenceCreateInfo(VkExportFenceCreateInfo* val) {
+static inline int vt_sizeof_VkExportFenceCreateInfo(const VkExportFenceCreateInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkExportFenceCreateInfo(VkExportFenceCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkExportFenceCreateInfo(const VkExportFenceCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15468,13 +15468,13 @@ static inline void vt_unserialize_VkExportFenceCreateInfo(VkExportFenceCreateInf
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkImportFenceFdInfoKHR(VkImportFenceFdInfoKHR* val) {
+static inline int vt_sizeof_VkImportFenceFdInfoKHR(const VkImportFenceFdInfoKHR* val) {
     int bufferSize = 16;
     bufferSize += vt_sizeof_VkFence(val->fence);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImportFenceFdInfoKHR(VkImportFenceFdInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkImportFenceFdInfoKHR(const VkImportFenceFdInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15519,13 +15519,13 @@ static inline void vt_unserialize_VkImportFenceFdInfoKHR(VkImportFenceFdInfoKHR*
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkFenceGetFdInfoKHR(VkFenceGetFdInfoKHR* val) {
+static inline int vt_sizeof_VkFenceGetFdInfoKHR(const VkFenceGetFdInfoKHR* val) {
     int bufferSize = 8;
     bufferSize += vt_sizeof_VkFence(val->fence);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkFenceGetFdInfoKHR(VkFenceGetFdInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkFenceGetFdInfoKHR(const VkFenceGetFdInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15562,7 +15562,7 @@ static inline void vt_unserialize_VkFenceGetFdInfoKHR(VkFenceGetFdInfoKHR* val, 
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkRenderPassInputAttachmentAspectCreateInfo(VkRenderPassInputAttachmentAspectCreateInfo* val) {
+static inline int vt_sizeof_VkRenderPassInputAttachmentAspectCreateInfo(const VkRenderPassInputAttachmentAspectCreateInfo* val) {
     int bufferSize = 12;
     if (val->pAspectReferences) {
         int arrSize = val->aspectReferenceCount ? val->aspectReferenceCount : 0;
@@ -15574,7 +15574,7 @@ static inline int vt_sizeof_VkRenderPassInputAttachmentAspectCreateInfo(VkRender
     return bufferSize;
 }
 
-static inline void vt_serialize_VkRenderPassInputAttachmentAspectCreateInfo(VkRenderPassInputAttachmentAspectCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkRenderPassInputAttachmentAspectCreateInfo(const VkRenderPassInputAttachmentAspectCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15626,11 +15626,11 @@ static inline void vt_unserialize_VkRenderPassInputAttachmentAspectCreateInfo(Vk
     else val->pAspectReferences = NULL;
 }
 
-static inline int vt_sizeof_VkImageViewUsageCreateInfo(VkImageViewUsageCreateInfo* val) {
+static inline int vt_sizeof_VkImageViewUsageCreateInfo(const VkImageViewUsageCreateInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkImageViewUsageCreateInfo(VkImageViewUsageCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageViewUsageCreateInfo(const VkImageViewUsageCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15649,11 +15649,11 @@ static inline void vt_unserialize_VkImageViewUsageCreateInfo(VkImageViewUsageCre
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkMemoryDedicatedRequirements(VkMemoryDedicatedRequirements* val) {
+static inline int vt_sizeof_VkMemoryDedicatedRequirements(const VkMemoryDedicatedRequirements* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkMemoryDedicatedRequirements(VkMemoryDedicatedRequirements* val, char* outputBuffer) {
+static inline void vt_serialize_VkMemoryDedicatedRequirements(const VkMemoryDedicatedRequirements* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15676,14 +15676,14 @@ static inline void vt_unserialize_VkMemoryDedicatedRequirements(VkMemoryDedicate
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkMemoryDedicatedAllocateInfo(VkMemoryDedicatedAllocateInfo* val) {
+static inline int vt_sizeof_VkMemoryDedicatedAllocateInfo(const VkMemoryDedicatedAllocateInfo* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkImage(val->image);
     bufferSize += vt_sizeof_VkBuffer(val->buffer);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkMemoryDedicatedAllocateInfo(VkMemoryDedicatedAllocateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkMemoryDedicatedAllocateInfo(const VkMemoryDedicatedAllocateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15734,13 +15734,13 @@ static inline void vt_unserialize_VkMemoryDedicatedAllocateInfo(VkMemoryDedicate
     bufferOffset += vt_sizeof_VkBuffer(val->buffer);
 }
 
-static inline int vt_sizeof_VkAttachmentSampleLocationsEXT(VkAttachmentSampleLocationsEXT* val) {
+static inline int vt_sizeof_VkAttachmentSampleLocationsEXT(const VkAttachmentSampleLocationsEXT* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkSampleLocationsInfoEXT(&val->sampleLocationsInfo);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkAttachmentSampleLocationsEXT(VkAttachmentSampleLocationsEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkAttachmentSampleLocationsEXT(const VkAttachmentSampleLocationsEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->attachmentIndex;
     bufferOffset += 4;
@@ -15756,13 +15756,13 @@ static inline void vt_unserialize_VkAttachmentSampleLocationsEXT(VkAttachmentSam
     bufferOffset += vt_sizeof_VkSampleLocationsInfoEXT(&val->sampleLocationsInfo);
 }
 
-static inline int vt_sizeof_VkSubpassSampleLocationsEXT(VkSubpassSampleLocationsEXT* val) {
+static inline int vt_sizeof_VkSubpassSampleLocationsEXT(const VkSubpassSampleLocationsEXT* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkSampleLocationsInfoEXT(&val->sampleLocationsInfo);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSubpassSampleLocationsEXT(VkSubpassSampleLocationsEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkSubpassSampleLocationsEXT(const VkSubpassSampleLocationsEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->subpassIndex;
     bufferOffset += 4;
@@ -15778,7 +15778,7 @@ static inline void vt_unserialize_VkSubpassSampleLocationsEXT(VkSubpassSampleLoc
     bufferOffset += vt_sizeof_VkSampleLocationsInfoEXT(&val->sampleLocationsInfo);
 }
 
-static inline int vt_sizeof_VkRenderPassSampleLocationsBeginInfoEXT(VkRenderPassSampleLocationsBeginInfoEXT* val) {
+static inline int vt_sizeof_VkRenderPassSampleLocationsBeginInfoEXT(const VkRenderPassSampleLocationsBeginInfoEXT* val) {
     int bufferSize = 20;
     if (val->pAttachmentInitialSampleLocations) {
         int arrSize = val->attachmentInitialSampleLocationsCount ? val->attachmentInitialSampleLocationsCount : 0;
@@ -15797,7 +15797,7 @@ static inline int vt_sizeof_VkRenderPassSampleLocationsBeginInfoEXT(VkRenderPass
     return bufferSize;
 }
 
-static inline void vt_serialize_VkRenderPassSampleLocationsBeginInfoEXT(VkRenderPassSampleLocationsBeginInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkRenderPassSampleLocationsBeginInfoEXT(const VkRenderPassSampleLocationsBeginInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15886,13 +15886,13 @@ static inline void vt_unserialize_VkRenderPassSampleLocationsBeginInfoEXT(VkRend
     else val->pPostSubpassSampleLocations = NULL;
 }
 
-static inline int vt_sizeof_VkMultisamplePropertiesEXT(VkMultisamplePropertiesEXT* val) {
+static inline int vt_sizeof_VkMultisamplePropertiesEXT(const VkMultisamplePropertiesEXT* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkExtent2D(&val->maxSampleLocationGridSize);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkMultisamplePropertiesEXT(VkMultisamplePropertiesEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkMultisamplePropertiesEXT(const VkMultisamplePropertiesEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15911,13 +15911,13 @@ static inline void vt_unserialize_VkMultisamplePropertiesEXT(VkMultisampleProper
     bufferOffset += vt_sizeof_VkExtent2D(&val->maxSampleLocationGridSize);
 }
 
-static inline int vt_sizeof_VkBufferMemoryRequirementsInfo2(VkBufferMemoryRequirementsInfo2* val) {
+static inline int vt_sizeof_VkBufferMemoryRequirementsInfo2(const VkBufferMemoryRequirementsInfo2* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkBuffer(val->buffer);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkBufferMemoryRequirementsInfo2(VkBufferMemoryRequirementsInfo2* val, char* outputBuffer) {
+static inline void vt_serialize_VkBufferMemoryRequirementsInfo2(const VkBufferMemoryRequirementsInfo2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -15950,9 +15950,9 @@ static inline void vt_unserialize_VkBufferMemoryRequirementsInfo2(VkBufferMemory
     bufferOffset += vt_sizeof_VkBuffer(val->buffer);
 }
 
-static inline int vt_sizeof_VkImageMemoryRequirementsInfo2(VkImageMemoryRequirementsInfo2* val) {
+static inline int vt_sizeof_VkImageMemoryRequirementsInfo2(const VkImageMemoryRequirementsInfo2* val) {
     int bufferSize = 4;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -15979,12 +15979,12 @@ static inline int vt_sizeof_VkImageMemoryRequirementsInfo2(VkImageMemoryRequirem
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageMemoryRequirementsInfo2(VkImageMemoryRequirementsInfo2* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageMemoryRequirementsInfo2(const VkImageMemoryRequirementsInfo2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -16079,13 +16079,13 @@ static inline void vt_unserialize_VkImageMemoryRequirementsInfo2(VkImageMemoryRe
     bufferOffset += vt_sizeof_VkImage(val->image);
 }
 
-static inline int vt_sizeof_VkImageSparseMemoryRequirementsInfo2(VkImageSparseMemoryRequirementsInfo2* val) {
+static inline int vt_sizeof_VkImageSparseMemoryRequirementsInfo2(const VkImageSparseMemoryRequirementsInfo2* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkImage(val->image);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageSparseMemoryRequirementsInfo2(VkImageSparseMemoryRequirementsInfo2* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageSparseMemoryRequirementsInfo2(const VkImageSparseMemoryRequirementsInfo2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16118,9 +16118,9 @@ static inline void vt_unserialize_VkImageSparseMemoryRequirementsInfo2(VkImageSp
     bufferOffset += vt_sizeof_VkImage(val->image);
 }
 
-static inline int vt_sizeof_VkMemoryRequirements2(VkMemoryRequirements2* val) {
+static inline int vt_sizeof_VkMemoryRequirements2(const VkMemoryRequirements2* val) {
     int bufferSize = 4;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -16147,12 +16147,12 @@ static inline int vt_sizeof_VkMemoryRequirements2(VkMemoryRequirements2* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkMemoryRequirements2(VkMemoryRequirements2* val, char* outputBuffer) {
+static inline void vt_serialize_VkMemoryRequirements2(const VkMemoryRequirements2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -16233,13 +16233,13 @@ static inline void vt_unserialize_VkMemoryRequirements2(VkMemoryRequirements2* v
     bufferOffset += vt_sizeof_VkMemoryRequirements(&val->memoryRequirements);
 }
 
-static inline int vt_sizeof_VkSparseImageMemoryRequirements2(VkSparseImageMemoryRequirements2* val) {
+static inline int vt_sizeof_VkSparseImageMemoryRequirements2(const VkSparseImageMemoryRequirements2* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkSparseImageMemoryRequirements(&val->memoryRequirements);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSparseImageMemoryRequirements2(VkSparseImageMemoryRequirements2* val, char* outputBuffer) {
+static inline void vt_serialize_VkSparseImageMemoryRequirements2(const VkSparseImageMemoryRequirements2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16258,13 +16258,13 @@ static inline void vt_unserialize_VkSparseImageMemoryRequirements2(VkSparseImage
     bufferOffset += vt_sizeof_VkSparseImageMemoryRequirements(&val->memoryRequirements);
 }
 
-static inline int vt_sizeof_VkSamplerYcbcrConversionCreateInfo(VkSamplerYcbcrConversionCreateInfo* val) {
+static inline int vt_sizeof_VkSamplerYcbcrConversionCreateInfo(const VkSamplerYcbcrConversionCreateInfo* val) {
     int bufferSize = 32;
     bufferSize += vt_sizeof_VkComponentMapping(&val->components);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSamplerYcbcrConversionCreateInfo(VkSamplerYcbcrConversionCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSamplerYcbcrConversionCreateInfo(const VkSamplerYcbcrConversionCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16311,13 +16311,13 @@ static inline void vt_unserialize_VkSamplerYcbcrConversionCreateInfo(VkSamplerYc
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSamplerYcbcrConversionInfo(VkSamplerYcbcrConversionInfo* val) {
+static inline int vt_sizeof_VkSamplerYcbcrConversionInfo(const VkSamplerYcbcrConversionInfo* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkSamplerYcbcrConversion(val->conversion);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSamplerYcbcrConversionInfo(VkSamplerYcbcrConversionInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSamplerYcbcrConversionInfo(const VkSamplerYcbcrConversionInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16350,11 +16350,11 @@ static inline void vt_unserialize_VkSamplerYcbcrConversionInfo(VkSamplerYcbcrCon
     bufferOffset += vt_sizeof_VkSamplerYcbcrConversion(val->conversion);
 }
 
-static inline int vt_sizeof_VkBindImagePlaneMemoryInfo(VkBindImagePlaneMemoryInfo* val) {
+static inline int vt_sizeof_VkBindImagePlaneMemoryInfo(const VkBindImagePlaneMemoryInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkBindImagePlaneMemoryInfo(VkBindImagePlaneMemoryInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkBindImagePlaneMemoryInfo(const VkBindImagePlaneMemoryInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16373,13 +16373,13 @@ static inline void vt_unserialize_VkBindImagePlaneMemoryInfo(VkBindImagePlaneMem
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkDescriptorSetLayoutBindingFlagsCreateInfo(VkDescriptorSetLayoutBindingFlagsCreateInfo* val) {
+static inline int vt_sizeof_VkDescriptorSetLayoutBindingFlagsCreateInfo(const VkDescriptorSetLayoutBindingFlagsCreateInfo* val) {
     int bufferSize = 12;
     bufferSize += val->pBindingFlags ? val->bindingCount * 4 : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDescriptorSetLayoutBindingFlagsCreateInfo(VkDescriptorSetLayoutBindingFlagsCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDescriptorSetLayoutBindingFlagsCreateInfo(const VkDescriptorSetLayoutBindingFlagsCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16413,20 +16413,20 @@ static inline void vt_unserialize_VkDescriptorSetLayoutBindingFlagsCreateInfo(Vk
     bufferOffset += 4;
     if (dataSize4 > 0) {
         VkDescriptorBindingFlags* arrValues = mp_alloc(memoryPool, dataSize4 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
         bufferOffset += dataSize4 * 4;
         val->pBindingFlags = arrValues;
     }
     else val->pBindingFlags = NULL;
 }
 
-static inline int vt_sizeof_VkDescriptorSetVariableDescriptorCountAllocateInfo(VkDescriptorSetVariableDescriptorCountAllocateInfo* val) {
+static inline int vt_sizeof_VkDescriptorSetVariableDescriptorCountAllocateInfo(const VkDescriptorSetVariableDescriptorCountAllocateInfo* val) {
     int bufferSize = 12;
     bufferSize += val->pDescriptorCounts ? val->descriptorSetCount * 4 : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDescriptorSetVariableDescriptorCountAllocateInfo(VkDescriptorSetVariableDescriptorCountAllocateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDescriptorSetVariableDescriptorCountAllocateInfo(const VkDescriptorSetVariableDescriptorCountAllocateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16460,18 +16460,18 @@ static inline void vt_unserialize_VkDescriptorSetVariableDescriptorCountAllocate
     bufferOffset += 4;
     if (dataSize4 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize4 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
         bufferOffset += dataSize4 * 4;
         val->pDescriptorCounts = arrValues;
     }
     else val->pDescriptorCounts = NULL;
 }
 
-static inline int vt_sizeof_VkDescriptorSetVariableDescriptorCountLayoutSupport(VkDescriptorSetVariableDescriptorCountLayoutSupport* val) {
+static inline int vt_sizeof_VkDescriptorSetVariableDescriptorCountLayoutSupport(const VkDescriptorSetVariableDescriptorCountLayoutSupport* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkDescriptorSetVariableDescriptorCountLayoutSupport(VkDescriptorSetVariableDescriptorCountLayoutSupport* val, char* outputBuffer) {
+static inline void vt_serialize_VkDescriptorSetVariableDescriptorCountLayoutSupport(const VkDescriptorSetVariableDescriptorCountLayoutSupport* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16490,9 +16490,9 @@ static inline void vt_unserialize_VkDescriptorSetVariableDescriptorCountLayoutSu
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkDescriptorSetLayoutSupport(VkDescriptorSetLayoutSupport* val) {
+static inline int vt_sizeof_VkDescriptorSetLayoutSupport(const VkDescriptorSetLayoutSupport* val) {
     int bufferSize = 8;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -16518,12 +16518,12 @@ static inline int vt_sizeof_VkDescriptorSetLayoutSupport(VkDescriptorSetLayoutSu
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDescriptorSetLayoutSupport(VkDescriptorSetLayoutSupport* val, char* outputBuffer) {
+static inline void vt_serialize_VkDescriptorSetLayoutSupport(const VkDescriptorSetLayoutSupport* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -16604,11 +16604,11 @@ static inline void vt_unserialize_VkDescriptorSetLayoutSupport(VkDescriptorSetLa
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSemaphoreTypeCreateInfo(VkSemaphoreTypeCreateInfo* val) {
+static inline int vt_sizeof_VkSemaphoreTypeCreateInfo(const VkSemaphoreTypeCreateInfo* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkSemaphoreTypeCreateInfo(VkSemaphoreTypeCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSemaphoreTypeCreateInfo(const VkSemaphoreTypeCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16631,14 +16631,14 @@ static inline void vt_unserialize_VkSemaphoreTypeCreateInfo(VkSemaphoreTypeCreat
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkTimelineSemaphoreSubmitInfo(VkTimelineSemaphoreSubmitInfo* val) {
+static inline int vt_sizeof_VkTimelineSemaphoreSubmitInfo(const VkTimelineSemaphoreSubmitInfo* val) {
     int bufferSize = 20;
     bufferSize += val->pWaitSemaphoreValues ? val->waitSemaphoreValueCount * 8 : 0;
     bufferSize += val->pSignalSemaphoreValues ? val->signalSemaphoreValueCount * 8 : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkTimelineSemaphoreSubmitInfo(VkTimelineSemaphoreSubmitInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkTimelineSemaphoreSubmitInfo(const VkTimelineSemaphoreSubmitInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16686,7 +16686,7 @@ static inline void vt_unserialize_VkTimelineSemaphoreSubmitInfo(VkTimelineSemaph
     bufferOffset += 4;
     if (dataSize4 > 0) {
         uint64_t* arrValues = mp_alloc(memoryPool, dataSize4 * 8);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize4 * 8);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize4 * 8);
         bufferOffset += dataSize4 * 8;
         val->pWaitSemaphoreValues = arrValues;
     }
@@ -16698,14 +16698,14 @@ static inline void vt_unserialize_VkTimelineSemaphoreSubmitInfo(VkTimelineSemaph
     bufferOffset += 4;
     if (dataSize6 > 0) {
         uint64_t* arrValues = mp_alloc(memoryPool, dataSize6 * 8);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize6 * 8);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize6 * 8);
         bufferOffset += dataSize6 * 8;
         val->pSignalSemaphoreValues = arrValues;
     }
     else val->pSignalSemaphoreValues = NULL;
 }
 
-static inline int vt_sizeof_VkSemaphoreWaitInfo(VkSemaphoreWaitInfo* val) {
+static inline int vt_sizeof_VkSemaphoreWaitInfo(const VkSemaphoreWaitInfo* val) {
     int bufferSize = 20;
     if (val->pSemaphores) {
         for (int i = 0; i < val->semaphoreCount; i++) {
@@ -16716,7 +16716,7 @@ static inline int vt_sizeof_VkSemaphoreWaitInfo(VkSemaphoreWaitInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSemaphoreWaitInfo(VkSemaphoreWaitInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSemaphoreWaitInfo(const VkSemaphoreWaitInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16794,20 +16794,20 @@ static inline void vt_unserialize_VkSemaphoreWaitInfo(VkSemaphoreWaitInfo* val, 
     bufferOffset += 4;
     if (dataSize6 > 0) {
         uint64_t* arrValues = mp_alloc(memoryPool, dataSize6 * 8);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize6 * 8);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize6 * 8);
         bufferOffset += dataSize6 * 8;
         val->pValues = arrValues;
     }
     else val->pValues = NULL;
 }
 
-static inline int vt_sizeof_VkSemaphoreSignalInfo(VkSemaphoreSignalInfo* val) {
+static inline int vt_sizeof_VkSemaphoreSignalInfo(const VkSemaphoreSignalInfo* val) {
     int bufferSize = 12;
     bufferSize += vt_sizeof_VkSemaphore(val->semaphore);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSemaphoreSignalInfo(VkSemaphoreSignalInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSemaphoreSignalInfo(const VkSemaphoreSignalInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16844,13 +16844,13 @@ static inline void vt_unserialize_VkSemaphoreSignalInfo(VkSemaphoreSignalInfo* v
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkBufferDeviceAddressInfo(VkBufferDeviceAddressInfo* val) {
+static inline int vt_sizeof_VkBufferDeviceAddressInfo(const VkBufferDeviceAddressInfo* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkBuffer(val->buffer);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkBufferDeviceAddressInfo(VkBufferDeviceAddressInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkBufferDeviceAddressInfo(const VkBufferDeviceAddressInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16883,11 +16883,11 @@ static inline void vt_unserialize_VkBufferDeviceAddressInfo(VkBufferDeviceAddres
     bufferOffset += vt_sizeof_VkBuffer(val->buffer);
 }
 
-static inline int vt_sizeof_VkBufferOpaqueCaptureAddressCreateInfo(VkBufferOpaqueCaptureAddressCreateInfo* val) {
+static inline int vt_sizeof_VkBufferOpaqueCaptureAddressCreateInfo(const VkBufferOpaqueCaptureAddressCreateInfo* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkBufferOpaqueCaptureAddressCreateInfo(VkBufferOpaqueCaptureAddressCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkBufferOpaqueCaptureAddressCreateInfo(const VkBufferOpaqueCaptureAddressCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16906,11 +16906,11 @@ static inline void vt_unserialize_VkBufferOpaqueCaptureAddressCreateInfo(VkBuffe
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkMemoryOpaqueCaptureAddressAllocateInfo(VkMemoryOpaqueCaptureAddressAllocateInfo* val) {
+static inline int vt_sizeof_VkMemoryOpaqueCaptureAddressAllocateInfo(const VkMemoryOpaqueCaptureAddressAllocateInfo* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkMemoryOpaqueCaptureAddressAllocateInfo(VkMemoryOpaqueCaptureAddressAllocateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkMemoryOpaqueCaptureAddressAllocateInfo(const VkMemoryOpaqueCaptureAddressAllocateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16929,13 +16929,13 @@ static inline void vt_unserialize_VkMemoryOpaqueCaptureAddressAllocateInfo(VkMem
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkDeviceMemoryOpaqueCaptureAddressInfo(VkDeviceMemoryOpaqueCaptureAddressInfo* val) {
+static inline int vt_sizeof_VkDeviceMemoryOpaqueCaptureAddressInfo(const VkDeviceMemoryOpaqueCaptureAddressInfo* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkDeviceMemory(val->memory);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDeviceMemoryOpaqueCaptureAddressInfo(VkDeviceMemoryOpaqueCaptureAddressInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDeviceMemoryOpaqueCaptureAddressInfo(const VkDeviceMemoryOpaqueCaptureAddressInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16968,13 +16968,13 @@ static inline void vt_unserialize_VkDeviceMemoryOpaqueCaptureAddressInfo(VkDevic
     bufferOffset += vt_sizeof_VkDeviceMemory(val->memory);
 }
 
-static inline int vt_sizeof_VkSamplerCustomBorderColorCreateInfoEXT(VkSamplerCustomBorderColorCreateInfoEXT* val) {
+static inline int vt_sizeof_VkSamplerCustomBorderColorCreateInfoEXT(const VkSamplerCustomBorderColorCreateInfoEXT* val) {
     int bufferSize = 8;
     bufferSize += vt_sizeof_VkClearColorValue(&val->customBorderColor);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSamplerCustomBorderColorCreateInfoEXT(VkSamplerCustomBorderColorCreateInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkSamplerCustomBorderColorCreateInfoEXT(const VkSamplerCustomBorderColorCreateInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -16997,7 +16997,7 @@ static inline void vt_unserialize_VkSamplerCustomBorderColorCreateInfoEXT(VkSamp
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineLibraryCreateInfoKHR(VkPipelineLibraryCreateInfoKHR* val) {
+static inline int vt_sizeof_VkPipelineLibraryCreateInfoKHR(const VkPipelineLibraryCreateInfoKHR* val) {
     int bufferSize = 12;
     if (val->pLibraries) {
         for (int i = 0; i < val->libraryCount; i++) {
@@ -17007,7 +17007,7 @@ static inline int vt_sizeof_VkPipelineLibraryCreateInfoKHR(VkPipelineLibraryCrea
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineLibraryCreateInfoKHR(VkPipelineLibraryCreateInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineLibraryCreateInfoKHR(const VkPipelineLibraryCreateInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -17066,13 +17066,13 @@ static inline void vt_unserialize_VkPipelineLibraryCreateInfoKHR(VkPipelineLibra
     else val->pLibraries = NULL;
 }
 
-static inline int vt_sizeof_VkBufferMemoryBarrier2(VkBufferMemoryBarrier2* val) {
+static inline int vt_sizeof_VkBufferMemoryBarrier2(const VkBufferMemoryBarrier2* val) {
     int bufferSize = 60;
     bufferSize += vt_sizeof_VkBuffer(val->buffer);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkBufferMemoryBarrier2(VkBufferMemoryBarrier2* val, char* outputBuffer) {
+static inline void vt_serialize_VkBufferMemoryBarrier2(const VkBufferMemoryBarrier2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -17137,9 +17137,9 @@ static inline void vt_unserialize_VkBufferMemoryBarrier2(VkBufferMemoryBarrier2*
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkImageMemoryBarrier2(VkImageMemoryBarrier2* val) {
+static inline int vt_sizeof_VkImageMemoryBarrier2(const VkImageMemoryBarrier2* val) {
     int bufferSize = 52;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -17167,12 +17167,12 @@ static inline int vt_sizeof_VkImageMemoryBarrier2(VkImageMemoryBarrier2* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageMemoryBarrier2(VkImageMemoryBarrier2* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageMemoryBarrier2(const VkImageMemoryBarrier2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -17303,7 +17303,7 @@ static inline void vt_unserialize_VkImageMemoryBarrier2(VkImageMemoryBarrier2* v
     bufferOffset += vt_sizeof_VkImageSubresourceRange(&val->subresourceRange);
 }
 
-static inline int vt_sizeof_VkDependencyInfo(VkDependencyInfo* val) {
+static inline int vt_sizeof_VkDependencyInfo(const VkDependencyInfo* val) {
     int bufferSize = 32;
     if (val->pMemoryBarriers) {
         int arrSize = val->memoryBarrierCount ? val->memoryBarrierCount : 0;
@@ -17329,7 +17329,7 @@ static inline int vt_sizeof_VkDependencyInfo(VkDependencyInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDependencyInfo(VkDependencyInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDependencyInfo(const VkDependencyInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -17459,7 +17459,7 @@ static inline void vt_unserialize_VkDependencyInfo(VkDependencyInfo* val, char* 
     else val->pImageMemoryBarriers = NULL;
 }
 
-static inline int vt_sizeof_VkSubmitInfo2(VkSubmitInfo2* val) {
+static inline int vt_sizeof_VkSubmitInfo2(const VkSubmitInfo2* val) {
     int bufferSize = 32;
     if (val->pWaitSemaphoreInfos) {
         int arrSize = val->waitSemaphoreInfoCount ? val->waitSemaphoreInfoCount : 0;
@@ -17485,7 +17485,7 @@ static inline int vt_sizeof_VkSubmitInfo2(VkSubmitInfo2* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSubmitInfo2(VkSubmitInfo2* val, char* outputBuffer) {
+static inline void vt_serialize_VkSubmitInfo2(const VkSubmitInfo2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -17615,11 +17615,11 @@ static inline void vt_unserialize_VkSubmitInfo2(VkSubmitInfo2* val, char* inputB
     else val->pSignalSemaphoreInfos = NULL;
 }
 
-static inline int vt_sizeof_VkGraphicsPipelineLibraryCreateInfoEXT(VkGraphicsPipelineLibraryCreateInfoEXT* val) {
+static inline int vt_sizeof_VkGraphicsPipelineLibraryCreateInfoEXT(const VkGraphicsPipelineLibraryCreateInfoEXT* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkGraphicsPipelineLibraryCreateInfoEXT(VkGraphicsPipelineLibraryCreateInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkGraphicsPipelineLibraryCreateInfoEXT(const VkGraphicsPipelineLibraryCreateInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -17638,13 +17638,13 @@ static inline void vt_unserialize_VkGraphicsPipelineLibraryCreateInfoEXT(VkGraph
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSamplerBorderColorComponentMappingCreateInfoEXT(VkSamplerBorderColorComponentMappingCreateInfoEXT* val) {
+static inline int vt_sizeof_VkSamplerBorderColorComponentMappingCreateInfoEXT(const VkSamplerBorderColorComponentMappingCreateInfoEXT* val) {
     int bufferSize = 8;
     bufferSize += vt_sizeof_VkComponentMapping(&val->components);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSamplerBorderColorComponentMappingCreateInfoEXT(VkSamplerBorderColorComponentMappingCreateInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkSamplerBorderColorComponentMappingCreateInfoEXT(const VkSamplerBorderColorComponentMappingCreateInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -17667,11 +17667,11 @@ static inline void vt_unserialize_VkSamplerBorderColorComponentMappingCreateInfo
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkColorBlendEquationEXT(VkColorBlendEquationEXT* val) {
+static inline int vt_sizeof_VkColorBlendEquationEXT(const VkColorBlendEquationEXT* val) {
     return 24;
 }
 
-static inline void vt_serialize_VkColorBlendEquationEXT(VkColorBlendEquationEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkColorBlendEquationEXT(const VkColorBlendEquationEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkBlendFactor*)(outputBuffer + bufferOffset) = val->srcColorBlendFactor;
     bufferOffset += 4;
@@ -17703,11 +17703,11 @@ static inline void vt_unserialize_VkColorBlendEquationEXT(VkColorBlendEquationEX
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkColorBlendAdvancedEXT(VkColorBlendAdvancedEXT* val) {
+static inline int vt_sizeof_VkColorBlendAdvancedEXT(const VkColorBlendAdvancedEXT* val) {
     return 20;
 }
 
-static inline void vt_serialize_VkColorBlendAdvancedEXT(VkColorBlendAdvancedEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkColorBlendAdvancedEXT(const VkColorBlendAdvancedEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkBlendOp*)(outputBuffer + bufferOffset) = val->advancedBlendOp;
     bufferOffset += 4;
@@ -17735,13 +17735,13 @@ static inline void vt_unserialize_VkColorBlendAdvancedEXT(VkColorBlendAdvancedEX
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkShaderModuleIdentifierEXT(VkShaderModuleIdentifierEXT* val) {
+static inline int vt_sizeof_VkShaderModuleIdentifierEXT(const VkShaderModuleIdentifierEXT* val) {
     int bufferSize = 8;
     bufferSize += val->identifierSize;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkShaderModuleIdentifierEXT(VkShaderModuleIdentifierEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkShaderModuleIdentifierEXT(const VkShaderModuleIdentifierEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -17760,17 +17760,17 @@ static inline void vt_unserialize_VkShaderModuleIdentifierEXT(VkShaderModuleIden
 #endif
     val->identifierSize = *(uint32_t*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
-    if (val->identifierSize <= VK_MAX_SHADER_MODULE_IDENTIFIER_SIZE_EXT) memcpy(val->identifier, inputBuffer + bufferOffset, val->identifierSize);
+    if (val->identifierSize <= VK_MAX_SHADER_MODULE_IDENTIFIER_SIZE_EXT) memcpy((void*)val->identifier, inputBuffer + bufferOffset, val->identifierSize);
     bufferOffset += val->identifierSize;
 }
 
-static inline int vt_sizeof_VkMutableDescriptorTypeListEXT(VkMutableDescriptorTypeListEXT* val) {
+static inline int vt_sizeof_VkMutableDescriptorTypeListEXT(const VkMutableDescriptorTypeListEXT* val) {
     int bufferSize = 8;
     bufferSize += val->pDescriptorTypes ? val->descriptorTypeCount * 4 : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkMutableDescriptorTypeListEXT(VkMutableDescriptorTypeListEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkMutableDescriptorTypeListEXT(const VkMutableDescriptorTypeListEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(uint32_t*)(outputBuffer + bufferOffset) = val->descriptorTypeCount;
     bufferOffset += 4;
@@ -17797,14 +17797,14 @@ static inline void vt_unserialize_VkMutableDescriptorTypeListEXT(VkMutableDescri
     bufferOffset += 4;
     if (dataSize2 > 0) {
         VkDescriptorType* arrValues = mp_alloc(memoryPool, dataSize2 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize2 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize2 * 4);
         bufferOffset += dataSize2 * 4;
         val->pDescriptorTypes = arrValues;
     }
     else val->pDescriptorTypes = NULL;
 }
 
-static inline int vt_sizeof_VkMutableDescriptorTypeCreateInfoEXT(VkMutableDescriptorTypeCreateInfoEXT* val) {
+static inline int vt_sizeof_VkMutableDescriptorTypeCreateInfoEXT(const VkMutableDescriptorTypeCreateInfoEXT* val) {
     int bufferSize = 12;
     if (val->pMutableDescriptorTypeLists) {
         int arrSize = val->mutableDescriptorTypeListCount ? val->mutableDescriptorTypeListCount : 0;
@@ -17816,7 +17816,7 @@ static inline int vt_sizeof_VkMutableDescriptorTypeCreateInfoEXT(VkMutableDescri
     return bufferSize;
 }
 
-static inline void vt_serialize_VkMutableDescriptorTypeCreateInfoEXT(VkMutableDescriptorTypeCreateInfoEXT* val, char* outputBuffer) {
+static inline void vt_serialize_VkMutableDescriptorTypeCreateInfoEXT(const VkMutableDescriptorTypeCreateInfoEXT* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -17868,7 +17868,7 @@ static inline void vt_unserialize_VkMutableDescriptorTypeCreateInfoEXT(VkMutable
     else val->pMutableDescriptorTypeLists = NULL;
 }
 
-static inline int vt_sizeof_VkPipelineLayoutCreateInfo(VkPipelineLayoutCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineLayoutCreateInfo(const VkPipelineLayoutCreateInfo* val) {
     int bufferSize = 24;
     if (val->pSetLayouts) {
         for (int i = 0; i < val->setLayoutCount; i++) {
@@ -17885,7 +17885,7 @@ static inline int vt_sizeof_VkPipelineLayoutCreateInfo(VkPipelineLayoutCreateInf
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineLayoutCreateInfo(VkPipelineLayoutCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineLayoutCreateInfo(const VkPipelineLayoutCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -17985,11 +17985,11 @@ static inline void vt_unserialize_VkPipelineLayoutCreateInfo(VkPipelineLayoutCre
     else val->pPushConstantRanges = NULL;
 }
 
-static inline int vt_sizeof_VkDevicePrivateDataCreateInfo(VkDevicePrivateDataCreateInfo* val) {
+static inline int vt_sizeof_VkDevicePrivateDataCreateInfo(const VkDevicePrivateDataCreateInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkDevicePrivateDataCreateInfo(VkDevicePrivateDataCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDevicePrivateDataCreateInfo(const VkDevicePrivateDataCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -18008,7 +18008,7 @@ static inline void vt_unserialize_VkDevicePrivateDataCreateInfo(VkDevicePrivateD
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkRenderPassMultiviewCreateInfo(VkRenderPassMultiviewCreateInfo* val) {
+static inline int vt_sizeof_VkRenderPassMultiviewCreateInfo(const VkRenderPassMultiviewCreateInfo* val) {
     int bufferSize = 28;
     bufferSize += val->pViewMasks ? val->subpassCount * 4 : 0;
     bufferSize += val->pViewOffsets ? val->dependencyCount * 4 : 0;
@@ -18016,7 +18016,7 @@ static inline int vt_sizeof_VkRenderPassMultiviewCreateInfo(VkRenderPassMultivie
     return bufferSize;
 }
 
-static inline void vt_serialize_VkRenderPassMultiviewCreateInfo(VkRenderPassMultiviewCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkRenderPassMultiviewCreateInfo(const VkRenderPassMultiviewCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -18078,7 +18078,7 @@ static inline void vt_unserialize_VkRenderPassMultiviewCreateInfo(VkRenderPassMu
     bufferOffset += 4;
     if (dataSize4 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize4 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
         bufferOffset += dataSize4 * 4;
         val->pViewMasks = arrValues;
     }
@@ -18090,7 +18090,7 @@ static inline void vt_unserialize_VkRenderPassMultiviewCreateInfo(VkRenderPassMu
     bufferOffset += 4;
     if (dataSize6 > 0) {
         int32_t* arrValues = mp_alloc(memoryPool, dataSize6 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize6 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize6 * 4);
         bufferOffset += dataSize6 * 4;
         val->pViewOffsets = arrValues;
     }
@@ -18102,18 +18102,18 @@ static inline void vt_unserialize_VkRenderPassMultiviewCreateInfo(VkRenderPassMu
     bufferOffset += 4;
     if (dataSize8 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize8 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize8 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize8 * 4);
         bufferOffset += dataSize8 * 4;
         val->pCorrelationMasks = arrValues;
     }
     else val->pCorrelationMasks = NULL;
 }
 
-static inline int vt_sizeof_VkMemoryAllocateFlagsInfo(VkMemoryAllocateFlagsInfo* val) {
+static inline int vt_sizeof_VkMemoryAllocateFlagsInfo(const VkMemoryAllocateFlagsInfo* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkMemoryAllocateFlagsInfo(VkMemoryAllocateFlagsInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkMemoryAllocateFlagsInfo(const VkMemoryAllocateFlagsInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -18136,13 +18136,13 @@ static inline void vt_unserialize_VkMemoryAllocateFlagsInfo(VkMemoryAllocateFlag
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkBindBufferMemoryDeviceGroupInfo(VkBindBufferMemoryDeviceGroupInfo* val) {
+static inline int vt_sizeof_VkBindBufferMemoryDeviceGroupInfo(const VkBindBufferMemoryDeviceGroupInfo* val) {
     int bufferSize = 12;
     bufferSize += val->pDeviceIndices ? val->deviceIndexCount * 4 : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkBindBufferMemoryDeviceGroupInfo(VkBindBufferMemoryDeviceGroupInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkBindBufferMemoryDeviceGroupInfo(const VkBindBufferMemoryDeviceGroupInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -18176,14 +18176,14 @@ static inline void vt_unserialize_VkBindBufferMemoryDeviceGroupInfo(VkBindBuffer
     bufferOffset += 4;
     if (dataSize4 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize4 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
         bufferOffset += dataSize4 * 4;
         val->pDeviceIndices = arrValues;
     }
     else val->pDeviceIndices = NULL;
 }
 
-static inline int vt_sizeof_VkBindImageMemoryDeviceGroupInfo(VkBindImageMemoryDeviceGroupInfo* val) {
+static inline int vt_sizeof_VkBindImageMemoryDeviceGroupInfo(const VkBindImageMemoryDeviceGroupInfo* val) {
     int bufferSize = 20;
     bufferSize += val->pDeviceIndices ? val->deviceIndexCount * 4 : 0;
     if (val->pSplitInstanceBindRegions) {
@@ -18196,7 +18196,7 @@ static inline int vt_sizeof_VkBindImageMemoryDeviceGroupInfo(VkBindImageMemoryDe
     return bufferSize;
 }
 
-static inline void vt_serialize_VkBindImageMemoryDeviceGroupInfo(VkBindImageMemoryDeviceGroupInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkBindImageMemoryDeviceGroupInfo(const VkBindImageMemoryDeviceGroupInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -18249,7 +18249,7 @@ static inline void vt_unserialize_VkBindImageMemoryDeviceGroupInfo(VkBindImageMe
     bufferOffset += 4;
     if (dataSize4 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize4 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
         bufferOffset += dataSize4 * 4;
         val->pDeviceIndices = arrValues;
     }
@@ -18274,11 +18274,11 @@ static inline void vt_unserialize_VkBindImageMemoryDeviceGroupInfo(VkBindImageMe
     else val->pSplitInstanceBindRegions = NULL;
 }
 
-static inline int vt_sizeof_VkDeviceGroupCommandBufferBeginInfo(VkDeviceGroupCommandBufferBeginInfo* val) {
+static inline int vt_sizeof_VkDeviceGroupCommandBufferBeginInfo(const VkDeviceGroupCommandBufferBeginInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkDeviceGroupCommandBufferBeginInfo(VkDeviceGroupCommandBufferBeginInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDeviceGroupCommandBufferBeginInfo(const VkDeviceGroupCommandBufferBeginInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -18297,7 +18297,7 @@ static inline void vt_unserialize_VkDeviceGroupCommandBufferBeginInfo(VkDeviceGr
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkDeviceGroupSubmitInfo(VkDeviceGroupSubmitInfo* val) {
+static inline int vt_sizeof_VkDeviceGroupSubmitInfo(const VkDeviceGroupSubmitInfo* val) {
     int bufferSize = 28;
     bufferSize += val->pWaitSemaphoreDeviceIndices ? val->waitSemaphoreCount * 4 : 0;
     bufferSize += val->pCommandBufferDeviceMasks ? val->commandBufferCount * 4 : 0;
@@ -18305,7 +18305,7 @@ static inline int vt_sizeof_VkDeviceGroupSubmitInfo(VkDeviceGroupSubmitInfo* val
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDeviceGroupSubmitInfo(VkDeviceGroupSubmitInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDeviceGroupSubmitInfo(const VkDeviceGroupSubmitInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -18367,7 +18367,7 @@ static inline void vt_unserialize_VkDeviceGroupSubmitInfo(VkDeviceGroupSubmitInf
     bufferOffset += 4;
     if (dataSize4 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize4 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
         bufferOffset += dataSize4 * 4;
         val->pWaitSemaphoreDeviceIndices = arrValues;
     }
@@ -18379,7 +18379,7 @@ static inline void vt_unserialize_VkDeviceGroupSubmitInfo(VkDeviceGroupSubmitInf
     bufferOffset += 4;
     if (dataSize6 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize6 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize6 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize6 * 4);
         bufferOffset += dataSize6 * 4;
         val->pCommandBufferDeviceMasks = arrValues;
     }
@@ -18391,18 +18391,18 @@ static inline void vt_unserialize_VkDeviceGroupSubmitInfo(VkDeviceGroupSubmitInf
     bufferOffset += 4;
     if (dataSize8 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize8 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize8 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize8 * 4);
         bufferOffset += dataSize8 * 4;
         val->pSignalSemaphoreDeviceIndices = arrValues;
     }
     else val->pSignalSemaphoreDeviceIndices = NULL;
 }
 
-static inline int vt_sizeof_VkDeviceGroupBindSparseInfo(VkDeviceGroupBindSparseInfo* val) {
+static inline int vt_sizeof_VkDeviceGroupBindSparseInfo(const VkDeviceGroupBindSparseInfo* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkDeviceGroupBindSparseInfo(VkDeviceGroupBindSparseInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDeviceGroupBindSparseInfo(const VkDeviceGroupBindSparseInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -18425,7 +18425,7 @@ static inline void vt_unserialize_VkDeviceGroupBindSparseInfo(VkDeviceGroupBindS
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkDeviceGroupDeviceCreateInfo(VkDeviceGroupDeviceCreateInfo* val) {
+static inline int vt_sizeof_VkDeviceGroupDeviceCreateInfo(const VkDeviceGroupDeviceCreateInfo* val) {
     int bufferSize = 12;
     if (val->pPhysicalDevices) {
         for (int i = 0; i < val->physicalDeviceCount; i++) {
@@ -18435,7 +18435,7 @@ static inline int vt_sizeof_VkDeviceGroupDeviceCreateInfo(VkDeviceGroupDeviceCre
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDeviceGroupDeviceCreateInfo(VkDeviceGroupDeviceCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDeviceGroupDeviceCreateInfo(const VkDeviceGroupDeviceCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -18494,11 +18494,11 @@ static inline void vt_unserialize_VkDeviceGroupDeviceCreateInfo(VkDeviceGroupDev
     else val->pPhysicalDevices = NULL;
 }
 
-static inline int vt_sizeof_VkProtectedSubmitInfo(VkProtectedSubmitInfo* val) {
+static inline int vt_sizeof_VkProtectedSubmitInfo(const VkProtectedSubmitInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkProtectedSubmitInfo(VkProtectedSubmitInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkProtectedSubmitInfo(const VkProtectedSubmitInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -18517,11 +18517,11 @@ static inline void vt_unserialize_VkProtectedSubmitInfo(VkProtectedSubmitInfo* v
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSamplerReductionModeCreateInfo(VkSamplerReductionModeCreateInfo* val) {
+static inline int vt_sizeof_VkSamplerReductionModeCreateInfo(const VkSamplerReductionModeCreateInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkSamplerReductionModeCreateInfo(VkSamplerReductionModeCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSamplerReductionModeCreateInfo(const VkSamplerReductionModeCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -18540,13 +18540,13 @@ static inline void vt_unserialize_VkSamplerReductionModeCreateInfo(VkSamplerRedu
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkWriteDescriptorSetInlineUniformBlock(VkWriteDescriptorSetInlineUniformBlock* val) {
+static inline int vt_sizeof_VkWriteDescriptorSetInlineUniformBlock(const VkWriteDescriptorSetInlineUniformBlock* val) {
     int bufferSize = 12;
     bufferSize += val->pData ? val->dataSize : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkWriteDescriptorSetInlineUniformBlock(VkWriteDescriptorSetInlineUniformBlock* val, char* outputBuffer) {
+static inline void vt_serialize_VkWriteDescriptorSetInlineUniformBlock(const VkWriteDescriptorSetInlineUniformBlock* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -18579,17 +18579,17 @@ static inline void vt_unserialize_VkWriteDescriptorSetInlineUniformBlock(VkWrite
     bufferOffset += 4;
     if (dataSize4 > 0) {
         val->pData = mp_alloc(memoryPool, dataSize4);
-        memcpy(val->pData, inputBuffer + bufferOffset, dataSize4);
+        memcpy((void*)val->pData, inputBuffer + bufferOffset, dataSize4);
         bufferOffset += dataSize4;
     }
     else val->pData = NULL;
 }
 
-static inline int vt_sizeof_VkDescriptorPoolInlineUniformBlockCreateInfo(VkDescriptorPoolInlineUniformBlockCreateInfo* val) {
+static inline int vt_sizeof_VkDescriptorPoolInlineUniformBlockCreateInfo(const VkDescriptorPoolInlineUniformBlockCreateInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkDescriptorPoolInlineUniformBlockCreateInfo(VkDescriptorPoolInlineUniformBlockCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDescriptorPoolInlineUniformBlockCreateInfo(const VkDescriptorPoolInlineUniformBlockCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -18608,7 +18608,7 @@ static inline void vt_unserialize_VkDescriptorPoolInlineUniformBlockCreateInfo(V
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPipelineCreationFeedbackCreateInfo(VkPipelineCreationFeedbackCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineCreationFeedbackCreateInfo(const VkPipelineCreationFeedbackCreateInfo* val) {
     int bufferSize = 16;
     bufferSize += val->pPipelineCreationFeedback ? vt_sizeof_VkPipelineCreationFeedback(val->pPipelineCreationFeedback) : 0;
     if (val->pPipelineStageCreationFeedbacks) {
@@ -18621,7 +18621,7 @@ static inline int vt_sizeof_VkPipelineCreationFeedbackCreateInfo(VkPipelineCreat
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineCreationFeedbackCreateInfo(VkPipelineCreationFeedbackCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineCreationFeedbackCreateInfo(const VkPipelineCreationFeedbackCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -18670,7 +18670,7 @@ static inline void vt_unserialize_VkPipelineCreationFeedbackCreateInfo(VkPipelin
     bufferOffset += 4;
     if (dataSize3 > 0) {
         val->pPipelineCreationFeedback = mp_alloc(memoryPool, sizeof(VkPipelineCreationFeedback));
-        vt_unserialize_VkPipelineCreationFeedback(val->pPipelineCreationFeedback, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkPipelineCreationFeedback((VkPipelineCreationFeedback*)val->pPipelineCreationFeedback, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else val->pPipelineCreationFeedback = NULL;
@@ -18694,7 +18694,7 @@ static inline void vt_unserialize_VkPipelineCreationFeedbackCreateInfo(VkPipelin
     else val->pPipelineStageCreationFeedbacks = NULL;
 }
 
-static inline int vt_sizeof_VkInstanceCreateInfo(VkInstanceCreateInfo* val) {
+static inline int vt_sizeof_VkInstanceCreateInfo(const VkInstanceCreateInfo* val) {
     int bufferSize = 28;
     bufferSize += val->pApplicationInfo ? vt_sizeof_VkApplicationInfo(val->pApplicationInfo) : 0;
     if (val->ppEnabledLayerNames) {
@@ -18714,7 +18714,7 @@ static inline int vt_sizeof_VkInstanceCreateInfo(VkInstanceCreateInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkInstanceCreateInfo(VkInstanceCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkInstanceCreateInfo(const VkInstanceCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -18786,7 +18786,7 @@ static inline void vt_unserialize_VkInstanceCreateInfo(VkInstanceCreateInfo* val
     bufferOffset += 4;
     if (dataSize4 > 0) {
         val->pApplicationInfo = mp_alloc(memoryPool, sizeof(VkApplicationInfo));
-        vt_unserialize_VkApplicationInfo(val->pApplicationInfo, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkApplicationInfo((VkApplicationInfo*)val->pApplicationInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize4;
     }
     else val->pApplicationInfo = NULL;
@@ -18826,9 +18826,9 @@ static inline void vt_unserialize_VkInstanceCreateInfo(VkInstanceCreateInfo* val
     else val->ppEnabledExtensionNames = NULL;
 }
 
-static inline int vt_sizeof_VkDeviceCreateInfo(VkDeviceCreateInfo* val) {
+static inline int vt_sizeof_VkDeviceCreateInfo(const VkDeviceCreateInfo* val) {
     int bufferSize = 36;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -19156,12 +19156,12 @@ static inline int vt_sizeof_VkDeviceCreateInfo(VkDeviceCreateInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDeviceCreateInfo(VkDeviceCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDeviceCreateInfo(const VkDeviceCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -20710,19 +20710,19 @@ static inline void vt_unserialize_VkDeviceCreateInfo(VkDeviceCreateInfo* val, ch
     bufferOffset += 4;
     if (dataSize10 > 0) {
         val->pEnabledFeatures = mp_alloc(memoryPool, sizeof(VkPhysicalDeviceFeatures));
-        vt_unserialize_VkPhysicalDeviceFeatures(val->pEnabledFeatures, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkPhysicalDeviceFeatures((VkPhysicalDeviceFeatures*)val->pEnabledFeatures, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize10;
     }
     else val->pEnabledFeatures = NULL;
 }
 
-static inline int vt_sizeof_VkExtensionProperties(VkExtensionProperties* val) {
+static inline int vt_sizeof_VkExtensionProperties(const VkExtensionProperties* val) {
     int bufferSize = 4;
     bufferSize += strlen(val->extensionName) + 1;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkExtensionProperties(VkExtensionProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkExtensionProperties(const VkExtensionProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     int dataSize1 = strlen(val->extensionName) + 1;
     *(int*)(outputBuffer + bufferOffset) = dataSize1;
@@ -20739,16 +20739,16 @@ static inline void vt_unserialize_VkExtensionProperties(VkExtensionProperties* v
     int dataSize1 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize1 > 0) {
-        memcpy(val->extensionName, inputBuffer + bufferOffset, dataSize1);
+        memcpy((void*)val->extensionName, inputBuffer + bufferOffset, dataSize1);
         bufferOffset += dataSize1;
     }
     val->specVersion = *(uint32_t*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSubmitInfo(VkSubmitInfo* val) {
+static inline int vt_sizeof_VkSubmitInfo(const VkSubmitInfo* val) {
     int bufferSize = 32;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -20800,12 +20800,12 @@ static inline int vt_sizeof_VkSubmitInfo(VkSubmitInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSubmitInfo(VkSubmitInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSubmitInfo(const VkSubmitInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -21029,7 +21029,7 @@ static inline void vt_unserialize_VkSubmitInfo(VkSubmitInfo* val, char* inputBuf
     bufferOffset += 4;
     if (dataSize5 > 0) {
         VkPipelineStageFlags* arrValues = mp_alloc(memoryPool, dataSize5 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize5 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize5 * 4);
         bufferOffset += dataSize5 * 4;
         val->pWaitDstStageMask = arrValues;
     }
@@ -21084,9 +21084,9 @@ static inline void vt_unserialize_VkSubmitInfo(VkSubmitInfo* val, char* inputBuf
     else val->pSignalSemaphores = NULL;
 }
 
-static inline int vt_sizeof_VkMemoryAllocateInfo(VkMemoryAllocateInfo* val) {
+static inline int vt_sizeof_VkMemoryAllocateInfo(const VkMemoryAllocateInfo* val) {
     int bufferSize = 16;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -21132,12 +21132,12 @@ static inline int vt_sizeof_VkMemoryAllocateInfo(VkMemoryAllocateInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkMemoryAllocateInfo(VkMemoryAllocateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkMemoryAllocateInfo(const VkMemoryAllocateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -21318,13 +21318,13 @@ static inline void vt_unserialize_VkMemoryAllocateInfo(VkMemoryAllocateInfo* val
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkMappedMemoryRange(VkMappedMemoryRange* val) {
+static inline int vt_sizeof_VkMappedMemoryRange(const VkMappedMemoryRange* val) {
     int bufferSize = 20;
     bufferSize += vt_sizeof_VkDeviceMemory(val->memory);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkMappedMemoryRange(VkMappedMemoryRange* val, char* outputBuffer) {
+static inline void vt_serialize_VkMappedMemoryRange(const VkMappedMemoryRange* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -21365,9 +21365,9 @@ static inline void vt_unserialize_VkMappedMemoryRange(VkMappedMemoryRange* val, 
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkBindSparseInfo(VkBindSparseInfo* val) {
+static inline int vt_sizeof_VkBindSparseInfo(const VkBindSparseInfo* val) {
     int bufferSize = 44;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -21429,12 +21429,12 @@ static inline int vt_sizeof_VkBindSparseInfo(VkBindSparseInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkBindSparseInfo(VkBindSparseInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkBindSparseInfo(const VkBindSparseInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -21734,9 +21734,9 @@ static inline void vt_unserialize_VkBindSparseInfo(VkBindSparseInfo* val, char* 
     else val->pSignalSemaphores = NULL;
 }
 
-static inline int vt_sizeof_VkFenceCreateInfo(VkFenceCreateInfo* val) {
+static inline int vt_sizeof_VkFenceCreateInfo(const VkFenceCreateInfo* val) {
     int bufferSize = 8;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -21762,12 +21762,12 @@ static inline int vt_sizeof_VkFenceCreateInfo(VkFenceCreateInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkFenceCreateInfo(VkFenceCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkFenceCreateInfo(const VkFenceCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -21848,9 +21848,9 @@ static inline void vt_unserialize_VkFenceCreateInfo(VkFenceCreateInfo* val, char
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSemaphoreCreateInfo(VkSemaphoreCreateInfo* val) {
+static inline int vt_sizeof_VkSemaphoreCreateInfo(const VkSemaphoreCreateInfo* val) {
     int bufferSize = 8;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -21881,12 +21881,12 @@ static inline int vt_sizeof_VkSemaphoreCreateInfo(VkSemaphoreCreateInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSemaphoreCreateInfo(VkSemaphoreCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSemaphoreCreateInfo(const VkSemaphoreCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -21991,11 +21991,11 @@ static inline void vt_unserialize_VkSemaphoreCreateInfo(VkSemaphoreCreateInfo* v
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkEventCreateInfo(VkEventCreateInfo* val) {
+static inline int vt_sizeof_VkEventCreateInfo(const VkEventCreateInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkEventCreateInfo(VkEventCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkEventCreateInfo(const VkEventCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -22014,11 +22014,11 @@ static inline void vt_unserialize_VkEventCreateInfo(VkEventCreateInfo* val, char
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkQueryPoolCreateInfo(VkQueryPoolCreateInfo* val) {
+static inline int vt_sizeof_VkQueryPoolCreateInfo(const VkQueryPoolCreateInfo* val) {
     return 20;
 }
 
-static inline void vt_serialize_VkQueryPoolCreateInfo(VkQueryPoolCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkQueryPoolCreateInfo(const VkQueryPoolCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -22049,9 +22049,9 @@ static inline void vt_unserialize_VkQueryPoolCreateInfo(VkQueryPoolCreateInfo* v
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkBufferCreateInfo(VkBufferCreateInfo* val) {
+static inline int vt_sizeof_VkBufferCreateInfo(const VkBufferCreateInfo* val) {
     int bufferSize = 32;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -22083,12 +22083,12 @@ static inline int vt_sizeof_VkBufferCreateInfo(VkBufferCreateInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkBufferCreateInfo(VkBufferCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkBufferCreateInfo(const VkBufferCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -22224,20 +22224,20 @@ static inline void vt_unserialize_VkBufferCreateInfo(VkBufferCreateInfo* val, ch
     bufferOffset += 4;
     if (dataSize8 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize8 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize8 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize8 * 4);
         bufferOffset += dataSize8 * 4;
         val->pQueueFamilyIndices = arrValues;
     }
     else val->pQueueFamilyIndices = NULL;
 }
 
-static inline int vt_sizeof_VkBufferViewCreateInfo(VkBufferViewCreateInfo* val) {
+static inline int vt_sizeof_VkBufferViewCreateInfo(const VkBufferViewCreateInfo* val) {
     int bufferSize = 28;
     bufferSize += vt_sizeof_VkBuffer(val->buffer);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkBufferViewCreateInfo(VkBufferViewCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkBufferViewCreateInfo(const VkBufferViewCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -22286,9 +22286,9 @@ static inline void vt_unserialize_VkBufferViewCreateInfo(VkBufferViewCreateInfo*
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkImageCreateInfo(VkImageCreateInfo* val) {
+static inline int vt_sizeof_VkImageCreateInfo(const VkImageCreateInfo* val) {
     int bufferSize = 52;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -22331,12 +22331,12 @@ static inline int vt_sizeof_VkImageCreateInfo(VkImageCreateInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageCreateInfo(VkImageCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageCreateInfo(const VkImageCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -22546,7 +22546,7 @@ static inline void vt_unserialize_VkImageCreateInfo(VkImageCreateInfo* val, char
     bufferOffset += 4;
     if (dataSize14 > 0) {
         uint32_t* arrValues = mp_alloc(memoryPool, dataSize14 * 4);
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize14 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize14 * 4);
         bufferOffset += dataSize14 * 4;
         val->pQueueFamilyIndices = arrValues;
     }
@@ -22555,11 +22555,11 @@ static inline void vt_unserialize_VkImageCreateInfo(VkImageCreateInfo* val, char
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSubresourceLayout(VkSubresourceLayout* val) {
+static inline int vt_sizeof_VkSubresourceLayout(const VkSubresourceLayout* val) {
     return 40;
 }
 
-static inline void vt_serialize_VkSubresourceLayout(VkSubresourceLayout* val, char* outputBuffer) {
+static inline void vt_serialize_VkSubresourceLayout(const VkSubresourceLayout* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkDeviceSize*)(outputBuffer + bufferOffset) = val->offset;
     bufferOffset += 8;
@@ -22587,9 +22587,9 @@ static inline void vt_unserialize_VkSubresourceLayout(VkSubresourceLayout* val, 
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkImageViewCreateInfo(VkImageViewCreateInfo* val) {
+static inline int vt_sizeof_VkImageViewCreateInfo(const VkImageViewCreateInfo* val) {
     int bufferSize = 16;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -22623,12 +22623,12 @@ static inline int vt_sizeof_VkImageViewCreateInfo(VkImageViewCreateInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageViewCreateInfo(VkImageViewCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageViewCreateInfo(const VkImageViewCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -22767,13 +22767,13 @@ static inline void vt_unserialize_VkImageViewCreateInfo(VkImageViewCreateInfo* v
     bufferOffset += vt_sizeof_VkImageSubresourceRange(&val->subresourceRange);
 }
 
-static inline int vt_sizeof_VkPipelineCacheCreateInfo(VkPipelineCacheCreateInfo* val) {
+static inline int vt_sizeof_VkPipelineCacheCreateInfo(const VkPipelineCacheCreateInfo* val) {
     int bufferSize = 20;
     bufferSize += val->pInitialData ? val->initialDataSize : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPipelineCacheCreateInfo(VkPipelineCacheCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPipelineCacheCreateInfo(const VkPipelineCacheCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -22810,15 +22810,15 @@ static inline void vt_unserialize_VkPipelineCacheCreateInfo(VkPipelineCacheCreat
     bufferOffset += 4;
     if (dataSize5 > 0) {
         val->pInitialData = mp_alloc(memoryPool, dataSize5);
-        memcpy(val->pInitialData, inputBuffer + bufferOffset, dataSize5);
+        memcpy((void*)val->pInitialData, inputBuffer + bufferOffset, dataSize5);
         bufferOffset += dataSize5;
     }
     else val->pInitialData = NULL;
 }
 
-static inline int vt_sizeof_VkGraphicsPipelineCreateInfo(VkGraphicsPipelineCreateInfo* val) {
+static inline int vt_sizeof_VkGraphicsPipelineCreateInfo(const VkGraphicsPipelineCreateInfo* val) {
     int bufferSize = 60;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -22878,12 +22878,12 @@ static inline int vt_sizeof_VkGraphicsPipelineCreateInfo(VkGraphicsPipelineCreat
     return bufferSize;
 }
 
-static inline void vt_serialize_VkGraphicsPipelineCreateInfo(VkGraphicsPipelineCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkGraphicsPipelineCreateInfo(const VkGraphicsPipelineCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -23212,7 +23212,7 @@ static inline void vt_unserialize_VkGraphicsPipelineCreateInfo(VkGraphicsPipelin
     bufferOffset += 4;
     if (dataSize6 > 0) {
         val->pVertexInputState = mp_alloc(memoryPool, sizeof(VkPipelineVertexInputStateCreateInfo));
-        vt_unserialize_VkPipelineVertexInputStateCreateInfo(val->pVertexInputState, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkPipelineVertexInputStateCreateInfo((VkPipelineVertexInputStateCreateInfo*)val->pVertexInputState, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize6;
     }
     else val->pVertexInputState = NULL;
@@ -23221,7 +23221,7 @@ static inline void vt_unserialize_VkGraphicsPipelineCreateInfo(VkGraphicsPipelin
     bufferOffset += 4;
     if (dataSize7 > 0) {
         val->pInputAssemblyState = mp_alloc(memoryPool, sizeof(VkPipelineInputAssemblyStateCreateInfo));
-        vt_unserialize_VkPipelineInputAssemblyStateCreateInfo(val->pInputAssemblyState, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkPipelineInputAssemblyStateCreateInfo((VkPipelineInputAssemblyStateCreateInfo*)val->pInputAssemblyState, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize7;
     }
     else val->pInputAssemblyState = NULL;
@@ -23230,7 +23230,7 @@ static inline void vt_unserialize_VkGraphicsPipelineCreateInfo(VkGraphicsPipelin
     bufferOffset += 4;
     if (dataSize8 > 0) {
         val->pTessellationState = mp_alloc(memoryPool, sizeof(VkPipelineTessellationStateCreateInfo));
-        vt_unserialize_VkPipelineTessellationStateCreateInfo(val->pTessellationState, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkPipelineTessellationStateCreateInfo((VkPipelineTessellationStateCreateInfo*)val->pTessellationState, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize8;
     }
     else val->pTessellationState = NULL;
@@ -23239,7 +23239,7 @@ static inline void vt_unserialize_VkGraphicsPipelineCreateInfo(VkGraphicsPipelin
     bufferOffset += 4;
     if (dataSize9 > 0) {
         val->pViewportState = mp_alloc(memoryPool, sizeof(VkPipelineViewportStateCreateInfo));
-        vt_unserialize_VkPipelineViewportStateCreateInfo(val->pViewportState, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkPipelineViewportStateCreateInfo((VkPipelineViewportStateCreateInfo*)val->pViewportState, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize9;
     }
     else val->pViewportState = NULL;
@@ -23248,7 +23248,7 @@ static inline void vt_unserialize_VkGraphicsPipelineCreateInfo(VkGraphicsPipelin
     bufferOffset += 4;
     if (dataSize10 > 0) {
         val->pRasterizationState = mp_alloc(memoryPool, sizeof(VkPipelineRasterizationStateCreateInfo));
-        vt_unserialize_VkPipelineRasterizationStateCreateInfo(val->pRasterizationState, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkPipelineRasterizationStateCreateInfo((VkPipelineRasterizationStateCreateInfo*)val->pRasterizationState, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize10;
     }
     else val->pRasterizationState = NULL;
@@ -23257,7 +23257,7 @@ static inline void vt_unserialize_VkGraphicsPipelineCreateInfo(VkGraphicsPipelin
     bufferOffset += 4;
     if (dataSize11 > 0) {
         val->pMultisampleState = mp_alloc(memoryPool, sizeof(VkPipelineMultisampleStateCreateInfo));
-        vt_unserialize_VkPipelineMultisampleStateCreateInfo(val->pMultisampleState, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkPipelineMultisampleStateCreateInfo((VkPipelineMultisampleStateCreateInfo*)val->pMultisampleState, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize11;
     }
     else val->pMultisampleState = NULL;
@@ -23266,7 +23266,7 @@ static inline void vt_unserialize_VkGraphicsPipelineCreateInfo(VkGraphicsPipelin
     bufferOffset += 4;
     if (dataSize12 > 0) {
         val->pDepthStencilState = mp_alloc(memoryPool, sizeof(VkPipelineDepthStencilStateCreateInfo));
-        vt_unserialize_VkPipelineDepthStencilStateCreateInfo(val->pDepthStencilState, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkPipelineDepthStencilStateCreateInfo((VkPipelineDepthStencilStateCreateInfo*)val->pDepthStencilState, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize12;
     }
     else val->pDepthStencilState = NULL;
@@ -23275,7 +23275,7 @@ static inline void vt_unserialize_VkGraphicsPipelineCreateInfo(VkGraphicsPipelin
     bufferOffset += 4;
     if (dataSize13 > 0) {
         val->pColorBlendState = mp_alloc(memoryPool, sizeof(VkPipelineColorBlendStateCreateInfo));
-        vt_unserialize_VkPipelineColorBlendStateCreateInfo(val->pColorBlendState, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkPipelineColorBlendStateCreateInfo((VkPipelineColorBlendStateCreateInfo*)val->pColorBlendState, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize13;
     }
     else val->pColorBlendState = NULL;
@@ -23284,7 +23284,7 @@ static inline void vt_unserialize_VkGraphicsPipelineCreateInfo(VkGraphicsPipelin
     bufferOffset += 4;
     if (dataSize14 > 0) {
         val->pDynamicState = mp_alloc(memoryPool, sizeof(VkPipelineDynamicStateCreateInfo));
-        vt_unserialize_VkPipelineDynamicStateCreateInfo(val->pDynamicState, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkPipelineDynamicStateCreateInfo((VkPipelineDynamicStateCreateInfo*)val->pDynamicState, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize14;
     }
     else val->pDynamicState = NULL;
@@ -23324,9 +23324,9 @@ static inline void vt_unserialize_VkGraphicsPipelineCreateInfo(VkGraphicsPipelin
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkComputePipelineCreateInfo(VkComputePipelineCreateInfo* val) {
+static inline int vt_sizeof_VkComputePipelineCreateInfo(const VkComputePipelineCreateInfo* val) {
     int bufferSize = 12;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -23355,12 +23355,12 @@ static inline int vt_sizeof_VkComputePipelineCreateInfo(VkComputePipelineCreateI
     return bufferSize;
 }
 
-static inline void vt_serialize_VkComputePipelineCreateInfo(VkComputePipelineCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkComputePipelineCreateInfo(const VkComputePipelineCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -23485,9 +23485,9 @@ static inline void vt_unserialize_VkComputePipelineCreateInfo(VkComputePipelineC
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkSamplerCreateInfo(VkSamplerCreateInfo* val) {
+static inline int vt_sizeof_VkSamplerCreateInfo(const VkSamplerCreateInfo* val) {
     int bufferSize = 68;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -23528,12 +23528,12 @@ static inline int vt_sizeof_VkSamplerCreateInfo(VkSamplerCreateInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkSamplerCreateInfo(VkSamplerCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkSamplerCreateInfo(const VkSamplerCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -23746,9 +23746,9 @@ static inline void vt_unserialize_VkSamplerCreateInfo(VkSamplerCreateInfo* val, 
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkDescriptorSetLayoutCreateInfo(VkDescriptorSetLayoutCreateInfo* val) {
+static inline int vt_sizeof_VkDescriptorSetLayoutCreateInfo(const VkDescriptorSetLayoutCreateInfo* val) {
     int bufferSize = 16;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -23786,12 +23786,12 @@ static inline int vt_sizeof_VkDescriptorSetLayoutCreateInfo(VkDescriptorSetLayou
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDescriptorSetLayoutCreateInfo(VkDescriptorSetLayoutCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDescriptorSetLayoutCreateInfo(const VkDescriptorSetLayoutCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -23933,9 +23933,9 @@ static inline void vt_unserialize_VkDescriptorSetLayoutCreateInfo(VkDescriptorSe
     else val->pBindings = NULL;
 }
 
-static inline int vt_sizeof_VkDescriptorPoolCreateInfo(VkDescriptorPoolCreateInfo* val) {
+static inline int vt_sizeof_VkDescriptorPoolCreateInfo(const VkDescriptorPoolCreateInfo* val) {
     int bufferSize = 20;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -23973,12 +23973,12 @@ static inline int vt_sizeof_VkDescriptorPoolCreateInfo(VkDescriptorPoolCreateInf
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDescriptorPoolCreateInfo(VkDescriptorPoolCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDescriptorPoolCreateInfo(const VkDescriptorPoolCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -24124,9 +24124,9 @@ static inline void vt_unserialize_VkDescriptorPoolCreateInfo(VkDescriptorPoolCre
     else val->pPoolSizes = NULL;
 }
 
-static inline int vt_sizeof_VkDescriptorSetAllocateInfo(VkDescriptorSetAllocateInfo* val) {
+static inline int vt_sizeof_VkDescriptorSetAllocateInfo(const VkDescriptorSetAllocateInfo* val) {
     int bufferSize = 12;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -24158,12 +24158,12 @@ static inline int vt_sizeof_VkDescriptorSetAllocateInfo(VkDescriptorSetAllocateI
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDescriptorSetAllocateInfo(VkDescriptorSetAllocateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkDescriptorSetAllocateInfo(const VkDescriptorSetAllocateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -24302,9 +24302,9 @@ static inline void vt_unserialize_VkDescriptorSetAllocateInfo(VkDescriptorSetAll
     else val->pSetLayouts = NULL;
 }
 
-static inline int vt_sizeof_VkWriteDescriptorSet(VkWriteDescriptorSet* val) {
+static inline int vt_sizeof_VkWriteDescriptorSet(const VkWriteDescriptorSet* val) {
     int bufferSize = 32;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -24350,12 +24350,12 @@ static inline int vt_sizeof_VkWriteDescriptorSet(VkWriteDescriptorSet* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkWriteDescriptorSet(VkWriteDescriptorSet* val, char* outputBuffer) {
+static inline void vt_serialize_VkWriteDescriptorSet(const VkWriteDescriptorSet* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -24572,14 +24572,14 @@ static inline void vt_unserialize_VkWriteDescriptorSet(VkWriteDescriptorSet* val
     else val->pTexelBufferView = NULL;
 }
 
-static inline int vt_sizeof_VkCopyDescriptorSet(VkCopyDescriptorSet* val) {
+static inline int vt_sizeof_VkCopyDescriptorSet(const VkCopyDescriptorSet* val) {
     int bufferSize = 24;
     bufferSize += vt_sizeof_VkDescriptorSet(val->srcSet);
     bufferSize += vt_sizeof_VkDescriptorSet(val->dstSet);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkCopyDescriptorSet(VkCopyDescriptorSet* val, char* outputBuffer) {
+static inline void vt_serialize_VkCopyDescriptorSet(const VkCopyDescriptorSet* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -24650,9 +24650,9 @@ static inline void vt_unserialize_VkCopyDescriptorSet(VkCopyDescriptorSet* val, 
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkFramebufferCreateInfo(VkFramebufferCreateInfo* val) {
+static inline int vt_sizeof_VkFramebufferCreateInfo(const VkFramebufferCreateInfo* val) {
     int bufferSize = 28;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -24684,12 +24684,12 @@ static inline int vt_sizeof_VkFramebufferCreateInfo(VkFramebufferCreateInfo* val
     return bufferSize;
 }
 
-static inline void vt_serialize_VkFramebufferCreateInfo(VkFramebufferCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkFramebufferCreateInfo(const VkFramebufferCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -24844,9 +24844,9 @@ static inline void vt_unserialize_VkFramebufferCreateInfo(VkFramebufferCreateInf
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkRenderPassCreateInfo(VkRenderPassCreateInfo* val) {
+static inline int vt_sizeof_VkRenderPassCreateInfo(const VkRenderPassCreateInfo* val) {
     int bufferSize = 32;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -24898,12 +24898,12 @@ static inline int vt_sizeof_VkRenderPassCreateInfo(VkRenderPassCreateInfo* val) 
     return bufferSize;
 }
 
-static inline void vt_serialize_VkRenderPassCreateInfo(VkRenderPassCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkRenderPassCreateInfo(const VkRenderPassCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -25119,11 +25119,11 @@ static inline void vt_unserialize_VkRenderPassCreateInfo(VkRenderPassCreateInfo*
     else val->pDependencies = NULL;
 }
 
-static inline int vt_sizeof_VkCommandPoolCreateInfo(VkCommandPoolCreateInfo* val) {
+static inline int vt_sizeof_VkCommandPoolCreateInfo(const VkCommandPoolCreateInfo* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkCommandPoolCreateInfo(VkCommandPoolCreateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkCommandPoolCreateInfo(const VkCommandPoolCreateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -25146,13 +25146,13 @@ static inline void vt_unserialize_VkCommandPoolCreateInfo(VkCommandPoolCreateInf
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkCommandBufferAllocateInfo(VkCommandBufferAllocateInfo* val) {
+static inline int vt_sizeof_VkCommandBufferAllocateInfo(const VkCommandBufferAllocateInfo* val) {
     int bufferSize = 12;
     bufferSize += vt_sizeof_VkCommandPool(val->commandPool);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkCommandBufferAllocateInfo(VkCommandBufferAllocateInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkCommandBufferAllocateInfo(const VkCommandBufferAllocateInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -25193,9 +25193,9 @@ static inline void vt_unserialize_VkCommandBufferAllocateInfo(VkCommandBufferAll
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkCommandBufferBeginInfo(VkCommandBufferBeginInfo* val) {
+static inline int vt_sizeof_VkCommandBufferBeginInfo(const VkCommandBufferBeginInfo* val) {
     int bufferSize = 12;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -25222,12 +25222,12 @@ static inline int vt_sizeof_VkCommandBufferBeginInfo(VkCommandBufferBeginInfo* v
     return bufferSize;
 }
 
-static inline void vt_serialize_VkCommandBufferBeginInfo(VkCommandBufferBeginInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkCommandBufferBeginInfo(const VkCommandBufferBeginInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -25323,17 +25323,17 @@ static inline void vt_unserialize_VkCommandBufferBeginInfo(VkCommandBufferBeginI
     bufferOffset += 4;
     if (dataSize4 > 0) {
         val->pInheritanceInfo = mp_alloc(memoryPool, sizeof(VkCommandBufferInheritanceInfo));
-        vt_unserialize_VkCommandBufferInheritanceInfo(val->pInheritanceInfo, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkCommandBufferInheritanceInfo((VkCommandBufferInheritanceInfo*)val->pInheritanceInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize4;
     }
     else val->pInheritanceInfo = NULL;
 }
 
-static inline int vt_sizeof_VkBufferCopy(VkBufferCopy* val) {
+static inline int vt_sizeof_VkBufferCopy(const VkBufferCopy* val) {
     return 24;
 }
 
-static inline void vt_serialize_VkBufferCopy(VkBufferCopy* val, char* outputBuffer) {
+static inline void vt_serialize_VkBufferCopy(const VkBufferCopy* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkDeviceSize*)(outputBuffer + bufferOffset) = val->srcOffset;
     bufferOffset += 8;
@@ -25353,7 +25353,7 @@ static inline void vt_unserialize_VkBufferCopy(VkBufferCopy* val, char* inputBuf
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkImageCopy(VkImageCopy* val) {
+static inline int vt_sizeof_VkImageCopy(const VkImageCopy* val) {
     int bufferSize = 0;
     bufferSize += vt_sizeof_VkImageSubresourceLayers(&val->srcSubresource);
     bufferSize += vt_sizeof_VkOffset3D(&val->srcOffset);
@@ -25363,7 +25363,7 @@ static inline int vt_sizeof_VkImageCopy(VkImageCopy* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageCopy(VkImageCopy* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageCopy(const VkImageCopy* val, char* outputBuffer) {
     int bufferOffset = 0;
     vt_serialize_VkImageSubresourceLayers(&val->srcSubresource, outputBuffer + bufferOffset);
     bufferOffset += vt_sizeof_VkImageSubresourceLayers(&val->srcSubresource);
@@ -25391,7 +25391,7 @@ static inline void vt_unserialize_VkImageCopy(VkImageCopy* val, char* inputBuffe
     bufferOffset += vt_sizeof_VkExtent3D(&val->extent);
 }
 
-static inline int vt_sizeof_VkImageBlit(VkImageBlit* val) {
+static inline int vt_sizeof_VkImageBlit(const VkImageBlit* val) {
     int bufferSize = 0;
     bufferSize += vt_sizeof_VkImageSubresourceLayers(&val->srcSubresource);
     bufferSize += 2 * vt_sizeof_VkOffset3D(&val->srcOffsets[0]);
@@ -25400,7 +25400,7 @@ static inline int vt_sizeof_VkImageBlit(VkImageBlit* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageBlit(VkImageBlit* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageBlit(const VkImageBlit* val, char* outputBuffer) {
     int bufferOffset = 0;
     vt_serialize_VkImageSubresourceLayers(&val->srcSubresource, outputBuffer + bufferOffset);
     bufferOffset += vt_sizeof_VkImageSubresourceLayers(&val->srcSubresource);
@@ -25416,15 +25416,15 @@ static inline void vt_unserialize_VkImageBlit(VkImageBlit* val, char* inputBuffe
     int bufferOffset = 0;
     vt_unserialize_VkImageSubresourceLayers(&val->srcSubresource, inputBuffer + bufferOffset, memoryPool);
     bufferOffset += vt_sizeof_VkImageSubresourceLayers(&val->srcSubresource);
-    memcpy(val->srcOffsets, inputBuffer + bufferOffset, 2 * vt_sizeof_VkOffset3D(&val->srcOffsets[0]));
+    memcpy((void*)val->srcOffsets, inputBuffer + bufferOffset, 2 * vt_sizeof_VkOffset3D(&val->srcOffsets[0]));
     bufferOffset += 2 * vt_sizeof_VkOffset3D(&val->srcOffsets[0]);
     vt_unserialize_VkImageSubresourceLayers(&val->dstSubresource, inputBuffer + bufferOffset, memoryPool);
     bufferOffset += vt_sizeof_VkImageSubresourceLayers(&val->dstSubresource);
-    memcpy(val->dstOffsets, inputBuffer + bufferOffset, 2 * vt_sizeof_VkOffset3D(&val->dstOffsets[0]));
+    memcpy((void*)val->dstOffsets, inputBuffer + bufferOffset, 2 * vt_sizeof_VkOffset3D(&val->dstOffsets[0]));
     bufferOffset += 2 * vt_sizeof_VkOffset3D(&val->dstOffsets[0]);
 }
 
-static inline int vt_sizeof_VkBufferImageCopy(VkBufferImageCopy* val) {
+static inline int vt_sizeof_VkBufferImageCopy(const VkBufferImageCopy* val) {
     int bufferSize = 16;
     bufferSize += vt_sizeof_VkImageSubresourceLayers(&val->imageSubresource);
     bufferSize += vt_sizeof_VkOffset3D(&val->imageOffset);
@@ -25432,7 +25432,7 @@ static inline int vt_sizeof_VkBufferImageCopy(VkBufferImageCopy* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkBufferImageCopy(VkBufferImageCopy* val, char* outputBuffer) {
+static inline void vt_serialize_VkBufferImageCopy(const VkBufferImageCopy* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkDeviceSize*)(outputBuffer + bufferOffset) = val->bufferOffset;
     bufferOffset += 8;
@@ -25464,13 +25464,13 @@ static inline void vt_unserialize_VkBufferImageCopy(VkBufferImageCopy* val, char
     bufferOffset += vt_sizeof_VkExtent3D(&val->imageExtent);
 }
 
-static inline int vt_sizeof_VkClearAttachment(VkClearAttachment* val) {
+static inline int vt_sizeof_VkClearAttachment(const VkClearAttachment* val) {
     int bufferSize = 8;
     bufferSize += vt_sizeof_VkClearValue(&val->clearValue);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkClearAttachment(VkClearAttachment* val, char* outputBuffer) {
+static inline void vt_serialize_VkClearAttachment(const VkClearAttachment* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkImageAspectFlags*)(outputBuffer + bufferOffset) = val->aspectMask;
     bufferOffset += 4;
@@ -25490,13 +25490,13 @@ static inline void vt_unserialize_VkClearAttachment(VkClearAttachment* val, char
     bufferOffset += vt_sizeof_VkClearValue(&val->clearValue);
 }
 
-static inline int vt_sizeof_VkClearRect(VkClearRect* val) {
+static inline int vt_sizeof_VkClearRect(const VkClearRect* val) {
     int bufferSize = 8;
     bufferSize += vt_sizeof_VkRect2D(&val->rect);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkClearRect(VkClearRect* val, char* outputBuffer) {
+static inline void vt_serialize_VkClearRect(const VkClearRect* val, char* outputBuffer) {
     int bufferOffset = 0;
     vt_serialize_VkRect2D(&val->rect, outputBuffer + bufferOffset);
     bufferOffset += vt_sizeof_VkRect2D(&val->rect);
@@ -25516,7 +25516,7 @@ static inline void vt_unserialize_VkClearRect(VkClearRect* val, char* inputBuffe
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkImageResolve(VkImageResolve* val) {
+static inline int vt_sizeof_VkImageResolve(const VkImageResolve* val) {
     int bufferSize = 0;
     bufferSize += vt_sizeof_VkImageSubresourceLayers(&val->srcSubresource);
     bufferSize += vt_sizeof_VkOffset3D(&val->srcOffset);
@@ -25526,7 +25526,7 @@ static inline int vt_sizeof_VkImageResolve(VkImageResolve* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageResolve(VkImageResolve* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageResolve(const VkImageResolve* val, char* outputBuffer) {
     int bufferOffset = 0;
     vt_serialize_VkImageSubresourceLayers(&val->srcSubresource, outputBuffer + bufferOffset);
     bufferOffset += vt_sizeof_VkImageSubresourceLayers(&val->srcSubresource);
@@ -25554,11 +25554,11 @@ static inline void vt_unserialize_VkImageResolve(VkImageResolve* val, char* inpu
     bufferOffset += vt_sizeof_VkExtent3D(&val->extent);
 }
 
-static inline int vt_sizeof_VkMemoryBarrier(VkMemoryBarrier* val) {
+static inline int vt_sizeof_VkMemoryBarrier(const VkMemoryBarrier* val) {
     return 12;
 }
 
-static inline void vt_serialize_VkMemoryBarrier(VkMemoryBarrier* val, char* outputBuffer) {
+static inline void vt_serialize_VkMemoryBarrier(const VkMemoryBarrier* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -25581,13 +25581,13 @@ static inline void vt_unserialize_VkMemoryBarrier(VkMemoryBarrier* val, char* in
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkBufferMemoryBarrier(VkBufferMemoryBarrier* val) {
+static inline int vt_sizeof_VkBufferMemoryBarrier(const VkBufferMemoryBarrier* val) {
     int bufferSize = 36;
     bufferSize += vt_sizeof_VkBuffer(val->buffer);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkBufferMemoryBarrier(VkBufferMemoryBarrier* val, char* outputBuffer) {
+static inline void vt_serialize_VkBufferMemoryBarrier(const VkBufferMemoryBarrier* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -25644,9 +25644,9 @@ static inline void vt_unserialize_VkBufferMemoryBarrier(VkBufferMemoryBarrier* v
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkImageMemoryBarrier(VkImageMemoryBarrier* val) {
+static inline int vt_sizeof_VkImageMemoryBarrier(const VkImageMemoryBarrier* val) {
     int bufferSize = 28;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -25674,12 +25674,12 @@ static inline int vt_sizeof_VkImageMemoryBarrier(VkImageMemoryBarrier* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkImageMemoryBarrier(VkImageMemoryBarrier* val, char* outputBuffer) {
+static inline void vt_serialize_VkImageMemoryBarrier(const VkImageMemoryBarrier* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -25802,9 +25802,9 @@ static inline void vt_unserialize_VkImageMemoryBarrier(VkImageMemoryBarrier* val
     bufferOffset += vt_sizeof_VkImageSubresourceRange(&val->subresourceRange);
 }
 
-static inline int vt_sizeof_VkRenderPassBeginInfo(VkRenderPassBeginInfo* val) {
+static inline int vt_sizeof_VkRenderPassBeginInfo(const VkRenderPassBeginInfo* val) {
     int bufferSize = 12;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -25850,12 +25850,12 @@ static inline int vt_sizeof_VkRenderPassBeginInfo(VkRenderPassBeginInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkRenderPassBeginInfo(VkRenderPassBeginInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkRenderPassBeginInfo(const VkRenderPassBeginInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -26057,11 +26057,11 @@ static inline void vt_unserialize_VkRenderPassBeginInfo(VkRenderPassBeginInfo* v
     else val->pClearValues = NULL;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceExternalBufferInfo(VkPhysicalDeviceExternalBufferInfo* val) {
+static inline int vt_sizeof_VkPhysicalDeviceExternalBufferInfo(const VkPhysicalDeviceExternalBufferInfo* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceExternalBufferInfo(VkPhysicalDeviceExternalBufferInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceExternalBufferInfo(const VkPhysicalDeviceExternalBufferInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -26088,13 +26088,13 @@ static inline void vt_unserialize_VkPhysicalDeviceExternalBufferInfo(VkPhysicalD
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkExternalBufferProperties(VkExternalBufferProperties* val) {
+static inline int vt_sizeof_VkExternalBufferProperties(const VkExternalBufferProperties* val) {
     int bufferSize = 4;
     bufferSize += vt_sizeof_VkExternalMemoryProperties(&val->externalMemoryProperties);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkExternalBufferProperties(VkExternalBufferProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkExternalBufferProperties(const VkExternalBufferProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -26113,9 +26113,9 @@ static inline void vt_unserialize_VkExternalBufferProperties(VkExternalBufferPro
     bufferOffset += vt_sizeof_VkExternalMemoryProperties(&val->externalMemoryProperties);
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceExternalSemaphoreInfo(VkPhysicalDeviceExternalSemaphoreInfo* val) {
+static inline int vt_sizeof_VkPhysicalDeviceExternalSemaphoreInfo(const VkPhysicalDeviceExternalSemaphoreInfo* val) {
     int bufferSize = 8;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -26141,12 +26141,12 @@ static inline int vt_sizeof_VkPhysicalDeviceExternalSemaphoreInfo(VkPhysicalDevi
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceExternalSemaphoreInfo(VkPhysicalDeviceExternalSemaphoreInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceExternalSemaphoreInfo(const VkPhysicalDeviceExternalSemaphoreInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -26227,11 +26227,11 @@ static inline void vt_unserialize_VkPhysicalDeviceExternalSemaphoreInfo(VkPhysic
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkExternalSemaphoreProperties(VkExternalSemaphoreProperties* val) {
+static inline int vt_sizeof_VkExternalSemaphoreProperties(const VkExternalSemaphoreProperties* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkExternalSemaphoreProperties(VkExternalSemaphoreProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkExternalSemaphoreProperties(const VkExternalSemaphoreProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -26258,11 +26258,11 @@ static inline void vt_unserialize_VkExternalSemaphoreProperties(VkExternalSemaph
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceExternalFenceInfo(VkPhysicalDeviceExternalFenceInfo* val) {
+static inline int vt_sizeof_VkPhysicalDeviceExternalFenceInfo(const VkPhysicalDeviceExternalFenceInfo* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceExternalFenceInfo(VkPhysicalDeviceExternalFenceInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceExternalFenceInfo(const VkPhysicalDeviceExternalFenceInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -26281,11 +26281,11 @@ static inline void vt_unserialize_VkPhysicalDeviceExternalFenceInfo(VkPhysicalDe
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkExternalFenceProperties(VkExternalFenceProperties* val) {
+static inline int vt_sizeof_VkExternalFenceProperties(const VkExternalFenceProperties* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkExternalFenceProperties(VkExternalFenceProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkExternalFenceProperties(const VkExternalFenceProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -26312,13 +26312,13 @@ static inline void vt_unserialize_VkExternalFenceProperties(VkExternalFencePrope
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkPhysicalDeviceGroupProperties(VkPhysicalDeviceGroupProperties* val) {
+static inline int vt_sizeof_VkPhysicalDeviceGroupProperties(const VkPhysicalDeviceGroupProperties* val) {
     int bufferSize = 12;
     bufferSize += val->physicalDeviceCount * vt_sizeof_VkPhysicalDevice(val->physicalDevices[0]);
     return bufferSize;
 }
 
-static inline void vt_serialize_VkPhysicalDeviceGroupProperties(VkPhysicalDeviceGroupProperties* val, char* outputBuffer) {
+static inline void vt_serialize_VkPhysicalDeviceGroupProperties(const VkPhysicalDeviceGroupProperties* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -26366,9 +26366,9 @@ static inline void vt_unserialize_VkPhysicalDeviceGroupProperties(VkPhysicalDevi
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkBindBufferMemoryInfo(VkBindBufferMemoryInfo* val) {
+static inline int vt_sizeof_VkBindBufferMemoryInfo(const VkBindBufferMemoryInfo* val) {
     int bufferSize = 12;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -26396,12 +26396,12 @@ static inline int vt_sizeof_VkBindBufferMemoryInfo(VkBindBufferMemoryInfo* val) 
     return bufferSize;
 }
 
-static inline void vt_serialize_VkBindBufferMemoryInfo(VkBindBufferMemoryInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkBindBufferMemoryInfo(const VkBindBufferMemoryInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -26518,9 +26518,9 @@ static inline void vt_unserialize_VkBindBufferMemoryInfo(VkBindBufferMemoryInfo*
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkBindImageMemoryInfo(VkBindImageMemoryInfo* val) {
+static inline int vt_sizeof_VkBindImageMemoryInfo(const VkBindImageMemoryInfo* val) {
     int bufferSize = 12;
-    void* pNext = val->pNext;
+    void* pNext = (void*)val->pNext;
     while (pNext) {
         bufferSize += 4;
         VkBaseOutStructure* sBase = pNext;
@@ -26558,12 +26558,12 @@ static inline int vt_sizeof_VkBindImageMemoryInfo(VkBindImageMemoryInfo* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkBindImageMemoryInfo(VkBindImageMemoryInfo* val, char* outputBuffer) {
+static inline void vt_serialize_VkBindImageMemoryInfo(const VkBindImageMemoryInfo* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
     if (val->pNext) {
-        void* pNext = val->pNext;
+        void* pNext = (void*)val->pNext;
         while (pNext) {
             VkBaseOutStructure* sBase = pNext;
             *(int*)(outputBuffer + bufferOffset) = sBase->sType;
@@ -26728,13 +26728,13 @@ static inline void vt_unserialize_VkBindImageMemoryInfo(VkBindImageMemoryInfo* v
     bufferOffset += 8;
 }
 
-static inline int vt_sizeof_VkDeviceBufferMemoryRequirements(VkDeviceBufferMemoryRequirements* val) {
+static inline int vt_sizeof_VkDeviceBufferMemoryRequirements(const VkDeviceBufferMemoryRequirements* val) {
     int bufferSize = 8;
     bufferSize += val->pCreateInfo ? vt_sizeof_VkBufferCreateInfo(val->pCreateInfo) : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDeviceBufferMemoryRequirements(VkDeviceBufferMemoryRequirements* val, char* outputBuffer) {
+static inline void vt_serialize_VkDeviceBufferMemoryRequirements(const VkDeviceBufferMemoryRequirements* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -26764,19 +26764,19 @@ static inline void vt_unserialize_VkDeviceBufferMemoryRequirements(VkDeviceBuffe
     bufferOffset += 4;
     if (dataSize3 > 0) {
         val->pCreateInfo = mp_alloc(memoryPool, sizeof(VkBufferCreateInfo));
-        vt_unserialize_VkBufferCreateInfo(val->pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkBufferCreateInfo((VkBufferCreateInfo*)val->pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else val->pCreateInfo = NULL;
 }
 
-static inline int vt_sizeof_VkDeviceImageMemoryRequirements(VkDeviceImageMemoryRequirements* val) {
+static inline int vt_sizeof_VkDeviceImageMemoryRequirements(const VkDeviceImageMemoryRequirements* val) {
     int bufferSize = 12;
     bufferSize += val->pCreateInfo ? vt_sizeof_VkImageCreateInfo(val->pCreateInfo) : 0;
     return bufferSize;
 }
 
-static inline void vt_serialize_VkDeviceImageMemoryRequirements(VkDeviceImageMemoryRequirements* val, char* outputBuffer) {
+static inline void vt_serialize_VkDeviceImageMemoryRequirements(const VkDeviceImageMemoryRequirements* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -26808,7 +26808,7 @@ static inline void vt_unserialize_VkDeviceImageMemoryRequirements(VkDeviceImageM
     bufferOffset += 4;
     if (dataSize3 > 0) {
         val->pCreateInfo = mp_alloc(memoryPool, sizeof(VkImageCreateInfo));
-        vt_unserialize_VkImageCreateInfo(val->pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        vt_unserialize_VkImageCreateInfo((VkImageCreateInfo*)val->pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else val->pCreateInfo = NULL;
@@ -26816,11 +26816,11 @@ static inline void vt_unserialize_VkDeviceImageMemoryRequirements(VkDeviceImageM
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkDeviceQueueInfo2(VkDeviceQueueInfo2* val) {
+static inline int vt_sizeof_VkDeviceQueueInfo2(const VkDeviceQueueInfo2* val) {
     return 16;
 }
 
-static inline void vt_serialize_VkDeviceQueueInfo2(VkDeviceQueueInfo2* val, char* outputBuffer) {
+static inline void vt_serialize_VkDeviceQueueInfo2(const VkDeviceQueueInfo2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -26847,11 +26847,11 @@ static inline void vt_unserialize_VkDeviceQueueInfo2(VkDeviceQueueInfo2* val, ch
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkCalibratedTimestampInfoKHR(VkCalibratedTimestampInfoKHR* val) {
+static inline int vt_sizeof_VkCalibratedTimestampInfoKHR(const VkCalibratedTimestampInfoKHR* val) {
     return 8;
 }
 
-static inline void vt_serialize_VkCalibratedTimestampInfoKHR(VkCalibratedTimestampInfoKHR* val, char* outputBuffer) {
+static inline void vt_serialize_VkCalibratedTimestampInfoKHR(const VkCalibratedTimestampInfoKHR* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -26870,7 +26870,7 @@ static inline void vt_unserialize_VkCalibratedTimestampInfoKHR(VkCalibratedTimes
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkCopyBufferInfo2(VkCopyBufferInfo2* val) {
+static inline int vt_sizeof_VkCopyBufferInfo2(const VkCopyBufferInfo2* val) {
     int bufferSize = 12;
     bufferSize += vt_sizeof_VkBuffer(val->srcBuffer);
     bufferSize += vt_sizeof_VkBuffer(val->dstBuffer);
@@ -26884,7 +26884,7 @@ static inline int vt_sizeof_VkCopyBufferInfo2(VkCopyBufferInfo2* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkCopyBufferInfo2(VkCopyBufferInfo2* val, char* outputBuffer) {
+static inline void vt_serialize_VkCopyBufferInfo2(const VkCopyBufferInfo2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -26972,7 +26972,7 @@ static inline void vt_unserialize_VkCopyBufferInfo2(VkCopyBufferInfo2* val, char
     else val->pRegions = NULL;
 }
 
-static inline int vt_sizeof_VkCopyImageInfo2(VkCopyImageInfo2* val) {
+static inline int vt_sizeof_VkCopyImageInfo2(const VkCopyImageInfo2* val) {
     int bufferSize = 20;
     bufferSize += vt_sizeof_VkImage(val->srcImage);
     bufferSize += vt_sizeof_VkImage(val->dstImage);
@@ -26986,7 +26986,7 @@ static inline int vt_sizeof_VkCopyImageInfo2(VkCopyImageInfo2* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkCopyImageInfo2(VkCopyImageInfo2* val, char* outputBuffer) {
+static inline void vt_serialize_VkCopyImageInfo2(const VkCopyImageInfo2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -27082,7 +27082,7 @@ static inline void vt_unserialize_VkCopyImageInfo2(VkCopyImageInfo2* val, char* 
     else val->pRegions = NULL;
 }
 
-static inline int vt_sizeof_VkBlitImageInfo2(VkBlitImageInfo2* val) {
+static inline int vt_sizeof_VkBlitImageInfo2(const VkBlitImageInfo2* val) {
     int bufferSize = 24;
     bufferSize += vt_sizeof_VkImage(val->srcImage);
     bufferSize += vt_sizeof_VkImage(val->dstImage);
@@ -27096,7 +27096,7 @@ static inline int vt_sizeof_VkBlitImageInfo2(VkBlitImageInfo2* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkBlitImageInfo2(VkBlitImageInfo2* val, char* outputBuffer) {
+static inline void vt_serialize_VkBlitImageInfo2(const VkBlitImageInfo2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -27196,7 +27196,7 @@ static inline void vt_unserialize_VkBlitImageInfo2(VkBlitImageInfo2* val, char* 
     bufferOffset += 4;
 }
 
-static inline int vt_sizeof_VkCopyBufferToImageInfo2(VkCopyBufferToImageInfo2* val) {
+static inline int vt_sizeof_VkCopyBufferToImageInfo2(const VkCopyBufferToImageInfo2* val) {
     int bufferSize = 16;
     bufferSize += vt_sizeof_VkBuffer(val->srcBuffer);
     bufferSize += vt_sizeof_VkImage(val->dstImage);
@@ -27210,7 +27210,7 @@ static inline int vt_sizeof_VkCopyBufferToImageInfo2(VkCopyBufferToImageInfo2* v
     return bufferSize;
 }
 
-static inline void vt_serialize_VkCopyBufferToImageInfo2(VkCopyBufferToImageInfo2* val, char* outputBuffer) {
+static inline void vt_serialize_VkCopyBufferToImageInfo2(const VkCopyBufferToImageInfo2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -27302,7 +27302,7 @@ static inline void vt_unserialize_VkCopyBufferToImageInfo2(VkCopyBufferToImageIn
     else val->pRegions = NULL;
 }
 
-static inline int vt_sizeof_VkCopyImageToBufferInfo2(VkCopyImageToBufferInfo2* val) {
+static inline int vt_sizeof_VkCopyImageToBufferInfo2(const VkCopyImageToBufferInfo2* val) {
     int bufferSize = 16;
     bufferSize += vt_sizeof_VkImage(val->srcImage);
     bufferSize += vt_sizeof_VkBuffer(val->dstBuffer);
@@ -27316,7 +27316,7 @@ static inline int vt_sizeof_VkCopyImageToBufferInfo2(VkCopyImageToBufferInfo2* v
     return bufferSize;
 }
 
-static inline void vt_serialize_VkCopyImageToBufferInfo2(VkCopyImageToBufferInfo2* val, char* outputBuffer) {
+static inline void vt_serialize_VkCopyImageToBufferInfo2(const VkCopyImageToBufferInfo2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -27408,7 +27408,7 @@ static inline void vt_unserialize_VkCopyImageToBufferInfo2(VkCopyImageToBufferIn
     else val->pRegions = NULL;
 }
 
-static inline int vt_sizeof_VkResolveImageInfo2(VkResolveImageInfo2* val) {
+static inline int vt_sizeof_VkResolveImageInfo2(const VkResolveImageInfo2* val) {
     int bufferSize = 20;
     bufferSize += vt_sizeof_VkImage(val->srcImage);
     bufferSize += vt_sizeof_VkImage(val->dstImage);
@@ -27422,7 +27422,7 @@ static inline int vt_sizeof_VkResolveImageInfo2(VkResolveImageInfo2* val) {
     return bufferSize;
 }
 
-static inline void vt_serialize_VkResolveImageInfo2(VkResolveImageInfo2* val, char* outputBuffer) {
+static inline void vt_serialize_VkResolveImageInfo2(const VkResolveImageInfo2* val, char* outputBuffer) {
     int bufferOffset = 0;
     *(VkStructureType*)(outputBuffer + bufferOffset) = val->sType;
     bufferOffset += 4;
@@ -27554,7 +27554,7 @@ static inline void vt_unserialize_vkCreateInstance(const VkInstanceCreateInfo* p
     int dataSize1 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize1 > 0) {
-        if (pCreateInfo) vt_unserialize_VkInstanceCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkInstanceCreateInfo((VkInstanceCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize1;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -27672,7 +27672,7 @@ static inline void vt_unserialize_vkEnumeratePhysicalDevices(VkInstance instance
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkPhysicalDevice* arrValues = pPhysicalDevices;
+        VkPhysicalDevice* arrValues = (VkPhysicalDevice*)pPhysicalDevices;
         for (int i = 0; i < dataSize3; i++) {
             uint64_t physicalDevicesId;
             vt_unserialize_VkPhysicalDevice((VkPhysicalDevice)&physicalDevicesId, inputBuffer + bufferOffset, memoryPool);
@@ -27735,7 +27735,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceProperties(VkPhysicalDevice
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pProperties) vt_unserialize_VkPhysicalDeviceProperties(pProperties, inputBuffer + bufferOffset, memoryPool);
+        if (pProperties) vt_unserialize_VkPhysicalDeviceProperties((VkPhysicalDeviceProperties*)pProperties, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pProperties) pProperties = NULL;
@@ -27817,7 +27817,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceQueueFamilyProperties(VkPhy
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkQueueFamilyProperties* arrValues = pQueueFamilyProperties;
+        VkQueueFamilyProperties* arrValues = (VkQueueFamilyProperties*)pQueueFamilyProperties;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -27874,7 +27874,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceMemoryProperties(VkPhysical
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pMemoryProperties) vt_unserialize_VkPhysicalDeviceMemoryProperties(pMemoryProperties, inputBuffer + bufferOffset, memoryPool);
+        if (pMemoryProperties) vt_unserialize_VkPhysicalDeviceMemoryProperties((VkPhysicalDeviceMemoryProperties*)pMemoryProperties, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pMemoryProperties) pMemoryProperties = NULL;
@@ -27924,7 +27924,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceFeatures(VkPhysicalDevice p
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pFeatures) vt_unserialize_VkPhysicalDeviceFeatures(pFeatures, inputBuffer + bufferOffset, memoryPool);
+        if (pFeatures) vt_unserialize_VkPhysicalDeviceFeatures((VkPhysicalDeviceFeatures*)pFeatures, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pFeatures) pFeatures = NULL;
@@ -27978,7 +27978,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceFormatProperties(VkPhysical
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pFormatProperties) vt_unserialize_VkFormatProperties(pFormatProperties, inputBuffer + bufferOffset, memoryPool);
+        if (pFormatProperties) vt_unserialize_VkFormatProperties((VkFormatProperties*)pFormatProperties, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pFormatProperties) pFormatProperties = NULL;
@@ -28048,7 +28048,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceImageFormatProperties(VkPhy
     int dataSize7 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize7 > 0) {
-        if (pImageFormatProperties) vt_unserialize_VkImageFormatProperties(pImageFormatProperties, inputBuffer + bufferOffset, memoryPool);
+        if (pImageFormatProperties) vt_unserialize_VkImageFormatProperties((VkImageFormatProperties*)pImageFormatProperties, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize7;
     }
     else if (pImageFormatProperties) pImageFormatProperties = NULL;
@@ -28106,7 +28106,7 @@ static inline void vt_unserialize_vkCreateDevice(VkPhysicalDevice physicalDevice
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkDeviceCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkDeviceCreateInfo((VkDeviceCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -28265,7 +28265,7 @@ static inline void vt_unserialize_vkEnumerateInstanceExtensionProperties(char* p
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkExtensionProperties* arrValues = pProperties;
+        VkExtensionProperties* arrValues = (VkExtensionProperties*)pProperties;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -28376,7 +28376,7 @@ static inline void vt_unserialize_vkEnumerateDeviceExtensionProperties(VkPhysica
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkExtensionProperties* arrValues = pProperties;
+        VkExtensionProperties* arrValues = (VkExtensionProperties*)pProperties;
         for (int i = 0; i < dataSize4; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -28509,7 +28509,7 @@ static inline void vt_unserialize_vkQueueSubmit(VkQueue queue, uint32_t* submitC
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkSubmitInfo* arrValues = pSubmits;
+        VkSubmitInfo* arrValues = (VkSubmitInfo*)pSubmits;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -28640,7 +28640,7 @@ static inline void vt_unserialize_vkAllocateMemory(VkDevice device, const VkMemo
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pAllocateInfo) vt_unserialize_VkMemoryAllocateInfo(pAllocateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pAllocateInfo) vt_unserialize_VkMemoryAllocateInfo((VkMemoryAllocateInfo*)pAllocateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pAllocateInfo) pAllocateInfo = NULL;
@@ -28860,7 +28860,7 @@ static inline void vt_unserialize_vkFlushMappedMemoryRanges(VkDevice device, uin
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkMappedMemoryRange* arrValues = pMemoryRanges;
+        VkMappedMemoryRange* arrValues = (VkMappedMemoryRange*)pMemoryRanges;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -28932,7 +28932,7 @@ static inline void vt_unserialize_vkInvalidateMappedMemoryRanges(VkDevice device
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkMappedMemoryRange* arrValues = pMemoryRanges;
+        VkMappedMemoryRange* arrValues = (VkMappedMemoryRange*)pMemoryRanges;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -29071,7 +29071,7 @@ static inline void vt_unserialize_vkGetBufferMemoryRequirements(VkDevice device,
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pMemoryRequirements) vt_unserialize_VkMemoryRequirements(pMemoryRequirements, inputBuffer + bufferOffset, memoryPool);
+        if (pMemoryRequirements) vt_unserialize_VkMemoryRequirements((VkMemoryRequirements*)pMemoryRequirements, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pMemoryRequirements) pMemoryRequirements = NULL;
@@ -29202,7 +29202,7 @@ static inline void vt_unserialize_vkGetImageMemoryRequirements(VkDevice device, 
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pMemoryRequirements) vt_unserialize_VkMemoryRequirements(pMemoryRequirements, inputBuffer + bufferOffset, memoryPool);
+        if (pMemoryRequirements) vt_unserialize_VkMemoryRequirements((VkMemoryRequirements*)pMemoryRequirements, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pMemoryRequirements) pMemoryRequirements = NULL;
@@ -29365,7 +29365,7 @@ static inline void vt_unserialize_vkGetImageSparseMemoryRequirements(VkDevice de
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkSparseImageMemoryRequirements* arrValues = pSparseMemoryRequirements;
+        VkSparseImageMemoryRequirements* arrValues = (VkSparseImageMemoryRequirements*)pSparseMemoryRequirements;
         for (int i = 0; i < dataSize4; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -29474,7 +29474,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceSparseImageFormatProperties
     int dataSize8 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize8 > 0) {
-        VkSparseImageFormatProperties* arrValues = pProperties;
+        VkSparseImageFormatProperties* arrValues = (VkSparseImageFormatProperties*)pProperties;
         for (int i = 0; i < dataSize8; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -29554,7 +29554,7 @@ static inline void vt_unserialize_vkQueueBindSparse(VkQueue queue, uint32_t* bin
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkBindSparseInfo* arrValues = pBindInfo;
+        VkBindSparseInfo* arrValues = (VkBindSparseInfo*)pBindInfo;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -29627,7 +29627,7 @@ static inline void vt_unserialize_vkCreateFence(VkDevice device, const VkFenceCr
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkFenceCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkFenceCreateInfo((VkFenceCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -29744,7 +29744,7 @@ static inline void vt_unserialize_vkResetFences(VkDevice device, uint32_t* fence
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkFence* arrValues = pFences;
+        VkFence* arrValues = (VkFence*)pFences;
         for (int i = 0; i < dataSize3; i++) {
             uint64_t fencesId;
             vt_unserialize_VkFence((VkFence)&fencesId, inputBuffer + bufferOffset, memoryPool);
@@ -29870,7 +29870,7 @@ static inline void vt_unserialize_vkWaitForFences(VkDevice device, uint32_t* fen
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkFence* arrValues = pFences;
+        VkFence* arrValues = (VkFence*)pFences;
         for (int i = 0; i < dataSize3; i++) {
             uint64_t fencesId;
             vt_unserialize_VkFence((VkFence)&fencesId, inputBuffer + bufferOffset, memoryPool);
@@ -29945,7 +29945,7 @@ static inline void vt_unserialize_vkCreateSemaphore(VkDevice device, const VkSem
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkSemaphoreCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkSemaphoreCreateInfo((VkSemaphoreCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -30056,7 +30056,7 @@ static inline void vt_unserialize_vkCreateEvent(VkDevice device, const VkEventCr
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkEventCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkEventCreateInfo((VkEventCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -30302,7 +30302,7 @@ static inline void vt_unserialize_vkCreateQueryPool(VkDevice device, const VkQue
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkQueryPoolCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkQueryPoolCreateInfo((VkQueryPoolCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -30436,7 +30436,7 @@ static inline void vt_unserialize_vkGetQueryPoolResults(VkDevice device, VkQuery
     int dataSize6 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize6 > 0) {
-        if (pData) memcpy(pData, inputBuffer + bufferOffset, dataSize6);
+        if (pData) memcpy((void*)pData, inputBuffer + bufferOffset, dataSize6);
         bufferOffset += dataSize6;
     }
     else pData = NULL;
@@ -30551,7 +30551,7 @@ static inline void vt_unserialize_vkCreateBuffer(VkDevice device, const VkBuffer
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkBufferCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkBufferCreateInfo((VkBufferCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -30662,7 +30662,7 @@ static inline void vt_unserialize_vkCreateBufferView(VkDevice device, const VkBu
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkBufferViewCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkBufferViewCreateInfo((VkBufferViewCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -30773,7 +30773,7 @@ static inline void vt_unserialize_vkCreateImage(VkDevice device, const VkImageCr
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkImageCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkImageCreateInfo((VkImageCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -30905,7 +30905,7 @@ static inline void vt_unserialize_vkGetImageSubresourceLayout(VkDevice device, V
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pSubresource) vt_unserialize_VkImageSubresource(pSubresource, inputBuffer + bufferOffset, memoryPool);
+        if (pSubresource) vt_unserialize_VkImageSubresource((VkImageSubresource*)pSubresource, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pSubresource) pSubresource = NULL;
@@ -30913,7 +30913,7 @@ static inline void vt_unserialize_vkGetImageSubresourceLayout(VkDevice device, V
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        if (pLayout) vt_unserialize_VkSubresourceLayout(pLayout, inputBuffer + bufferOffset, memoryPool);
+        if (pLayout) vt_unserialize_VkSubresourceLayout((VkSubresourceLayout*)pLayout, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize4;
     }
     else if (pLayout) pLayout = NULL;
@@ -30971,7 +30971,7 @@ static inline void vt_unserialize_vkCreateImageView(VkDevice device, const VkIma
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkImageViewCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkImageViewCreateInfo((VkImageViewCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -31082,7 +31082,7 @@ static inline void vt_unserialize_vkCreateShaderModule(VkDevice device, const Vk
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkShaderModuleCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkShaderModuleCreateInfo((VkShaderModuleCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -31193,7 +31193,7 @@ static inline void vt_unserialize_vkCreatePipelineCache(VkDevice device, const V
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkPipelineCacheCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkPipelineCacheCreateInfo((VkPipelineCacheCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -31332,7 +31332,7 @@ static inline void vt_unserialize_vkGetPipelineCacheData(VkDevice device, VkPipe
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        if (pData) memcpy(pData, inputBuffer + bufferOffset, dataSize4);
+        if (pData) memcpy((void*)pData, inputBuffer + bufferOffset, dataSize4);
         bufferOffset += dataSize4;
     }
     else pData = NULL;
@@ -31412,7 +31412,7 @@ static inline void vt_unserialize_vkMergePipelineCaches(VkDevice device, VkPipel
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkPipelineCache* arrValues = pSrcCaches;
+        VkPipelineCache* arrValues = (VkPipelineCache*)pSrcCaches;
         for (int i = 0; i < dataSize4; i++) {
             uint64_t srcCachesId;
             vt_unserialize_VkPipelineCache((VkPipelineCache)&srcCachesId, inputBuffer + bufferOffset, memoryPool);
@@ -31529,7 +31529,7 @@ static inline void vt_unserialize_vkCreateGraphicsPipelines(VkDevice device, VkP
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkGraphicsPipelineCreateInfo* arrValues = pCreateInfos;
+        VkGraphicsPipelineCreateInfo* arrValues = (VkGraphicsPipelineCreateInfo*)pCreateInfos;
         for (int i = 0; i < dataSize4; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -31544,7 +31544,7 @@ static inline void vt_unserialize_vkCreateGraphicsPipelines(VkDevice device, VkP
     int dataSize6 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize6 > 0) {
-        VkPipeline* arrValues = pPipelines;
+        VkPipeline* arrValues = (VkPipeline*)pPipelines;
         for (int i = 0; i < dataSize6; i++) {
             uint64_t pipelinesId;
             vt_unserialize_VkPipeline((VkPipeline)&pipelinesId, inputBuffer + bufferOffset, memoryPool);
@@ -31661,7 +31661,7 @@ static inline void vt_unserialize_vkCreateComputePipelines(VkDevice device, VkPi
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkComputePipelineCreateInfo* arrValues = pCreateInfos;
+        VkComputePipelineCreateInfo* arrValues = (VkComputePipelineCreateInfo*)pCreateInfos;
         for (int i = 0; i < dataSize4; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -31676,7 +31676,7 @@ static inline void vt_unserialize_vkCreateComputePipelines(VkDevice device, VkPi
     int dataSize6 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize6 > 0) {
-        VkPipeline* arrValues = pPipelines;
+        VkPipeline* arrValues = (VkPipeline*)pPipelines;
         for (int i = 0; i < dataSize6; i++) {
             uint64_t pipelinesId;
             vt_unserialize_VkPipeline((VkPipeline)&pipelinesId, inputBuffer + bufferOffset, memoryPool);
@@ -31792,7 +31792,7 @@ static inline void vt_unserialize_vkCreatePipelineLayout(VkDevice device, const 
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkPipelineLayoutCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkPipelineLayoutCreateInfo((VkPipelineLayoutCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -31903,7 +31903,7 @@ static inline void vt_unserialize_vkCreateSampler(VkDevice device, const VkSampl
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkSamplerCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkSamplerCreateInfo((VkSamplerCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -32014,7 +32014,7 @@ static inline void vt_unserialize_vkCreateDescriptorSetLayout(VkDevice device, c
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkDescriptorSetLayoutCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkDescriptorSetLayoutCreateInfo((VkDescriptorSetLayoutCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -32125,7 +32125,7 @@ static inline void vt_unserialize_vkCreateDescriptorPool(VkDevice device, const 
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkDescriptorPoolCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkDescriptorPoolCreateInfo((VkDescriptorPoolCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -32300,7 +32300,7 @@ static inline void vt_unserialize_vkAllocateDescriptorSets(VkDevice device, cons
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pAllocateInfo) vt_unserialize_VkDescriptorSetAllocateInfo(pAllocateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pAllocateInfo) vt_unserialize_VkDescriptorSetAllocateInfo((VkDescriptorSetAllocateInfo*)pAllocateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pAllocateInfo) pAllocateInfo = NULL;
@@ -32308,7 +32308,7 @@ static inline void vt_unserialize_vkAllocateDescriptorSets(VkDevice device, cons
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkDescriptorSet* arrValues = pDescriptorSets;
+        VkDescriptorSet* arrValues = (VkDescriptorSet*)pDescriptorSets;
         for (int i = 0; i < dataSize3; i++) {
             uint64_t descriptorSetsId;
             vt_unserialize_VkDescriptorSet((VkDescriptorSet)&descriptorSetsId, inputBuffer + bufferOffset, memoryPool);
@@ -32401,7 +32401,7 @@ static inline void vt_unserialize_vkFreeDescriptorSets(VkDevice device, VkDescri
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkDescriptorSet* arrValues = pDescriptorSets;
+        VkDescriptorSet* arrValues = (VkDescriptorSet*)pDescriptorSets;
         for (int i = 0; i < dataSize4; i++) {
             uint64_t descriptorSetsId;
             vt_unserialize_VkDescriptorSet((VkDescriptorSet)&descriptorSetsId, inputBuffer + bufferOffset, memoryPool);
@@ -32505,7 +32505,7 @@ static inline void vt_unserialize_vkUpdateDescriptorSets(VkDevice device, uint32
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkWriteDescriptorSet* arrValues = pDescriptorWrites;
+        VkWriteDescriptorSet* arrValues = (VkWriteDescriptorSet*)pDescriptorWrites;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -32522,7 +32522,7 @@ static inline void vt_unserialize_vkUpdateDescriptorSets(VkDevice device, uint32
     int dataSize5 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize5 > 0) {
-        VkCopyDescriptorSet* arrValues = pDescriptorCopies;
+        VkCopyDescriptorSet* arrValues = (VkCopyDescriptorSet*)pDescriptorCopies;
         for (int i = 0; i < dataSize5; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -32587,7 +32587,7 @@ static inline void vt_unserialize_vkCreateFramebuffer(VkDevice device, const VkF
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkFramebufferCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkFramebufferCreateInfo((VkFramebufferCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -32698,7 +32698,7 @@ static inline void vt_unserialize_vkCreateRenderPass(VkDevice device, const VkRe
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkRenderPassCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkRenderPassCreateInfo((VkRenderPassCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -32817,7 +32817,7 @@ static inline void vt_unserialize_vkGetRenderAreaGranularity(VkDevice device, Vk
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pGranularity) vt_unserialize_VkExtent2D(pGranularity, inputBuffer + bufferOffset, memoryPool);
+        if (pGranularity) vt_unserialize_VkExtent2D((VkExtent2D*)pGranularity, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pGranularity) pGranularity = NULL;
@@ -32875,7 +32875,7 @@ static inline void vt_unserialize_vkCreateCommandPool(VkDevice device, const VkC
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkCommandPoolCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkCommandPoolCreateInfo((VkCommandPoolCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -33050,7 +33050,7 @@ static inline void vt_unserialize_vkAllocateCommandBuffers(VkDevice device, cons
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pAllocateInfo) vt_unserialize_VkCommandBufferAllocateInfo(pAllocateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pAllocateInfo) vt_unserialize_VkCommandBufferAllocateInfo((VkCommandBufferAllocateInfo*)pAllocateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pAllocateInfo) pAllocateInfo = NULL;
@@ -33058,7 +33058,7 @@ static inline void vt_unserialize_vkAllocateCommandBuffers(VkDevice device, cons
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkCommandBuffer* arrValues = pCommandBuffers;
+        VkCommandBuffer* arrValues = (VkCommandBuffer*)pCommandBuffers;
         for (int i = 0; i < dataSize3; i++) {
             uint64_t commandBuffersId;
             vt_unserialize_VkCommandBuffer((VkCommandBuffer)&commandBuffersId, inputBuffer + bufferOffset, memoryPool);
@@ -33151,7 +33151,7 @@ static inline void vt_unserialize_vkFreeCommandBuffers(VkDevice device, VkComman
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkCommandBuffer* arrValues = pCommandBuffers;
+        VkCommandBuffer* arrValues = (VkCommandBuffer*)pCommandBuffers;
         for (int i = 0; i < dataSize4; i++) {
             uint64_t commandBuffersId;
             vt_unserialize_VkCommandBuffer((VkCommandBuffer)&commandBuffersId, inputBuffer + bufferOffset, memoryPool);
@@ -33214,7 +33214,7 @@ static inline void vt_unserialize_vkBeginCommandBuffer(VkCommandBuffer commandBu
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pBeginInfo) vt_unserialize_VkCommandBufferBeginInfo(pBeginInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pBeginInfo) vt_unserialize_VkCommandBufferBeginInfo((VkCommandBufferBeginInfo*)pBeginInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pBeginInfo) pBeginInfo = NULL;
@@ -33394,7 +33394,7 @@ static inline void vt_unserialize_vkCmdSetViewport(VkCommandBuffer commandBuffer
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkViewport* arrValues = pViewports;
+        VkViewport* arrValues = (VkViewport*)pViewports;
         for (int i = 0; i < dataSize4; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -33470,7 +33470,7 @@ static inline void vt_unserialize_vkCmdSetScissor(VkCommandBuffer commandBuffer,
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkRect2D* arrValues = pScissors;
+        VkRect2D* arrValues = (VkRect2D*)pScissors;
         for (int i = 0; i < dataSize4; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -33587,7 +33587,7 @@ static inline void vt_unserialize_vkCmdSetBlendConstants(VkCommandBuffer command
         }
         else bufferOffset += vt_sizeof_VkCommandBuffer(VK_NULL_HANDLE);
     }
-    if (blendConstants) memcpy(blendConstants, inputBuffer + bufferOffset, 4 * 4);
+    if (blendConstants) memcpy((void*)blendConstants, inputBuffer + bufferOffset, 4 * 4);
     bufferOffset += 4 * 4;
 }
 
@@ -33836,7 +33836,7 @@ static inline void vt_unserialize_vkCmdBindDescriptorSets(VkCommandBuffer comman
     int dataSize6 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize6 > 0) {
-        VkDescriptorSet* arrValues = pDescriptorSets;
+        VkDescriptorSet* arrValues = (VkDescriptorSet*)pDescriptorSets;
         for (int i = 0; i < dataSize6; i++) {
             uint64_t descriptorSetsId;
             vt_unserialize_VkDescriptorSet((VkDescriptorSet)&descriptorSetsId, inputBuffer + bufferOffset, memoryPool);
@@ -33860,7 +33860,7 @@ static inline void vt_unserialize_vkCmdBindDescriptorSets(VkCommandBuffer comman
     bufferOffset += 4;
     if (dataSize8 > 0) {
         uint32_t* arrValues = pDynamicOffsets;
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize8 * 4);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize8 * 4);
         bufferOffset += dataSize8 * 4;
     }
     else pDynamicOffsets = NULL;
@@ -33994,7 +33994,7 @@ static inline void vt_unserialize_vkCmdBindVertexBuffers(VkCommandBuffer command
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkBuffer* arrValues = pBuffers;
+        VkBuffer* arrValues = (VkBuffer*)pBuffers;
         for (int i = 0; i < dataSize4; i++) {
             uint64_t buffersId;
             vt_unserialize_VkBuffer((VkBuffer)&buffersId, inputBuffer + bufferOffset, memoryPool);
@@ -34015,8 +34015,8 @@ static inline void vt_unserialize_vkCmdBindVertexBuffers(VkCommandBuffer command
     int dataSize5 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize5 > 0) {
-        VkDeviceSize* arrValues = pOffsets;
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize5 * 8);
+        VkDeviceSize* arrValues = (VkDeviceSize*)pOffsets;
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize5 * 8);
         bufferOffset += dataSize5 * 8;
     }
     else pOffsets = NULL;
@@ -34411,7 +34411,7 @@ static inline void vt_unserialize_vkCmdCopyBuffer(VkCommandBuffer commandBuffer,
     int dataSize5 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize5 > 0) {
-        VkBufferCopy* arrValues = pRegions;
+        VkBufferCopy* arrValues = (VkBufferCopy*)pRegions;
         for (int i = 0; i < dataSize5; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -34523,7 +34523,7 @@ static inline void vt_unserialize_vkCmdCopyImage(VkCommandBuffer commandBuffer, 
     int dataSize7 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize7 > 0) {
-        VkImageCopy* arrValues = pRegions;
+        VkImageCopy* arrValues = (VkImageCopy*)pRegions;
         for (int i = 0; i < dataSize7; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -34637,7 +34637,7 @@ static inline void vt_unserialize_vkCmdBlitImage(VkCommandBuffer commandBuffer, 
     int dataSize7 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize7 > 0) {
-        VkImageBlit* arrValues = pRegions;
+        VkImageBlit* arrValues = (VkImageBlit*)pRegions;
         for (int i = 0; i < dataSize7; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -34747,7 +34747,7 @@ static inline void vt_unserialize_vkCmdCopyBufferToImage(VkCommandBuffer command
     int dataSize6 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize6 > 0) {
-        VkBufferImageCopy* arrValues = pRegions;
+        VkBufferImageCopy* arrValues = (VkBufferImageCopy*)pRegions;
         for (int i = 0; i < dataSize6; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -34855,7 +34855,7 @@ static inline void vt_unserialize_vkCmdCopyImageToBuffer(VkCommandBuffer command
     int dataSize6 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize6 > 0) {
-        VkBufferImageCopy* arrValues = pRegions;
+        VkBufferImageCopy* arrValues = (VkBufferImageCopy*)pRegions;
         for (int i = 0; i < dataSize6; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -34935,7 +34935,7 @@ static inline void vt_unserialize_vkCmdUpdateBuffer(VkCommandBuffer commandBuffe
     int dataSize5 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize5 > 0) {
-        if (pData) memcpy(pData, inputBuffer + bufferOffset, dataSize5);
+        if (pData) memcpy((void*)pData, inputBuffer + bufferOffset, dataSize5);
         bufferOffset += dataSize5;
     }
     else pData = NULL;
@@ -35088,7 +35088,7 @@ static inline void vt_unserialize_vkCmdClearColorImage(VkCommandBuffer commandBu
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        if (pColor) vt_unserialize_VkClearColorValue(pColor, inputBuffer + bufferOffset, memoryPool);
+        if (pColor) vt_unserialize_VkClearColorValue((VkClearColorValue*)pColor, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize4;
     }
     else if (pColor) pColor = NULL;
@@ -35098,7 +35098,7 @@ static inline void vt_unserialize_vkCmdClearColorImage(VkCommandBuffer commandBu
     int dataSize6 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize6 > 0) {
-        VkImageSubresourceRange* arrValues = pRanges;
+        VkImageSubresourceRange* arrValues = (VkImageSubresourceRange*)pRanges;
         for (int i = 0; i < dataSize6; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -35201,7 +35201,7 @@ static inline void vt_unserialize_vkCmdClearDepthStencilImage(VkCommandBuffer co
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        if (pDepthStencil) vt_unserialize_VkClearDepthStencilValue(pDepthStencil, inputBuffer + bufferOffset, memoryPool);
+        if (pDepthStencil) vt_unserialize_VkClearDepthStencilValue((VkClearDepthStencilValue*)pDepthStencil, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize4;
     }
     else if (pDepthStencil) pDepthStencil = NULL;
@@ -35211,7 +35211,7 @@ static inline void vt_unserialize_vkCmdClearDepthStencilImage(VkCommandBuffer co
     int dataSize6 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize6 > 0) {
-        VkImageSubresourceRange* arrValues = pRanges;
+        VkImageSubresourceRange* arrValues = (VkImageSubresourceRange*)pRanges;
         for (int i = 0; i < dataSize6; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -35309,7 +35309,7 @@ static inline void vt_unserialize_vkCmdClearAttachments(VkCommandBuffer commandB
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkClearAttachment* arrValues = pAttachments;
+        VkClearAttachment* arrValues = (VkClearAttachment*)pAttachments;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -35326,7 +35326,7 @@ static inline void vt_unserialize_vkCmdClearAttachments(VkCommandBuffer commandB
     int dataSize5 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize5 > 0) {
-        VkClearRect* arrValues = pRects;
+        VkClearRect* arrValues = (VkClearRect*)pRects;
         for (int i = 0; i < dataSize5; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -35438,7 +35438,7 @@ static inline void vt_unserialize_vkCmdResolveImage(VkCommandBuffer commandBuffe
     int dataSize7 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize7 > 0) {
-        VkImageResolve* arrValues = pRegions;
+        VkImageResolve* arrValues = (VkImageResolve*)pRegions;
         for (int i = 0; i < dataSize7; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -35689,7 +35689,7 @@ static inline void vt_unserialize_vkCmdWaitEvents(VkCommandBuffer commandBuffer,
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkEvent* arrValues = pEvents;
+        VkEvent* arrValues = (VkEvent*)pEvents;
         for (int i = 0; i < dataSize3; i++) {
             uint64_t eventsId;
             vt_unserialize_VkEvent((VkEvent)&eventsId, inputBuffer + bufferOffset, memoryPool);
@@ -35716,7 +35716,7 @@ static inline void vt_unserialize_vkCmdWaitEvents(VkCommandBuffer commandBuffer,
     int dataSize7 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize7 > 0) {
-        VkMemoryBarrier* arrValues = pMemoryBarriers;
+        VkMemoryBarrier* arrValues = (VkMemoryBarrier*)pMemoryBarriers;
         for (int i = 0; i < dataSize7; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -35733,7 +35733,7 @@ static inline void vt_unserialize_vkCmdWaitEvents(VkCommandBuffer commandBuffer,
     int dataSize9 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize9 > 0) {
-        VkBufferMemoryBarrier* arrValues = pBufferMemoryBarriers;
+        VkBufferMemoryBarrier* arrValues = (VkBufferMemoryBarrier*)pBufferMemoryBarriers;
         for (int i = 0; i < dataSize9; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -35750,7 +35750,7 @@ static inline void vt_unserialize_vkCmdWaitEvents(VkCommandBuffer commandBuffer,
     int dataSize11 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize11 > 0) {
-        VkImageMemoryBarrier* arrValues = pImageMemoryBarriers;
+        VkImageMemoryBarrier* arrValues = (VkImageMemoryBarrier*)pImageMemoryBarriers;
         for (int i = 0; i < dataSize11; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -35886,7 +35886,7 @@ static inline void vt_unserialize_vkCmdPipelineBarrier(VkCommandBuffer commandBu
     int dataSize6 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize6 > 0) {
-        VkMemoryBarrier* arrValues = pMemoryBarriers;
+        VkMemoryBarrier* arrValues = (VkMemoryBarrier*)pMemoryBarriers;
         for (int i = 0; i < dataSize6; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -35903,7 +35903,7 @@ static inline void vt_unserialize_vkCmdPipelineBarrier(VkCommandBuffer commandBu
     int dataSize8 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize8 > 0) {
-        VkBufferMemoryBarrier* arrValues = pBufferMemoryBarriers;
+        VkBufferMemoryBarrier* arrValues = (VkBufferMemoryBarrier*)pBufferMemoryBarriers;
         for (int i = 0; i < dataSize8; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -35920,7 +35920,7 @@ static inline void vt_unserialize_vkCmdPipelineBarrier(VkCommandBuffer commandBu
     int dataSize10 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize10 > 0) {
-        VkImageMemoryBarrier* arrValues = pImageMemoryBarriers;
+        VkImageMemoryBarrier* arrValues = (VkImageMemoryBarrier*)pImageMemoryBarriers;
         for (int i = 0; i < dataSize10; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -36079,7 +36079,7 @@ static inline void vt_unserialize_vkCmdBeginConditionalRenderingEXT(VkCommandBuf
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pConditionalRenderingBegin) vt_unserialize_VkConditionalRenderingBeginInfoEXT(pConditionalRenderingBegin, inputBuffer + bufferOffset, memoryPool);
+        if (pConditionalRenderingBegin) vt_unserialize_VkConditionalRenderingBeginInfoEXT((VkConditionalRenderingBeginInfoEXT*)pConditionalRenderingBegin, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pConditionalRenderingBegin) pConditionalRenderingBegin = NULL;
@@ -36372,7 +36372,7 @@ static inline void vt_unserialize_vkCmdPushConstants(VkCommandBuffer commandBuff
     int dataSize6 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize6 > 0) {
-        if (pValues) memcpy(pValues, inputBuffer + bufferOffset, dataSize6);
+        if (pValues) memcpy((void*)pValues, inputBuffer + bufferOffset, dataSize6);
         bufferOffset += dataSize6;
     }
     else pValues = NULL;
@@ -36424,7 +36424,7 @@ static inline void vt_unserialize_vkCmdBeginRenderPass(VkCommandBuffer commandBu
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pRenderPassBegin) vt_unserialize_VkRenderPassBeginInfo(pRenderPassBegin, inputBuffer + bufferOffset, memoryPool);
+        if (pRenderPassBegin) vt_unserialize_VkRenderPassBeginInfo((VkRenderPassBeginInfo*)pRenderPassBegin, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pRenderPassBegin) pRenderPassBegin = NULL;
@@ -36552,7 +36552,7 @@ static inline void vt_unserialize_vkCmdExecuteCommands(VkCommandBuffer commandBu
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkCommandBuffer* arrValues = pCommandBuffers;
+        VkCommandBuffer* arrValues = (VkCommandBuffer*)pCommandBuffers;
         for (int i = 0; i < dataSize3; i++) {
             uint64_t commandBuffersId;
             vt_unserialize_VkCommandBuffer((VkCommandBuffer)&commandBuffersId, inputBuffer + bufferOffset, memoryPool);
@@ -36631,7 +36631,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(VkPh
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pSurfaceCapabilities) vt_unserialize_VkSurfaceCapabilitiesKHR(pSurfaceCapabilities, inputBuffer + bufferOffset, memoryPool);
+        if (pSurfaceCapabilities) vt_unserialize_VkSurfaceCapabilitiesKHR((VkSurfaceCapabilitiesKHR*)pSurfaceCapabilities, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pSurfaceCapabilities) pSurfaceCapabilities = NULL;
@@ -36729,7 +36729,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceSurfaceFormatsKHR(VkPhysica
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkSurfaceFormatKHR* arrValues = pSurfaceFormats;
+        VkSurfaceFormatKHR* arrValues = (VkSurfaceFormatKHR*)pSurfaceFormats;
         for (int i = 0; i < dataSize4; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -36823,8 +36823,8 @@ static inline void vt_unserialize_vkGetPhysicalDeviceSurfacePresentModesKHR(VkPh
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkPresentModeKHR* arrValues = pPresentModes;
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
+        VkPresentModeKHR* arrValues = (VkPresentModeKHR*)pPresentModes;
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
         bufferOffset += dataSize4 * 4;
     }
     else pPresentModes = NULL;
@@ -36882,7 +36882,7 @@ static inline void vt_unserialize_vkCreateSwapchainKHR(VkDevice device, const Vk
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkSwapchainCreateInfoKHR(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkSwapchainCreateInfoKHR((VkSwapchainCreateInfoKHR*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -37032,7 +37032,7 @@ static inline void vt_unserialize_vkGetSwapchainImagesKHR(VkDevice device, VkSwa
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkImage* arrValues = pSwapchainImages;
+        VkImage* arrValues = (VkImage*)pSwapchainImages;
         for (int i = 0; i < dataSize4; i++) {
             uint64_t swapchainImagesId;
             vt_unserialize_VkImage((VkImage)&swapchainImagesId, inputBuffer + bufferOffset, memoryPool);
@@ -37197,7 +37197,7 @@ static inline void vt_unserialize_vkQueuePresentKHR(VkQueue queue, const VkPrese
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pPresentInfo) vt_unserialize_VkPresentInfoKHR(pPresentInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pPresentInfo) vt_unserialize_VkPresentInfoKHR((VkPresentInfoKHR*)pPresentInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pPresentInfo) pPresentInfo = NULL;
@@ -37247,7 +37247,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceFeatures2(VkPhysicalDevice 
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pFeatures) vt_unserialize_VkPhysicalDeviceFeatures2(pFeatures, inputBuffer + bufferOffset, memoryPool);
+        if (pFeatures) vt_unserialize_VkPhysicalDeviceFeatures2((VkPhysicalDeviceFeatures2*)pFeatures, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pFeatures) pFeatures = NULL;
@@ -37297,7 +37297,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceProperties2(VkPhysicalDevic
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pProperties) vt_unserialize_VkPhysicalDeviceProperties2(pProperties, inputBuffer + bufferOffset, memoryPool);
+        if (pProperties) vt_unserialize_VkPhysicalDeviceProperties2((VkPhysicalDeviceProperties2*)pProperties, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pProperties) pProperties = NULL;
@@ -37351,7 +37351,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceFormatProperties2(VkPhysica
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pFormatProperties) vt_unserialize_VkFormatProperties2(pFormatProperties, inputBuffer + bufferOffset, memoryPool);
+        if (pFormatProperties) vt_unserialize_VkFormatProperties2((VkFormatProperties2*)pFormatProperties, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pFormatProperties) pFormatProperties = NULL;
@@ -37414,7 +37414,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceImageFormatProperties2(VkPh
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pImageFormatInfo) vt_unserialize_VkPhysicalDeviceImageFormatInfo2(pImageFormatInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pImageFormatInfo) vt_unserialize_VkPhysicalDeviceImageFormatInfo2((VkPhysicalDeviceImageFormatInfo2*)pImageFormatInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pImageFormatInfo) pImageFormatInfo = NULL;
@@ -37422,7 +37422,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceImageFormatProperties2(VkPh
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pImageFormatProperties) vt_unserialize_VkImageFormatProperties2(pImageFormatProperties, inputBuffer + bufferOffset, memoryPool);
+        if (pImageFormatProperties) vt_unserialize_VkImageFormatProperties2((VkImageFormatProperties2*)pImageFormatProperties, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pImageFormatProperties) pImageFormatProperties = NULL;
@@ -37504,7 +37504,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceQueueFamilyProperties2(VkPh
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkQueueFamilyProperties2* arrValues = pQueueFamilyProperties;
+        VkQueueFamilyProperties2* arrValues = (VkQueueFamilyProperties2*)pQueueFamilyProperties;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -37561,7 +37561,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceMemoryProperties2(VkPhysica
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pMemoryProperties) vt_unserialize_VkPhysicalDeviceMemoryProperties2(pMemoryProperties, inputBuffer + bufferOffset, memoryPool);
+        if (pMemoryProperties) vt_unserialize_VkPhysicalDeviceMemoryProperties2((VkPhysicalDeviceMemoryProperties2*)pMemoryProperties, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pMemoryProperties) pMemoryProperties = NULL;
@@ -37648,7 +37648,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceSparseImageFormatProperties
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pFormatInfo) vt_unserialize_VkPhysicalDeviceSparseImageFormatInfo2(pFormatInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pFormatInfo) vt_unserialize_VkPhysicalDeviceSparseImageFormatInfo2((VkPhysicalDeviceSparseImageFormatInfo2*)pFormatInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pFormatInfo) pFormatInfo = NULL;
@@ -37664,7 +37664,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceSparseImageFormatProperties
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkSparseImageFormatProperties2* arrValues = pProperties;
+        VkSparseImageFormatProperties2* arrValues = (VkSparseImageFormatProperties2*)pProperties;
         for (int i = 0; i < dataSize4; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -37760,7 +37760,7 @@ static inline void vt_unserialize_vkCmdPushDescriptorSetKHR(VkCommandBuffer comm
     int dataSize6 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize6 > 0) {
-        VkWriteDescriptorSet* arrValues = pDescriptorWrites;
+        VkWriteDescriptorSet* arrValues = (VkWriteDescriptorSet*)pDescriptorWrites;
         for (int i = 0; i < dataSize6; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -37879,7 +37879,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceExternalBufferProperties(Vk
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pExternalBufferInfo) vt_unserialize_VkPhysicalDeviceExternalBufferInfo(pExternalBufferInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pExternalBufferInfo) vt_unserialize_VkPhysicalDeviceExternalBufferInfo((VkPhysicalDeviceExternalBufferInfo*)pExternalBufferInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pExternalBufferInfo) pExternalBufferInfo = NULL;
@@ -37887,7 +37887,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceExternalBufferProperties(Vk
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pExternalBufferProperties) vt_unserialize_VkExternalBufferProperties(pExternalBufferProperties, inputBuffer + bufferOffset, memoryPool);
+        if (pExternalBufferProperties) vt_unserialize_VkExternalBufferProperties((VkExternalBufferProperties*)pExternalBufferProperties, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pExternalBufferProperties) pExternalBufferProperties = NULL;
@@ -37950,7 +37950,7 @@ static inline void vt_unserialize_vkGetMemoryFdKHR(VkDevice device, const VkMemo
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pGetFdInfo) vt_unserialize_VkMemoryGetFdInfoKHR(pGetFdInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pGetFdInfo) vt_unserialize_VkMemoryGetFdInfoKHR((VkMemoryGetFdInfoKHR*)pGetFdInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pGetFdInfo) pGetFdInfo = NULL;
@@ -38021,7 +38021,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceExternalSemaphoreProperties
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pExternalSemaphoreInfo) vt_unserialize_VkPhysicalDeviceExternalSemaphoreInfo(pExternalSemaphoreInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pExternalSemaphoreInfo) vt_unserialize_VkPhysicalDeviceExternalSemaphoreInfo((VkPhysicalDeviceExternalSemaphoreInfo*)pExternalSemaphoreInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pExternalSemaphoreInfo) pExternalSemaphoreInfo = NULL;
@@ -38029,7 +38029,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceExternalSemaphoreProperties
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pExternalSemaphoreProperties) vt_unserialize_VkExternalSemaphoreProperties(pExternalSemaphoreProperties, inputBuffer + bufferOffset, memoryPool);
+        if (pExternalSemaphoreProperties) vt_unserialize_VkExternalSemaphoreProperties((VkExternalSemaphoreProperties*)pExternalSemaphoreProperties, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pExternalSemaphoreProperties) pExternalSemaphoreProperties = NULL;
@@ -38092,7 +38092,7 @@ static inline void vt_unserialize_vkGetSemaphoreFdKHR(VkDevice device, const VkS
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pGetFdInfo) vt_unserialize_VkSemaphoreGetFdInfoKHR(pGetFdInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pGetFdInfo) vt_unserialize_VkSemaphoreGetFdInfoKHR((VkSemaphoreGetFdInfoKHR*)pGetFdInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pGetFdInfo) pGetFdInfo = NULL;
@@ -38163,7 +38163,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceExternalFenceProperties(VkP
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pExternalFenceInfo) vt_unserialize_VkPhysicalDeviceExternalFenceInfo(pExternalFenceInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pExternalFenceInfo) vt_unserialize_VkPhysicalDeviceExternalFenceInfo((VkPhysicalDeviceExternalFenceInfo*)pExternalFenceInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pExternalFenceInfo) pExternalFenceInfo = NULL;
@@ -38171,7 +38171,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceExternalFenceProperties(VkP
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pExternalFenceProperties) vt_unserialize_VkExternalFenceProperties(pExternalFenceProperties, inputBuffer + bufferOffset, memoryPool);
+        if (pExternalFenceProperties) vt_unserialize_VkExternalFenceProperties((VkExternalFenceProperties*)pExternalFenceProperties, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pExternalFenceProperties) pExternalFenceProperties = NULL;
@@ -38234,7 +38234,7 @@ static inline void vt_unserialize_vkGetFenceFdKHR(VkDevice device, const VkFence
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pGetFdInfo) vt_unserialize_VkFenceGetFdInfoKHR(pGetFdInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pGetFdInfo) vt_unserialize_VkFenceGetFdInfoKHR((VkFenceGetFdInfoKHR*)pGetFdInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pGetFdInfo) pGetFdInfo = NULL;
@@ -38324,7 +38324,7 @@ static inline void vt_unserialize_vkEnumeratePhysicalDeviceGroups(VkInstance ins
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkPhysicalDeviceGroupProperties* arrValues = pPhysicalDeviceGroupProperties;
+        VkPhysicalDeviceGroupProperties* arrValues = (VkPhysicalDeviceGroupProperties*)pPhysicalDeviceGroupProperties;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -38458,7 +38458,7 @@ static inline void vt_unserialize_vkBindBufferMemory2(VkDevice device, uint32_t*
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkBindBufferMemoryInfo* arrValues = pBindInfos;
+        VkBindBufferMemoryInfo* arrValues = (VkBindBufferMemoryInfo*)pBindInfos;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -38530,7 +38530,7 @@ static inline void vt_unserialize_vkBindImageMemory2(VkDevice device, uint32_t* 
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkBindImageMemoryInfo* arrValues = pBindInfos;
+        VkBindImageMemoryInfo* arrValues = (VkBindImageMemoryInfo*)pBindInfos;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -38633,7 +38633,7 @@ static inline void vt_unserialize_vkAcquireNextImage2KHR(VkDevice device, const 
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pAcquireInfo) vt_unserialize_VkAcquireNextImageInfoKHR(pAcquireInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pAcquireInfo) vt_unserialize_VkAcquireNextImageInfoKHR((VkAcquireNextImageInfoKHR*)pAcquireInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pAcquireInfo) pAcquireInfo = NULL;
@@ -38792,7 +38792,7 @@ static inline void vt_unserialize_vkGetPhysicalDevicePresentRectanglesKHR(VkPhys
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkRect2D* arrValues = pRects;
+        VkRect2D* arrValues = (VkRect2D*)pRects;
         for (int i = 0; i < dataSize4; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -38849,7 +38849,7 @@ static inline void vt_unserialize_vkCmdSetSampleLocationsEXT(VkCommandBuffer com
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pSampleLocationsInfo) vt_unserialize_VkSampleLocationsInfoEXT(pSampleLocationsInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pSampleLocationsInfo) vt_unserialize_VkSampleLocationsInfoEXT((VkSampleLocationsInfoEXT*)pSampleLocationsInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pSampleLocationsInfo) pSampleLocationsInfo = NULL;
@@ -38903,7 +38903,7 @@ static inline void vt_unserialize_vkGetPhysicalDeviceMultisamplePropertiesEXT(Vk
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pMultisampleProperties) vt_unserialize_VkMultisamplePropertiesEXT(pMultisampleProperties, inputBuffer + bufferOffset, memoryPool);
+        if (pMultisampleProperties) vt_unserialize_VkMultisamplePropertiesEXT((VkMultisamplePropertiesEXT*)pMultisampleProperties, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pMultisampleProperties) pMultisampleProperties = NULL;
@@ -38966,7 +38966,7 @@ static inline void vt_unserialize_vkGetBufferMemoryRequirements2(VkDevice device
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pInfo) vt_unserialize_VkBufferMemoryRequirementsInfo2(pInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pInfo) vt_unserialize_VkBufferMemoryRequirementsInfo2((VkBufferMemoryRequirementsInfo2*)pInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pInfo) pInfo = NULL;
@@ -38974,7 +38974,7 @@ static inline void vt_unserialize_vkGetBufferMemoryRequirements2(VkDevice device
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pMemoryRequirements) vt_unserialize_VkMemoryRequirements2(pMemoryRequirements, inputBuffer + bufferOffset, memoryPool);
+        if (pMemoryRequirements) vt_unserialize_VkMemoryRequirements2((VkMemoryRequirements2*)pMemoryRequirements, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pMemoryRequirements) pMemoryRequirements = NULL;
@@ -39037,7 +39037,7 @@ static inline void vt_unserialize_vkGetImageMemoryRequirements2(VkDevice device,
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pInfo) vt_unserialize_VkImageMemoryRequirementsInfo2(pInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pInfo) vt_unserialize_VkImageMemoryRequirementsInfo2((VkImageMemoryRequirementsInfo2*)pInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pInfo) pInfo = NULL;
@@ -39045,7 +39045,7 @@ static inline void vt_unserialize_vkGetImageMemoryRequirements2(VkDevice device,
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pMemoryRequirements) vt_unserialize_VkMemoryRequirements2(pMemoryRequirements, inputBuffer + bufferOffset, memoryPool);
+        if (pMemoryRequirements) vt_unserialize_VkMemoryRequirements2((VkMemoryRequirements2*)pMemoryRequirements, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pMemoryRequirements) pMemoryRequirements = NULL;
@@ -39132,7 +39132,7 @@ static inline void vt_unserialize_vkGetImageSparseMemoryRequirements2(VkDevice d
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pInfo) vt_unserialize_VkImageSparseMemoryRequirementsInfo2(pInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pInfo) vt_unserialize_VkImageSparseMemoryRequirementsInfo2((VkImageSparseMemoryRequirementsInfo2*)pInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pInfo) pInfo = NULL;
@@ -39148,7 +39148,7 @@ static inline void vt_unserialize_vkGetImageSparseMemoryRequirements2(VkDevice d
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkSparseImageMemoryRequirements2* arrValues = pSparseMemoryRequirements;
+        VkSparseImageMemoryRequirements2* arrValues = (VkSparseImageMemoryRequirements2*)pSparseMemoryRequirements;
         for (int i = 0; i < dataSize4; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -39218,7 +39218,7 @@ static inline void vt_unserialize_vkGetDeviceBufferMemoryRequirements(VkDevice d
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pInfo) vt_unserialize_VkDeviceBufferMemoryRequirements(pInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pInfo) vt_unserialize_VkDeviceBufferMemoryRequirements((VkDeviceBufferMemoryRequirements*)pInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pInfo) pInfo = NULL;
@@ -39226,7 +39226,7 @@ static inline void vt_unserialize_vkGetDeviceBufferMemoryRequirements(VkDevice d
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pMemoryRequirements) vt_unserialize_VkMemoryRequirements2(pMemoryRequirements, inputBuffer + bufferOffset, memoryPool);
+        if (pMemoryRequirements) vt_unserialize_VkMemoryRequirements2((VkMemoryRequirements2*)pMemoryRequirements, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pMemoryRequirements) pMemoryRequirements = NULL;
@@ -39289,7 +39289,7 @@ static inline void vt_unserialize_vkGetDeviceImageMemoryRequirements(VkDevice de
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pInfo) vt_unserialize_VkDeviceImageMemoryRequirements(pInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pInfo) vt_unserialize_VkDeviceImageMemoryRequirements((VkDeviceImageMemoryRequirements*)pInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pInfo) pInfo = NULL;
@@ -39297,7 +39297,7 @@ static inline void vt_unserialize_vkGetDeviceImageMemoryRequirements(VkDevice de
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pMemoryRequirements) vt_unserialize_VkMemoryRequirements2(pMemoryRequirements, inputBuffer + bufferOffset, memoryPool);
+        if (pMemoryRequirements) vt_unserialize_VkMemoryRequirements2((VkMemoryRequirements2*)pMemoryRequirements, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pMemoryRequirements) pMemoryRequirements = NULL;
@@ -39384,7 +39384,7 @@ static inline void vt_unserialize_vkGetDeviceImageSparseMemoryRequirements(VkDev
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pInfo) vt_unserialize_VkDeviceImageMemoryRequirements(pInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pInfo) vt_unserialize_VkDeviceImageMemoryRequirements((VkDeviceImageMemoryRequirements*)pInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pInfo) pInfo = NULL;
@@ -39400,7 +39400,7 @@ static inline void vt_unserialize_vkGetDeviceImageSparseMemoryRequirements(VkDev
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkSparseImageMemoryRequirements2* arrValues = pSparseMemoryRequirements;
+        VkSparseImageMemoryRequirements2* arrValues = (VkSparseImageMemoryRequirements2*)pSparseMemoryRequirements;
         for (int i = 0; i < dataSize4; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -39465,7 +39465,7 @@ static inline void vt_unserialize_vkCreateSamplerYcbcrConversion(VkDevice device
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkSamplerYcbcrConversionCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkSamplerYcbcrConversionCreateInfo((VkSamplerYcbcrConversionCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -39576,7 +39576,7 @@ static inline void vt_unserialize_vkGetDeviceQueue2(VkDevice device, const VkDev
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pQueueInfo) vt_unserialize_VkDeviceQueueInfo2(pQueueInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pQueueInfo) vt_unserialize_VkDeviceQueueInfo2((VkDeviceQueueInfo2*)pQueueInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pQueueInfo) pQueueInfo = NULL;
@@ -39647,7 +39647,7 @@ static inline void vt_unserialize_vkGetDescriptorSetLayoutSupport(VkDevice devic
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkDescriptorSetLayoutCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkDescriptorSetLayoutCreateInfo((VkDescriptorSetLayoutCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -39655,7 +39655,7 @@ static inline void vt_unserialize_vkGetDescriptorSetLayoutSupport(VkDevice devic
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pSupport) vt_unserialize_VkDescriptorSetLayoutSupport(pSupport, inputBuffer + bufferOffset, memoryPool);
+        if (pSupport) vt_unserialize_VkDescriptorSetLayoutSupport((VkDescriptorSetLayoutSupport*)pSupport, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pSupport) pSupport = NULL;
@@ -39726,8 +39726,8 @@ static inline void vt_unserialize_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkTimeDomainKHR* arrValues = pTimeDomains;
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize3 * 4);
+        VkTimeDomainKHR* arrValues = (VkTimeDomainKHR*)pTimeDomains;
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize3 * 4);
         bufferOffset += dataSize3 * 4;
     }
     else pTimeDomains = NULL;
@@ -39818,7 +39818,7 @@ static inline void vt_unserialize_vkGetCalibratedTimestampsKHR(VkDevice device, 
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkCalibratedTimestampInfoKHR* arrValues = pTimestampInfos;
+        VkCalibratedTimestampInfoKHR* arrValues = (VkCalibratedTimestampInfoKHR*)pTimestampInfos;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -39834,7 +39834,7 @@ static inline void vt_unserialize_vkGetCalibratedTimestampsKHR(VkDevice device, 
     bufferOffset += 4;
     if (dataSize4 > 0) {
         uint64_t* arrValues = pTimestamps;
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize4 * 8);
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize4 * 8);
         bufferOffset += dataSize4 * 8;
     }
     else pTimestamps = NULL;
@@ -39900,7 +39900,7 @@ static inline void vt_unserialize_vkCreateRenderPass2(VkDevice device, const VkR
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkRenderPassCreateInfo2(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkRenderPassCreateInfo2((VkRenderPassCreateInfo2*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -39971,7 +39971,7 @@ static inline void vt_unserialize_vkCmdBeginRenderPass2(VkCommandBuffer commandB
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pRenderPassBegin) vt_unserialize_VkRenderPassBeginInfo(pRenderPassBegin, inputBuffer + bufferOffset, memoryPool);
+        if (pRenderPassBegin) vt_unserialize_VkRenderPassBeginInfo((VkRenderPassBeginInfo*)pRenderPassBegin, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pRenderPassBegin) pRenderPassBegin = NULL;
@@ -39979,7 +39979,7 @@ static inline void vt_unserialize_vkCmdBeginRenderPass2(VkCommandBuffer commandB
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pSubpassBeginInfo) vt_unserialize_VkSubpassBeginInfo(pSubpassBeginInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pSubpassBeginInfo) vt_unserialize_VkSubpassBeginInfo((VkSubpassBeginInfo*)pSubpassBeginInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pSubpassBeginInfo) pSubpassBeginInfo = NULL;
@@ -40042,7 +40042,7 @@ static inline void vt_unserialize_vkCmdNextSubpass2(VkCommandBuffer commandBuffe
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pSubpassBeginInfo) vt_unserialize_VkSubpassBeginInfo(pSubpassBeginInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pSubpassBeginInfo) vt_unserialize_VkSubpassBeginInfo((VkSubpassBeginInfo*)pSubpassBeginInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pSubpassBeginInfo) pSubpassBeginInfo = NULL;
@@ -40050,7 +40050,7 @@ static inline void vt_unserialize_vkCmdNextSubpass2(VkCommandBuffer commandBuffe
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pSubpassEndInfo) vt_unserialize_VkSubpassEndInfo(pSubpassEndInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pSubpassEndInfo) vt_unserialize_VkSubpassEndInfo((VkSubpassEndInfo*)pSubpassEndInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pSubpassEndInfo) pSubpassEndInfo = NULL;
@@ -40100,7 +40100,7 @@ static inline void vt_unserialize_vkCmdEndRenderPass2(VkCommandBuffer commandBuf
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pSubpassEndInfo) vt_unserialize_VkSubpassEndInfo(pSubpassEndInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pSubpassEndInfo) vt_unserialize_VkSubpassEndInfo((VkSubpassEndInfo*)pSubpassEndInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pSubpassEndInfo) pSubpassEndInfo = NULL;
@@ -40218,7 +40218,7 @@ static inline void vt_unserialize_vkWaitSemaphores(VkDevice device, const VkSema
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pWaitInfo) vt_unserialize_VkSemaphoreWaitInfo(pWaitInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pWaitInfo) vt_unserialize_VkSemaphoreWaitInfo((VkSemaphoreWaitInfo*)pWaitInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pWaitInfo) pWaitInfo = NULL;
@@ -40270,7 +40270,7 @@ static inline void vt_unserialize_vkSignalSemaphore(VkDevice device, const VkSem
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pSignalInfo) vt_unserialize_VkSemaphoreSignalInfo(pSignalInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pSignalInfo) vt_unserialize_VkSemaphoreSignalInfo((VkSemaphoreSignalInfo*)pSignalInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pSignalInfo) pSignalInfo = NULL;
@@ -40518,7 +40518,7 @@ static inline void vt_unserialize_vkCmdBindTransformFeedbackBuffersEXT(VkCommand
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkBuffer* arrValues = pBuffers;
+        VkBuffer* arrValues = (VkBuffer*)pBuffers;
         for (int i = 0; i < dataSize4; i++) {
             uint64_t buffersId;
             vt_unserialize_VkBuffer((VkBuffer)&buffersId, inputBuffer + bufferOffset, memoryPool);
@@ -40539,8 +40539,8 @@ static inline void vt_unserialize_vkCmdBindTransformFeedbackBuffersEXT(VkCommand
     int dataSize5 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize5 > 0) {
-        VkDeviceSize* arrValues = pOffsets;
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize5 * 8);
+        VkDeviceSize* arrValues = (VkDeviceSize*)pOffsets;
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize5 * 8);
         bufferOffset += dataSize5 * 8;
     }
     else pOffsets = NULL;
@@ -40548,8 +40548,8 @@ static inline void vt_unserialize_vkCmdBindTransformFeedbackBuffersEXT(VkCommand
     int dataSize6 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize6 > 0) {
-        VkDeviceSize* arrValues = pSizes;
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize6 * 8);
+        VkDeviceSize* arrValues = (VkDeviceSize*)pSizes;
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize6 * 8);
         bufferOffset += dataSize6 * 8;
     }
     else pSizes = NULL;
@@ -40630,7 +40630,7 @@ static inline void vt_unserialize_vkCmdBeginTransformFeedbackEXT(VkCommandBuffer
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkBuffer* arrValues = pCounterBuffers;
+        VkBuffer* arrValues = (VkBuffer*)pCounterBuffers;
         for (int i = 0; i < dataSize4; i++) {
             uint64_t counterBuffersId;
             vt_unserialize_VkBuffer((VkBuffer)&counterBuffersId, inputBuffer + bufferOffset, memoryPool);
@@ -40651,8 +40651,8 @@ static inline void vt_unserialize_vkCmdBeginTransformFeedbackEXT(VkCommandBuffer
     int dataSize5 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize5 > 0) {
-        VkDeviceSize* arrValues = pCounterBufferOffsets;
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize5 * 8);
+        VkDeviceSize* arrValues = (VkDeviceSize*)pCounterBufferOffsets;
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize5 * 8);
         bufferOffset += dataSize5 * 8;
     }
     else pCounterBufferOffsets = NULL;
@@ -40733,7 +40733,7 @@ static inline void vt_unserialize_vkCmdEndTransformFeedbackEXT(VkCommandBuffer c
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkBuffer* arrValues = pCounterBuffers;
+        VkBuffer* arrValues = (VkBuffer*)pCounterBuffers;
         for (int i = 0; i < dataSize4; i++) {
             uint64_t counterBuffersId;
             vt_unserialize_VkBuffer((VkBuffer)&counterBuffersId, inputBuffer + bufferOffset, memoryPool);
@@ -40754,8 +40754,8 @@ static inline void vt_unserialize_vkCmdEndTransformFeedbackEXT(VkCommandBuffer c
     int dataSize5 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize5 > 0) {
-        VkDeviceSize* arrValues = pCounterBufferOffsets;
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize5 * 8);
+        VkDeviceSize* arrValues = (VkDeviceSize*)pCounterBufferOffsets;
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize5 * 8);
         bufferOffset += dataSize5 * 8;
     }
     else pCounterBufferOffsets = NULL;
@@ -40980,7 +40980,7 @@ static inline void vt_unserialize_vkGetBufferOpaqueCaptureAddress(VkDevice devic
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pInfo) vt_unserialize_VkBufferDeviceAddressInfo(pInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pInfo) vt_unserialize_VkBufferDeviceAddressInfo((VkBufferDeviceAddressInfo*)pInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pInfo) pInfo = NULL;
@@ -41030,7 +41030,7 @@ static inline void vt_unserialize_vkGetBufferDeviceAddress(VkDevice device, cons
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pInfo) vt_unserialize_VkBufferDeviceAddressInfo(pInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pInfo) vt_unserialize_VkBufferDeviceAddressInfo((VkBufferDeviceAddressInfo*)pInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pInfo) pInfo = NULL;
@@ -41080,7 +41080,7 @@ static inline void vt_unserialize_vkGetDeviceMemoryOpaqueCaptureAddress(VkDevice
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pInfo) vt_unserialize_VkDeviceMemoryOpaqueCaptureAddressInfo(pInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pInfo) vt_unserialize_VkDeviceMemoryOpaqueCaptureAddressInfo((VkDeviceMemoryOpaqueCaptureAddressInfo*)pInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pInfo) pInfo = NULL;
@@ -41281,7 +41281,7 @@ static inline void vt_unserialize_vkCmdSetViewportWithCount(VkCommandBuffer comm
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkViewport* arrValues = pViewports;
+        VkViewport* arrValues = (VkViewport*)pViewports;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -41353,7 +41353,7 @@ static inline void vt_unserialize_vkCmdSetScissorWithCount(VkCommandBuffer comma
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkRect2D* arrValues = pScissors;
+        VkRect2D* arrValues = (VkRect2D*)pScissors;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -41467,7 +41467,7 @@ static inline void vt_unserialize_vkCmdBindVertexBuffers2(VkCommandBuffer comman
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkBuffer* arrValues = pBuffers;
+        VkBuffer* arrValues = (VkBuffer*)pBuffers;
         for (int i = 0; i < dataSize4; i++) {
             uint64_t buffersId;
             vt_unserialize_VkBuffer((VkBuffer)&buffersId, inputBuffer + bufferOffset, memoryPool);
@@ -41488,8 +41488,8 @@ static inline void vt_unserialize_vkCmdBindVertexBuffers2(VkCommandBuffer comman
     int dataSize5 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize5 > 0) {
-        VkDeviceSize* arrValues = pOffsets;
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize5 * 8);
+        VkDeviceSize* arrValues = (VkDeviceSize*)pOffsets;
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize5 * 8);
         bufferOffset += dataSize5 * 8;
     }
     else pOffsets = NULL;
@@ -41497,8 +41497,8 @@ static inline void vt_unserialize_vkCmdBindVertexBuffers2(VkCommandBuffer comman
     int dataSize6 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize6 > 0) {
-        VkDeviceSize* arrValues = pSizes;
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize6 * 8);
+        VkDeviceSize* arrValues = (VkDeviceSize*)pSizes;
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize6 * 8);
         bufferOffset += dataSize6 * 8;
     }
     else pSizes = NULL;
@@ -41506,8 +41506,8 @@ static inline void vt_unserialize_vkCmdBindVertexBuffers2(VkCommandBuffer comman
     int dataSize7 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize7 > 0) {
-        VkDeviceSize* arrValues = pStrides;
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize7 * 8);
+        VkDeviceSize* arrValues = (VkDeviceSize*)pStrides;
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize7 * 8);
         bufferOffset += dataSize7 * 8;
     }
     else pStrides = NULL;
@@ -42143,8 +42143,8 @@ static inline void vt_unserialize_vkCmdSetColorBlendEnableEXT(VkCommandBuffer co
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkBool32* arrValues = pColorBlendEnables;
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
+        VkBool32* arrValues = (VkBool32*)pColorBlendEnables;
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
         bufferOffset += dataSize4 * 4;
     }
     else pColorBlendEnables = NULL;
@@ -42213,7 +42213,7 @@ static inline void vt_unserialize_vkCmdSetColorBlendEquationEXT(VkCommandBuffer 
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkColorBlendEquationEXT* arrValues = pColorBlendEquations;
+        VkColorBlendEquationEXT* arrValues = (VkColorBlendEquationEXT*)pColorBlendEquations;
         for (int i = 0; i < dataSize4; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -42278,8 +42278,8 @@ static inline void vt_unserialize_vkCmdSetColorWriteMaskEXT(VkCommandBuffer comm
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkColorComponentFlags* arrValues = pColorWriteMasks;
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
+        VkColorComponentFlags* arrValues = (VkColorComponentFlags*)pColorWriteMasks;
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize4 * 4);
         bufferOffset += dataSize4 * 4;
     }
     else pColorWriteMasks = NULL;
@@ -42513,7 +42513,7 @@ static inline void vt_unserialize_vkCmdSetColorBlendAdvancedEXT(VkCommandBuffer 
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkColorBlendAdvancedEXT* arrValues = pColorBlendAdvanced;
+        VkColorBlendAdvancedEXT* arrValues = (VkColorBlendAdvancedEXT*)pColorBlendAdvanced;
         for (int i = 0; i < dataSize4; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -42702,7 +42702,7 @@ static inline void vt_unserialize_vkCmdCopyBuffer2(VkCommandBuffer commandBuffer
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCopyBufferInfo) vt_unserialize_VkCopyBufferInfo2(pCopyBufferInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCopyBufferInfo) vt_unserialize_VkCopyBufferInfo2((VkCopyBufferInfo2*)pCopyBufferInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCopyBufferInfo) pCopyBufferInfo = NULL;
@@ -42752,7 +42752,7 @@ static inline void vt_unserialize_vkCmdCopyImage2(VkCommandBuffer commandBuffer,
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCopyImageInfo) vt_unserialize_VkCopyImageInfo2(pCopyImageInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCopyImageInfo) vt_unserialize_VkCopyImageInfo2((VkCopyImageInfo2*)pCopyImageInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCopyImageInfo) pCopyImageInfo = NULL;
@@ -42802,7 +42802,7 @@ static inline void vt_unserialize_vkCmdBlitImage2(VkCommandBuffer commandBuffer,
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pBlitImageInfo) vt_unserialize_VkBlitImageInfo2(pBlitImageInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pBlitImageInfo) vt_unserialize_VkBlitImageInfo2((VkBlitImageInfo2*)pBlitImageInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pBlitImageInfo) pBlitImageInfo = NULL;
@@ -42852,7 +42852,7 @@ static inline void vt_unserialize_vkCmdCopyBufferToImage2(VkCommandBuffer comman
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCopyBufferToImageInfo) vt_unserialize_VkCopyBufferToImageInfo2(pCopyBufferToImageInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCopyBufferToImageInfo) vt_unserialize_VkCopyBufferToImageInfo2((VkCopyBufferToImageInfo2*)pCopyBufferToImageInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCopyBufferToImageInfo) pCopyBufferToImageInfo = NULL;
@@ -42902,7 +42902,7 @@ static inline void vt_unserialize_vkCmdCopyImageToBuffer2(VkCommandBuffer comman
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCopyImageToBufferInfo) vt_unserialize_VkCopyImageToBufferInfo2(pCopyImageToBufferInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCopyImageToBufferInfo) vt_unserialize_VkCopyImageToBufferInfo2((VkCopyImageToBufferInfo2*)pCopyImageToBufferInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCopyImageToBufferInfo) pCopyImageToBufferInfo = NULL;
@@ -42952,7 +42952,7 @@ static inline void vt_unserialize_vkCmdResolveImage2(VkCommandBuffer commandBuff
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pResolveImageInfo) vt_unserialize_VkResolveImageInfo2(pResolveImageInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pResolveImageInfo) vt_unserialize_VkResolveImageInfo2((VkResolveImageInfo2*)pResolveImageInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pResolveImageInfo) pResolveImageInfo = NULL;
@@ -43006,8 +43006,8 @@ static inline void vt_unserialize_vkCmdSetColorWriteEnableEXT(VkCommandBuffer co
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkBool32* arrValues = pColorWriteEnables;
-        if (arrValues) memcpy(arrValues, inputBuffer + bufferOffset, dataSize3 * 4);
+        VkBool32* arrValues = (VkBool32*)pColorWriteEnables;
+        if (arrValues) memcpy((void*)arrValues, inputBuffer + bufferOffset, dataSize3 * 4);
         bufferOffset += dataSize3 * 4;
     }
     else pColorWriteEnables = NULL;
@@ -43073,7 +43073,7 @@ static inline void vt_unserialize_vkCmdSetEvent2(VkCommandBuffer commandBuffer, 
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pDependencyInfo) vt_unserialize_VkDependencyInfo(pDependencyInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pDependencyInfo) vt_unserialize_VkDependencyInfo((VkDependencyInfo*)pDependencyInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pDependencyInfo) pDependencyInfo = NULL;
@@ -43210,7 +43210,7 @@ static inline void vt_unserialize_vkCmdWaitEvents2(VkCommandBuffer commandBuffer
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkEvent* arrValues = pEvents;
+        VkEvent* arrValues = (VkEvent*)pEvents;
         for (int i = 0; i < dataSize3; i++) {
             uint64_t eventsId;
             vt_unserialize_VkEvent((VkEvent)&eventsId, inputBuffer + bufferOffset, memoryPool);
@@ -43231,7 +43231,7 @@ static inline void vt_unserialize_vkCmdWaitEvents2(VkCommandBuffer commandBuffer
     int dataSize4 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize4 > 0) {
-        VkDependencyInfo* arrValues = pDependencyInfos;
+        VkDependencyInfo* arrValues = (VkDependencyInfo*)pDependencyInfos;
         for (int i = 0; i < dataSize4; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -43288,7 +43288,7 @@ static inline void vt_unserialize_vkCmdPipelineBarrier2(VkCommandBuffer commandB
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pDependencyInfo) vt_unserialize_VkDependencyInfo(pDependencyInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pDependencyInfo) vt_unserialize_VkDependencyInfo((VkDependencyInfo*)pDependencyInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pDependencyInfo) pDependencyInfo = NULL;
@@ -43361,7 +43361,7 @@ static inline void vt_unserialize_vkQueueSubmit2(VkQueue queue, uint32_t* submit
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        VkSubmitInfo2* arrValues = pSubmits;
+        VkSubmitInfo2* arrValues = (VkSubmitInfo2*)pSubmits;
         for (int i = 0; i < dataSize3; i++) {
             int itemSize = *(int*)(inputBuffer + bufferOffset);
             bufferOffset += 4;
@@ -43479,7 +43479,7 @@ static inline void vt_unserialize_vkCmdBeginRendering(VkCommandBuffer commandBuf
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pRenderingInfo) vt_unserialize_VkRenderingInfo(pRenderingInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pRenderingInfo) vt_unserialize_VkRenderingInfo((VkRenderingInfo*)pRenderingInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pRenderingInfo) pRenderingInfo = NULL;
@@ -43574,7 +43574,7 @@ static inline void vt_unserialize_vkGetShaderModuleIdentifierEXT(VkDevice device
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pIdentifier) vt_unserialize_VkShaderModuleIdentifierEXT(pIdentifier, inputBuffer + bufferOffset, memoryPool);
+        if (pIdentifier) vt_unserialize_VkShaderModuleIdentifierEXT((VkShaderModuleIdentifierEXT*)pIdentifier, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pIdentifier) pIdentifier = NULL;
@@ -43637,7 +43637,7 @@ static inline void vt_unserialize_vkGetShaderModuleCreateInfoIdentifierEXT(VkDev
     int dataSize2 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize2 > 0) {
-        if (pCreateInfo) vt_unserialize_VkShaderModuleCreateInfo(pCreateInfo, inputBuffer + bufferOffset, memoryPool);
+        if (pCreateInfo) vt_unserialize_VkShaderModuleCreateInfo((VkShaderModuleCreateInfo*)pCreateInfo, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize2;
     }
     else if (pCreateInfo) pCreateInfo = NULL;
@@ -43645,7 +43645,7 @@ static inline void vt_unserialize_vkGetShaderModuleCreateInfoIdentifierEXT(VkDev
     int dataSize3 = *(int*)(inputBuffer + bufferOffset);
     bufferOffset += 4;
     if (dataSize3 > 0) {
-        if (pIdentifier) vt_unserialize_VkShaderModuleIdentifierEXT(pIdentifier, inputBuffer + bufferOffset, memoryPool);
+        if (pIdentifier) vt_unserialize_VkShaderModuleIdentifierEXT((VkShaderModuleIdentifierEXT*)pIdentifier, inputBuffer + bufferOffset, memoryPool);
         bufferOffset += dataSize3;
     }
     else if (pIdentifier) pIdentifier = NULL;

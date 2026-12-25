@@ -60,6 +60,73 @@ static void setupExposedDeviceExtensions(VkContext* context) {
 #undef COMMON_DISABLED_EXTENSIONS
 }
 
+static BcnMode bcnMode = BCN_MODE_AUTO;
+
+void setBcnMode(BcnMode mode) {
+    bcnMode = mode;
+}
+
+/* Patching the driver is process-wide and must never happen twice: once, against the device the apps are shown first. */
+static void applyBcnOnce(VkInstance instance, VkPhysicalDevice physicalDevice) {
+    static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+    static bool done = false;
+
+    pthread_mutex_lock(&lock);
+    if (!done) {
+        done = true;
+        VkPhysicalDeviceProperties properties = {0};
+        vulkanWrapper.vkGetPhysicalDeviceProperties(physicalDevice, &properties);
+        void* formatProperties = (void*)vulkanWrapper.vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceFormatProperties");
+        BcnResult result = Bcn_apply(bcnMode, AdrenotoolsApi_get(), properties.vendorID, properties.driverVersion, formatProperties);
+        println("vortek-server: BCn textures: %s", Bcn_describe(result));
+    }
+    pthread_mutex_unlock(&lock);
+}
+
+static DeviceSelectionOptions deviceSelectionOptions;
+static char deviceSelector[128];
+
+void setDeviceSelectionOptions(const DeviceSelectionOptions* options) {
+    deviceSelectionOptions.allowSoftware = options->allowSoftware;
+    deviceSelectionOptions.selector = NULL;
+    if (options->selector && *options->selector) {
+        snprintf(deviceSelector, sizeof(deviceSelector), "%s", options->selector);
+        deviceSelectionOptions.selector = deviceSelector;
+    }
+}
+
+uint32_t rankPhysicalDevices(VkPhysicalDevice* devices, uint32_t count) {
+    if (count == 0) return 0;
+
+    DeviceCandidate candidates[count];
+    char names[count][VK_MAX_PHYSICAL_DEVICE_NAME_SIZE];
+    for (uint32_t i = 0; i < count; i++) {
+        VkPhysicalDeviceProperties properties = {0};
+        vulkanWrapper.vkGetPhysicalDeviceProperties(devices[i], &properties);
+        memcpy(names[i], properties.deviceName, VK_MAX_PHYSICAL_DEVICE_NAME_SIZE);
+        names[i][VK_MAX_PHYSICAL_DEVICE_NAME_SIZE - 1] = '\0';
+        candidates[i].type = properties.deviceType;
+        candidates[i].name = names[i];
+    }
+
+    uint32_t order[count];
+    DeviceSelectionStatus status;
+    uint32_t shown = DeviceSelection_rank(candidates, count, &deviceSelectionOptions, order, &status);
+
+    static bool logged = false;   // the driver is queried by every client; say it once
+    if (!logged) {
+        logged = true;
+        if (status == DEVICE_SELECTION_SELECTOR_NOT_FOUND) println("vortek-server: device '%s' not found, choosing automatically", deviceSelectionOptions.selector);
+        if (status == DEVICE_SELECTION_ONLY_SOFTWARE) println("vortek-server: WARNING no GPU found, only software renderers: %s", shown > 0 ? names[order[0]] : "?");
+        else if (shown > 0) println("vortek-server: GPU: %s%s", names[order[0]], shown < count ? " (other devices hidden)" : "");
+    }
+
+    VkPhysicalDevice reordered[count];
+    for (uint32_t i = 0; i < shown; i++) reordered[i] = devices[order[i]];
+    memcpy(devices, reordered, shown * sizeof(VkPhysicalDevice));
+    return shown;
+}
+
 void initVulkanInstance(VkContext* context, VkInstance instance, const VkApplicationInfo* applicationInfo) {
     VkResult result;
 
@@ -72,6 +139,12 @@ void initVulkanInstance(VkContext* context, VkInstance instance, const VkApplica
     VkPhysicalDevice physicalDevices[physicalDeviceCount];
     result = vulkanWrapper.vkEnumeratePhysicalDevices(instance, &physicalDeviceCount, physicalDevices);
     if (result != VK_SUCCESS || physicalDeviceCount == 0) return;
+
+    // physicalDevices[0] below must be the device the app is shown first, not whatever the driver happens to list first
+    physicalDeviceCount = rankPhysicalDevices(physicalDevices, physicalDeviceCount);
+    if (physicalDeviceCount == 0) return;
+
+    applyBcnOnce(instance, physicalDevices[0]);   // before any device exists: the texture decoder then sees the result
 
     if (deviceMemoryInfo.memoryTypeCount == 0) {
         VkPhysicalDeviceMemoryProperties memoryProperties;
@@ -405,8 +478,8 @@ void checkImageFormatProperties(VkFormat format, VkImageType type, VkImageTiling
 
 void checkDeviceProperties(VkContext* context, VkPhysicalDeviceProperties* properties, void* pNext) {
     char deviceName[VK_MAX_PHYSICAL_DEVICE_NAME_SIZE] = {0};
-    sprintf(deviceName, DEVICE_NAME, properties->deviceName);
-    strcpy(properties->deviceName, deviceName);
+    snprintf(deviceName, sizeof(deviceName), DEVICE_NAME, (int)(sizeof(deviceName) - sizeof("Vortek ()")), properties->deviceName);
+    memcpy(properties->deviceName, deviceName, sizeof(deviceName));
     properties->apiVersion = context->vkMaxVersion;
 
     VkPhysicalDeviceVulkan12Properties* vulkan12Properties = findNextVkStructure(pNext, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_PROPERTIES);
@@ -547,5 +620,7 @@ void destroyVkObject(VkObjectType type, VkDevice device, void* handle) {
         case VK_OBJECT_TYPE_COMMAND_POOL:
             vulkanWrapper.vkDestroyCommandPool(device, handle, NULL);
             break;
+        default:
+            break;   // not an object type the server creates
     }
 }

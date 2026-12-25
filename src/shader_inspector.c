@@ -103,7 +103,7 @@ static void getSpvLiteralString(uint32_t* words, int instLength, char* outString
     }
 }
 
-static uint32_t fetchSpvInstIndex(uint32_t* code, uint32_t sizeInBytes, int start, SpvOp targetOpcode, int field, uint32_t value, bool stopOnOpFunction) {
+static uint32_t fetchSpvInstIndex(const uint32_t* code, uint32_t sizeInBytes, int start, SpvOp targetOpcode, int field, uint32_t value, bool stopOnOpFunction) {
     uint32_t instLength;
     SpvOp opcode = SpvOpNop;
     SpvOp stopOpcode = stopOnOpFunction ? SpvOpFunction : SpvOpMax;
@@ -228,7 +228,7 @@ static uint32_t mergeSpvInst(MergeSpvInstOptions* options, uint32_t instLength, 
             MergeCode* mergeCode = options->mergeCodes->elements[i];
             int oldEndIndex = options->fetchFilter.endIndex;
             options->fetchFilter.endIndex = 0;
-            index = fetchSpvInstIndex2(mergeCode->code.values, mergeCode->code.size * sizeof(int), 0, opcode, &options->fetchFilter, false);
+            index = fetchSpvInstIndex2((uint32_t*)mergeCode->code.values, mergeCode->code.size * sizeof(int), 0, opcode, &options->fetchFilter, false);
             options->fetchFilter.endIndex = oldEndIndex;
             if (index != -1) {
                 resultId = mergeCode->code.values[index+1];
@@ -372,7 +372,9 @@ static void removePointSizeExport(ShaderModule* module, int decorOffset, IntArra
     if (index == -1) return;
 
     const float constValue = 1.0f;
-    SpvInstFilter filter = {{1, 3}, {module->code[index+1], *(uint32_t*)&constValue}, 2, 0};
+    uint32_t constBits;
+    memcpy(&constBits, &constValue, sizeof(constBits));
+    SpvInstFilter filter = {{1, 3}, {module->code[index+1], constBits}, 2, 0};
     index = fetchSpvInstIndex2(module->code, module->codeSize, decorOffset, SpvOpConstant, &filter, true);
     if (index == -1) return;
 
@@ -608,7 +610,7 @@ VkResult ShaderInspector_createModule(ShaderInspector* shaderInspector, VkDevice
     SpvExecutionModel executionModel = getSpvExecutionModel(code, codeSize);
 
     if (shaderInspector->removeImageBoundCheck && (executionModel == SpvExecutionModelVertex || executionModel == SpvExecutionModelFragment)) {
-        removeImageBoundCheck(code, codeSize);
+        removeImageBoundCheck((uint32_t*)code, codeSize);   // patches the SPIR-V in place: the buffer belongs to the request handler
     }
 
     VkResult result = VK_SUCCESS;

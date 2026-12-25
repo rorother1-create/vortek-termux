@@ -34,7 +34,7 @@ void vt_handle_vkCreateInstance(VkContext* context) {
 }
 
 void vt_handle_vkDestroyInstance(VkContext* context) {
-    uint64_t instanceId;
+    uint64_t instanceId = 0;
     vt_unserialize_vkDestroyInstance((VkInstance)&instanceId, NULL, context->inputBuffer, &context->memoryPool);
     VkInstance instance = VkObject_fromId(instanceId);
 
@@ -49,22 +49,44 @@ void vt_handle_vkDestroyInstance(VkContext* context) {
 }
 
 void vt_handle_vkEnumeratePhysicalDevices(VkContext* context) {
-    uint32_t physicalDeviceCount;
-    uint64_t instanceId;
+    uint32_t physicalDeviceCount = 0;   // size of the app's array; 0 means "only tell me how many there are"
+    uint64_t instanceId = 0;
     vt_unserialize_vkEnumeratePhysicalDevices((VkInstance)&instanceId, &physicalDeviceCount, NULL, context->inputBuffer, &context->memoryPool);
     VkInstance instance = VkObject_fromId(instanceId);
 
-    VkPhysicalDevice* physicalDevices = physicalDeviceCount > 0 ? calloc(physicalDeviceCount, sizeof(VkPhysicalDevice)) : NULL;
-    VkResult result = vulkanWrapper.vkEnumeratePhysicalDevices(instance, &physicalDeviceCount, physicalDevices);
+    // Take every device the driver has, then show the app only what the selection policy allows, best first (the system
+    // GPU before anything else; software renderers such as llvmpipe/lavapipe hidden unless asked for).
+    uint32_t availableCount = 0;
+    VkPhysicalDevice* available = NULL;
+    uint32_t visibleCount = 0;
+    VkResult result = vulkanWrapper.vkEnumeratePhysicalDevices(instance, &availableCount, NULL);
+    if (result == VK_SUCCESS && availableCount > 0) {
+        available = calloc(availableCount, sizeof(VkPhysicalDevice));
+        result = vulkanWrapper.vkEnumeratePhysicalDevices(instance, &availableCount, available);
+        if (result == VK_SUCCESS) visibleCount = rankPhysicalDevices(available, availableCount);
+    }
+
+    VkPhysicalDevice* physicalDevices = NULL;
+    if (physicalDeviceCount > 0) {
+        uint32_t copied = MIN(physicalDeviceCount, visibleCount);
+        if (result == VK_SUCCESS && copied < visibleCount) result = VK_INCOMPLETE;
+        if (copied > 0) {
+            physicalDevices = calloc(copied, sizeof(VkPhysicalDevice));
+            memcpy(physicalDevices, available, copied * sizeof(VkPhysicalDevice));
+        }
+        physicalDeviceCount = copied;
+    }
+    else physicalDeviceCount = visibleCount;
 
     VT_SERIALIZE_CMD(vkEnumeratePhysicalDevices, VK_NULL_HANDLE, &physicalDeviceCount, physicalDevices);
     vt_send(context->clientRing, result, outputBuffer, bufferSize);
 
     MEMFREE(physicalDevices);
+    MEMFREE(available);
 }
 
 void vt_handle_vkGetPhysicalDeviceProperties(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     vt_unserialize_VkPhysicalDevice((VkPhysicalDevice)&physicalDeviceId, context->inputBuffer, &context->memoryPool);
     VkPhysicalDevice physicalDevice = VkObject_fromId(physicalDeviceId);
 
@@ -77,7 +99,7 @@ void vt_handle_vkGetPhysicalDeviceProperties(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceQueueFamilyProperties(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     uint32_t queueFamilyPropertyCount;
 
     vt_unserialize_vkGetPhysicalDeviceQueueFamilyProperties((VkPhysicalDevice)&physicalDeviceId, &queueFamilyPropertyCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -93,7 +115,7 @@ void vt_handle_vkGetPhysicalDeviceQueueFamilyProperties(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceMemoryProperties(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     vt_unserialize_VkPhysicalDevice((VkPhysicalDevice)&physicalDeviceId, context->inputBuffer, &context->memoryPool);
     VkPhysicalDevice physicalDevice = VkObject_fromId(physicalDeviceId);
 
@@ -106,7 +128,7 @@ void vt_handle_vkGetPhysicalDeviceMemoryProperties(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceFeatures(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     vt_unserialize_VkPhysicalDevice((VkPhysicalDevice)&physicalDeviceId, context->inputBuffer, &context->memoryPool);
     VkPhysicalDevice physicalDevice = VkObject_fromId(physicalDeviceId);
 
@@ -119,7 +141,7 @@ void vt_handle_vkGetPhysicalDeviceFeatures(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceFormatProperties(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     VkFormat format;
 
     vt_unserialize_vkGetPhysicalDeviceFormatProperties((VkPhysicalDevice)&physicalDeviceId, &format, NULL, context->inputBuffer, &context->memoryPool);
@@ -134,7 +156,7 @@ void vt_handle_vkGetPhysicalDeviceFormatProperties(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceImageFormatProperties(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     VkFormat format;
     VkImageType type;
     VkImageTiling tiling;
@@ -153,7 +175,7 @@ void vt_handle_vkGetPhysicalDeviceImageFormatProperties(VkContext* context) {
 }
 
 void vt_handle_vkCreateDevice(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     VkDeviceCreateInfo createInfo = {0};
     vt_unserialize_vkCreateDevice((VkPhysicalDevice)&physicalDeviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
     VkPhysicalDevice physicalDevice = VkObject_fromId(physicalDeviceId);
@@ -174,7 +196,7 @@ void vt_handle_vkCreateDevice(VkContext* context) {
 }
 
 void vt_handle_vkDestroyDevice(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
 
     vt_unserialize_vkDestroyDevice((VkDevice)&deviceId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -192,7 +214,7 @@ void vt_handle_vkEnumerateInstanceVersion(VkContext* context) {
 }
 
 void vt_handle_vkEnumerateInstanceExtensionProperties(VkContext* context) {
-    uint32_t propertyCount;
+    uint32_t propertyCount = 0;
     vt_unserialize_vkEnumerateInstanceExtensionProperties(NULL, &propertyCount, NULL, context->inputBuffer, &context->memoryPool);
     VkResult result;
 
@@ -217,8 +239,8 @@ void vt_handle_vkEnumerateInstanceExtensionProperties(VkContext* context) {
 }
 
 void vt_handle_vkEnumerateDeviceExtensionProperties(VkContext* context) {
-    uint64_t physicalDeviceId;
-    uint32_t propertyCount;
+    uint64_t physicalDeviceId = 0;
+    uint32_t propertyCount = 0;
 
     vt_unserialize_vkEnumerateDeviceExtensionProperties((VkPhysicalDevice)&physicalDeviceId, NULL, &propertyCount, NULL, context->inputBuffer, &context->memoryPool);
     VkPhysicalDevice physicalDevice = VkObject_fromId(physicalDeviceId);
@@ -232,7 +254,7 @@ void vt_handle_vkEnumerateDeviceExtensionProperties(VkContext* context) {
 }
 
 void vt_handle_vkGetDeviceQueue(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     uint32_t queueFamilyIndex;
     uint32_t queueIndex;
 
@@ -247,9 +269,9 @@ void vt_handle_vkGetDeviceQueue(VkContext* context) {
 }
 
 void vt_handle_vkQueueSubmit(VkContext* context) {
-    uint64_t queueId;
+    uint64_t queueId = 0;
     uint32_t submitCount;
-    uint64_t fenceId;
+    uint64_t fenceId = 0;
 
     vt_unserialize_vkQueueSubmit((VkQueue)&queueId, &submitCount, NULL, (VkFence)&fenceId, context->inputBuffer, &context->memoryPool);
     VkQueue queue = VkObject_fromId(queueId);
@@ -271,7 +293,7 @@ void vt_handle_vkQueueSubmit(VkContext* context) {
 }
 
 void vt_handle_vkQueueWaitIdle(VkContext* context) {
-    uint64_t queueId;
+    uint64_t queueId = 0;
     vt_unserialize_VkQueue((VkQueue)&queueId, context->inputBuffer, &context->memoryPool);
     VkQueue queue = VkObject_fromId(queueId);
 
@@ -280,7 +302,7 @@ void vt_handle_vkQueueWaitIdle(VkContext* context) {
 }
 
 void vt_handle_vkDeviceWaitIdle(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     vt_unserialize_VkDevice((VkDevice)&deviceId, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
 
@@ -289,7 +311,7 @@ void vt_handle_vkDeviceWaitIdle(VkContext* context) {
 }
 
 void vt_handle_vkAllocateMemory(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkMemoryAllocateInfo allocateInfo = {0};
     vt_unserialize_vkAllocateMemory((VkDevice)&deviceId, &allocateInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -305,8 +327,8 @@ void vt_handle_vkAllocateMemory(VkContext* context) {
 }
 
 void vt_handle_vkFreeMemory(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t memoryId;
+    uint64_t deviceId = 0;
+    uint64_t memoryId = 0;
 
     vt_unserialize_vkFreeMemory((VkDevice)&deviceId, (VkDeviceMemory)&memoryId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -316,7 +338,7 @@ void vt_handle_vkFreeMemory(VkContext* context) {
 }
 
 void vt_handle_vkMapMemory(VkContext* context) {
-    uint64_t memoryId;
+    uint64_t memoryId = 0;
     vt_unserialize_VkDeviceMemory((VkDeviceMemory)&memoryId, context->inputBuffer, &context->memoryPool);
     ResourceMemory* resourceMemory = VkObject_fromId(memoryId);
 
@@ -329,7 +351,7 @@ void vt_handle_vkUnmapMemory(VkContext* context) {
 }
 
 void vt_handle_vkFlushMappedMemoryRanges(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     uint32_t memoryRangeCount;
 
     vt_unserialize_vkFlushMappedMemoryRanges((VkDevice)&deviceId, &memoryRangeCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -343,7 +365,7 @@ void vt_handle_vkFlushMappedMemoryRanges(VkContext* context) {
 }
 
 void vt_handle_vkInvalidateMappedMemoryRanges(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     uint32_t memoryRangeCount;
 
     vt_unserialize_vkInvalidateMappedMemoryRanges((VkDevice)&deviceId, &memoryRangeCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -357,8 +379,8 @@ void vt_handle_vkInvalidateMappedMemoryRanges(VkContext* context) {
 }
 
 void vt_handle_vkGetDeviceMemoryCommitment(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t memoryId;
+    uint64_t deviceId = 0;
+    uint64_t memoryId = 0;
 
     vt_unserialize_vkGetDeviceMemoryCommitment((VkDevice)&deviceId, (VkDeviceMemory)&memoryId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -371,8 +393,8 @@ void vt_handle_vkGetDeviceMemoryCommitment(VkContext* context) {
 }
 
 void vt_handle_vkGetBufferMemoryRequirements(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t bufferId;
+    uint64_t deviceId = 0;
+    uint64_t bufferId = 0;
 
     vt_unserialize_vkGetBufferMemoryRequirements((VkDevice)&deviceId, (VkBuffer)&bufferId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -386,9 +408,9 @@ void vt_handle_vkGetBufferMemoryRequirements(VkContext* context) {
 }
 
 void vt_handle_vkBindBufferMemory(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t bufferId;
-    uint64_t memoryId;
+    uint64_t deviceId = 0;
+    uint64_t bufferId = 0;
+    uint64_t memoryId = 0;
     VkDeviceSize memoryOffset;
 
     vt_unserialize_vkBindBufferMemory((VkDevice)&deviceId, (VkBuffer)&bufferId, (VkDeviceMemory)&memoryId, &memoryOffset, context->inputBuffer, &context->memoryPool);
@@ -406,8 +428,8 @@ void vt_handle_vkBindBufferMemory(VkContext* context) {
 }
 
 void vt_handle_vkGetImageMemoryRequirements(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t imageId;
+    uint64_t deviceId = 0;
+    uint64_t imageId = 0;
 
     vt_unserialize_vkGetImageMemoryRequirements((VkDevice)&deviceId, (VkImage)&imageId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -421,9 +443,9 @@ void vt_handle_vkGetImageMemoryRequirements(VkContext* context) {
 }
 
 void vt_handle_vkBindImageMemory(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t imageId;
-    uint64_t memoryId;
+    uint64_t deviceId = 0;
+    uint64_t imageId = 0;
+    uint64_t memoryId = 0;
     VkDeviceSize memoryOffset;
 
     vt_unserialize_vkBindImageMemory((VkDevice)&deviceId, (VkImage)&imageId, (VkDeviceMemory)&memoryId, &memoryOffset, context->inputBuffer, &context->memoryPool);
@@ -436,8 +458,8 @@ void vt_handle_vkBindImageMemory(VkContext* context) {
 }
 
 void vt_handle_vkGetImageSparseMemoryRequirements(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t imageId;
+    uint64_t deviceId = 0;
+    uint64_t imageId = 0;
     uint32_t requirementCount;
 
     vt_unserialize_vkGetImageSparseMemoryRequirements((VkDevice)&deviceId, (VkImage)&imageId, &requirementCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -454,13 +476,13 @@ void vt_handle_vkGetImageSparseMemoryRequirements(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceSparseImageFormatProperties(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     VkFormat format;
     VkImageType type;
     VkSampleCountFlagBits samples;
     VkImageUsageFlags usage;
     VkImageTiling tiling;
-    uint32_t propertyCount;
+    uint32_t propertyCount = 0;
 
     vt_unserialize_vkGetPhysicalDeviceSparseImageFormatProperties((VkPhysicalDevice)&physicalDeviceId, &format, &type, &samples, &usage, &tiling, &propertyCount, NULL, context->inputBuffer, &context->memoryPool);
     VkPhysicalDevice physicalDevice = VkObject_fromId(physicalDeviceId);
@@ -475,9 +497,9 @@ void vt_handle_vkGetPhysicalDeviceSparseImageFormatProperties(VkContext* context
 }
 
 void vt_handle_vkQueueBindSparse(VkContext* context) {
-    uint64_t queueId;
+    uint64_t queueId = 0;
     uint32_t bindInfoCount;
-    uint64_t fenceId;
+    uint64_t fenceId = 0;
 
     vt_unserialize_vkQueueBindSparse((VkQueue)&queueId, &bindInfoCount, NULL, (VkFence)&fenceId, context->inputBuffer, &context->memoryPool);
     VkQueue queue = VkObject_fromId(queueId);
@@ -491,7 +513,7 @@ void vt_handle_vkQueueBindSparse(VkContext* context) {
 }
 
 void vt_handle_vkCreateFence(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkFenceCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateFence((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -505,8 +527,8 @@ void vt_handle_vkCreateFence(VkContext* context) {
 }
 
 void vt_handle_vkDestroyFence(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t fenceId;
+    uint64_t deviceId = 0;
+    uint64_t fenceId = 0;
 
     vt_unserialize_vkDestroyFence((VkDevice)&deviceId, (VkFence)&fenceId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -516,7 +538,7 @@ void vt_handle_vkDestroyFence(VkContext* context) {
 }
 
 void vt_handle_vkResetFences(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     uint32_t fenceCount;
 
     vt_unserialize_vkResetFences((VkDevice)&deviceId, &fenceCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -529,8 +551,8 @@ void vt_handle_vkResetFences(VkContext* context) {
 }
 
 void vt_handle_vkGetFenceStatus(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t fenceId;
+    uint64_t deviceId = 0;
+    uint64_t fenceId = 0;
 
     vt_unserialize_vkGetFenceStatus((VkDevice)&deviceId, (VkFence)&fenceId, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -545,7 +567,7 @@ void vt_handle_vkWaitForFences(VkContext* context) {
 }
 
 void vt_handle_vkCreateSemaphore(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkSemaphoreCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateSemaphore((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -559,8 +581,8 @@ void vt_handle_vkCreateSemaphore(VkContext* context) {
 }
 
 void vt_handle_vkDestroySemaphore(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t semaphoreId;
+    uint64_t deviceId = 0;
+    uint64_t semaphoreId = 0;
 
     vt_unserialize_vkDestroySemaphore((VkDevice)&deviceId, (VkSemaphore)&semaphoreId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -570,7 +592,7 @@ void vt_handle_vkDestroySemaphore(VkContext* context) {
 }
 
 void vt_handle_vkCreateEvent(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkEventCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateEvent((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -584,8 +606,8 @@ void vt_handle_vkCreateEvent(VkContext* context) {
 }
 
 void vt_handle_vkDestroyEvent(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t eventId;
+    uint64_t deviceId = 0;
+    uint64_t eventId = 0;
 
     vt_unserialize_vkDestroyEvent((VkDevice)&deviceId, (VkEvent)&eventId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -595,8 +617,8 @@ void vt_handle_vkDestroyEvent(VkContext* context) {
 }
 
 void vt_handle_vkGetEventStatus(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t eventId;
+    uint64_t deviceId = 0;
+    uint64_t eventId = 0;
 
     vt_unserialize_vkGetEventStatus((VkDevice)&deviceId, (VkEvent)&eventId, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -607,8 +629,8 @@ void vt_handle_vkGetEventStatus(VkContext* context) {
 }
 
 void vt_handle_vkSetEvent(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t eventId;
+    uint64_t deviceId = 0;
+    uint64_t eventId = 0;
 
     vt_unserialize_vkSetEvent((VkDevice)&deviceId, (VkEvent)&eventId, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -619,8 +641,8 @@ void vt_handle_vkSetEvent(VkContext* context) {
 }
 
 void vt_handle_vkResetEvent(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t eventId;
+    uint64_t deviceId = 0;
+    uint64_t eventId = 0;
 
     vt_unserialize_vkResetEvent((VkDevice)&deviceId, (VkEvent)&eventId, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -631,7 +653,7 @@ void vt_handle_vkResetEvent(VkContext* context) {
 }
 
 void vt_handle_vkCreateQueryPool(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkQueryPoolCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateQueryPool((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -645,8 +667,8 @@ void vt_handle_vkCreateQueryPool(VkContext* context) {
 }
 
 void vt_handle_vkDestroyQueryPool(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t queryPoolId;
+    uint64_t deviceId = 0;
+    uint64_t queryPoolId = 0;
 
     vt_unserialize_vkDestroyQueryPool((VkDevice)&deviceId, (VkQueryPool)&queryPoolId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -656,8 +678,8 @@ void vt_handle_vkDestroyQueryPool(VkContext* context) {
 }
 
 void vt_handle_vkGetQueryPoolResults(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t queryPoolId;
+    uint64_t deviceId = 0;
+    uint64_t queryPoolId = 0;
     uint32_t firstQuery;
     uint32_t queryCount;
     size_t dataSize;
@@ -676,8 +698,8 @@ void vt_handle_vkGetQueryPoolResults(VkContext* context) {
 }
 
 void vt_handle_vkResetQueryPool(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t queryPoolId;
+    uint64_t deviceId = 0;
+    uint64_t queryPoolId = 0;
     uint32_t firstQuery;
     uint32_t queryCount;
 
@@ -689,7 +711,7 @@ void vt_handle_vkResetQueryPool(VkContext* context) {
 }
 
 void vt_handle_vkCreateBuffer(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkBufferCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateBuffer((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -703,8 +725,8 @@ void vt_handle_vkCreateBuffer(VkContext* context) {
 }
 
 void vt_handle_vkDestroyBuffer(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t bufferId;
+    uint64_t deviceId = 0;
+    uint64_t bufferId = 0;
 
     vt_unserialize_vkDestroyBuffer((VkDevice)&deviceId, (VkBuffer)&bufferId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -715,7 +737,7 @@ void vt_handle_vkDestroyBuffer(VkContext* context) {
 }
 
 void vt_handle_vkCreateBufferView(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkBufferViewCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateBufferView((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -729,8 +751,8 @@ void vt_handle_vkCreateBufferView(VkContext* context) {
 }
 
 void vt_handle_vkDestroyBufferView(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t bufferViewId;
+    uint64_t deviceId = 0;
+    uint64_t bufferViewId = 0;
 
     vt_unserialize_vkDestroyBufferView((VkDevice)&deviceId, (VkBufferView)&bufferViewId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -740,7 +762,7 @@ void vt_handle_vkDestroyBufferView(VkContext* context) {
 }
 
 void vt_handle_vkCreateImage(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkImageCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateImage((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -759,8 +781,8 @@ void vt_handle_vkCreateImage(VkContext* context) {
 }
 
 void vt_handle_vkDestroyImage(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t imageId;
+    uint64_t deviceId = 0;
+    uint64_t imageId = 0;
 
     vt_unserialize_vkDestroyImage((VkDevice)&deviceId, (VkImage)&imageId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -773,8 +795,8 @@ void vt_handle_vkDestroyImage(VkContext* context) {
 }
 
 void vt_handle_vkGetImageSubresourceLayout(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t imageId;
+    uint64_t deviceId = 0;
+    uint64_t imageId = 0;
     VkImageSubresource subresource = {0};
 
     vt_unserialize_vkGetImageSubresourceLayout((VkDevice)&deviceId, (VkImage)&imageId, &subresource, NULL, context->inputBuffer, &context->memoryPool);
@@ -789,7 +811,7 @@ void vt_handle_vkGetImageSubresourceLayout(VkContext* context) {
 }
 
 void vt_handle_vkCreateImageView(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkImageViewCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateImageView((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -807,8 +829,8 @@ void vt_handle_vkCreateImageView(VkContext* context) {
 }
 
 void vt_handle_vkDestroyImageView(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t imageViewId;
+    uint64_t deviceId = 0;
+    uint64_t imageViewId = 0;
 
     vt_unserialize_vkDestroyImageView((VkDevice)&deviceId, (VkImageView)&imageViewId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -818,7 +840,7 @@ void vt_handle_vkDestroyImageView(VkContext* context) {
 }
 
 void vt_handle_vkCreateShaderModule(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkShaderModuleCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateShaderModule((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -832,8 +854,8 @@ void vt_handle_vkCreateShaderModule(VkContext* context) {
 }
 
 void vt_handle_vkDestroyShaderModule(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t shaderModuleId;
+    uint64_t deviceId = 0;
+    uint64_t shaderModuleId = 0;
 
     vt_unserialize_vkDestroyShaderModule((VkDevice)&deviceId, (VkShaderModule)&shaderModuleId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -845,7 +867,7 @@ void vt_handle_vkDestroyShaderModule(VkContext* context) {
 }
 
 void vt_handle_vkCreatePipelineCache(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkPipelineCacheCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreatePipelineCache((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -859,8 +881,8 @@ void vt_handle_vkCreatePipelineCache(VkContext* context) {
 }
 
 void vt_handle_vkDestroyPipelineCache(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t pipelineCacheId;
+    uint64_t deviceId = 0;
+    uint64_t pipelineCacheId = 0;
 
     vt_unserialize_vkDestroyPipelineCache((VkDevice)&deviceId, (VkPipelineCache)&pipelineCacheId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -870,8 +892,8 @@ void vt_handle_vkDestroyPipelineCache(VkContext* context) {
 }
 
 void vt_handle_vkGetPipelineCacheData(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t pipelineCacheId;
+    uint64_t deviceId = 0;
+    uint64_t pipelineCacheId = 0;
     size_t dataSize;
 
     vt_unserialize_vkGetPipelineCacheData((VkDevice)&deviceId, (VkPipelineCache)&pipelineCacheId, &dataSize, NULL, context->inputBuffer, &context->memoryPool);
@@ -886,8 +908,8 @@ void vt_handle_vkGetPipelineCacheData(VkContext* context) {
 }
 
 void vt_handle_vkMergePipelineCaches(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t dstCacheId;
+    uint64_t deviceId = 0;
+    uint64_t dstCacheId = 0;
     uint32_t srcCacheCount;
 
     vt_unserialize_vkMergePipelineCaches((VkDevice)&deviceId, (VkPipelineCache)&dstCacheId, &srcCacheCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -910,8 +932,8 @@ void vt_handle_vkCreateComputePipelines(VkContext* context) {
 }
 
 void vt_handle_vkDestroyPipeline(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t pipelineId;
+    uint64_t deviceId = 0;
+    uint64_t pipelineId = 0;
 
     vt_unserialize_vkDestroyPipeline((VkDevice)&deviceId, (VkPipeline)&pipelineId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -921,7 +943,7 @@ void vt_handle_vkDestroyPipeline(VkContext* context) {
 }
 
 void vt_handle_vkCreatePipelineLayout(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkPipelineLayoutCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreatePipelineLayout((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -942,8 +964,8 @@ void vt_handle_vkCreatePipelineLayout(VkContext* context) {
 }
 
 void vt_handle_vkDestroyPipelineLayout(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t pipelineLayoutId;
+    uint64_t deviceId = 0;
+    uint64_t pipelineLayoutId = 0;
 
     vt_unserialize_vkDestroyPipelineLayout((VkDevice)&deviceId, (VkPipelineLayout)&pipelineLayoutId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -953,7 +975,7 @@ void vt_handle_vkDestroyPipelineLayout(VkContext* context) {
 }
 
 void vt_handle_vkCreateSampler(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkSamplerCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateSampler((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -967,8 +989,8 @@ void vt_handle_vkCreateSampler(VkContext* context) {
 }
 
 void vt_handle_vkDestroySampler(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t samplerId;
+    uint64_t deviceId = 0;
+    uint64_t samplerId = 0;
 
     vt_unserialize_vkDestroySampler((VkDevice)&deviceId, (VkSampler)&samplerId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -978,7 +1000,7 @@ void vt_handle_vkDestroySampler(VkContext* context) {
 }
 
 void vt_handle_vkCreateDescriptorSetLayout(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkDescriptorSetLayoutCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateDescriptorSetLayout((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -992,8 +1014,8 @@ void vt_handle_vkCreateDescriptorSetLayout(VkContext* context) {
 }
 
 void vt_handle_vkDestroyDescriptorSetLayout(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t descriptorSetLayoutId;
+    uint64_t deviceId = 0;
+    uint64_t descriptorSetLayoutId = 0;
 
     vt_unserialize_vkDestroyDescriptorSetLayout((VkDevice)&deviceId, (VkDescriptorSetLayout)&descriptorSetLayoutId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -1003,7 +1025,7 @@ void vt_handle_vkDestroyDescriptorSetLayout(VkContext* context) {
 }
 
 void vt_handle_vkCreateDescriptorPool(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkDescriptorPoolCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateDescriptorPool((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -1017,8 +1039,8 @@ void vt_handle_vkCreateDescriptorPool(VkContext* context) {
 }
 
 void vt_handle_vkDestroyDescriptorPool(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t descriptorPoolId;
+    uint64_t deviceId = 0;
+    uint64_t descriptorPoolId = 0;
 
     vt_unserialize_vkDestroyDescriptorPool((VkDevice)&deviceId, (VkDescriptorPool)&descriptorPoolId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -1028,8 +1050,8 @@ void vt_handle_vkDestroyDescriptorPool(VkContext* context) {
 }
 
 void vt_handle_vkResetDescriptorPool(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t descriptorPoolId;
+    uint64_t deviceId = 0;
+    uint64_t descriptorPoolId = 0;
     VkDescriptorPoolResetFlags flags;
 
     vt_unserialize_vkResetDescriptorPool((VkDevice)&deviceId, (VkDescriptorPool)&descriptorPoolId, &flags, context->inputBuffer, &context->memoryPool);
@@ -1040,7 +1062,7 @@ void vt_handle_vkResetDescriptorPool(VkContext* context) {
 }
 
 void vt_handle_vkAllocateDescriptorSets(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkDescriptorSetAllocateInfo allocateInfo = {0};
 
     vt_unserialize_vkAllocateDescriptorSets((VkDevice)&deviceId, &allocateInfo, NULL, context->inputBuffer, &context->memoryPool);
@@ -1058,8 +1080,8 @@ void vt_handle_vkAllocateDescriptorSets(VkContext* context) {
 }
 
 void vt_handle_vkFreeDescriptorSets(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t descriptorPoolId;
+    uint64_t deviceId = 0;
+    uint64_t descriptorPoolId = 0;
     uint32_t descriptorSetCount;
 
     vt_unserialize_vkFreeDescriptorSets((VkDevice)&deviceId, (VkDescriptorPool)&descriptorPoolId, &descriptorSetCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -1073,7 +1095,7 @@ void vt_handle_vkFreeDescriptorSets(VkContext* context) {
 }
 
 void vt_handle_vkUpdateDescriptorSets(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     uint32_t descriptorWriteCount;
     uint32_t descriptorCopyCount;
 
@@ -1088,7 +1110,7 @@ void vt_handle_vkUpdateDescriptorSets(VkContext* context) {
 }
 
 void vt_handle_vkCreateFramebuffer(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkFramebufferCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateFramebuffer((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -1102,8 +1124,8 @@ void vt_handle_vkCreateFramebuffer(VkContext* context) {
 }
 
 void vt_handle_vkDestroyFramebuffer(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t framebufferId;
+    uint64_t deviceId = 0;
+    uint64_t framebufferId = 0;
 
     vt_unserialize_vkDestroyFramebuffer((VkDevice)&deviceId, (VkFramebuffer)&framebufferId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -1113,7 +1135,7 @@ void vt_handle_vkDestroyFramebuffer(VkContext* context) {
 }
 
 void vt_handle_vkCreateRenderPass(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkRenderPassCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateRenderPass((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -1127,8 +1149,8 @@ void vt_handle_vkCreateRenderPass(VkContext* context) {
 }
 
 void vt_handle_vkDestroyRenderPass(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t renderPassId;
+    uint64_t deviceId = 0;
+    uint64_t renderPassId = 0;
 
     vt_unserialize_vkDestroyRenderPass((VkDevice)&deviceId, (VkRenderPass)&renderPassId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -1138,8 +1160,8 @@ void vt_handle_vkDestroyRenderPass(VkContext* context) {
 }
 
 void vt_handle_vkGetRenderAreaGranularity(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t renderPassId;
+    uint64_t deviceId = 0;
+    uint64_t renderPassId = 0;
 
     vt_unserialize_vkGetRenderAreaGranularity((VkDevice)&deviceId, (VkRenderPass)&renderPassId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -1153,7 +1175,7 @@ void vt_handle_vkGetRenderAreaGranularity(VkContext* context) {
 }
 
 void vt_handle_vkCreateCommandPool(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkCommandPoolCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateCommandPool((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -1167,8 +1189,8 @@ void vt_handle_vkCreateCommandPool(VkContext* context) {
 }
 
 void vt_handle_vkDestroyCommandPool(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t commandPoolId;
+    uint64_t deviceId = 0;
+    uint64_t commandPoolId = 0;
 
     vt_unserialize_vkDestroyCommandPool((VkDevice)&deviceId, (VkCommandPool)&commandPoolId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -1178,8 +1200,8 @@ void vt_handle_vkDestroyCommandPool(VkContext* context) {
 }
 
 void vt_handle_vkResetCommandPool(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t commandPoolId;
+    uint64_t deviceId = 0;
+    uint64_t commandPoolId = 0;
     VkCommandPoolResetFlags flags;
 
     vt_unserialize_vkResetCommandPool((VkDevice)&deviceId, (VkCommandPool)&commandPoolId, &flags, context->inputBuffer, &context->memoryPool);
@@ -1190,7 +1212,7 @@ void vt_handle_vkResetCommandPool(VkContext* context) {
 }
 
 void vt_handle_vkAllocateCommandBuffers(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkCommandBufferAllocateInfo allocateInfo = {0};
 
     vt_unserialize_vkAllocateCommandBuffers((VkDevice)&deviceId, &allocateInfo, NULL, context->inputBuffer, &context->memoryPool);
@@ -1204,8 +1226,8 @@ void vt_handle_vkAllocateCommandBuffers(VkContext* context) {
 }
 
 void vt_handle_vkFreeCommandBuffers(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t commandPoolId;
+    uint64_t deviceId = 0;
+    uint64_t commandPoolId = 0;
     uint32_t commandBufferCount;
 
     vt_unserialize_vkFreeCommandBuffers((VkDevice)&deviceId, (VkCommandPool)&commandPoolId, &commandBufferCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -1219,7 +1241,7 @@ void vt_handle_vkFreeCommandBuffers(VkContext* context) {
 }
 
 void vt_handle_vkBeginCommandBuffer(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkCommandBufferBeginInfo beginInfo = {0};
     vt_unserialize_vkBeginCommandBuffer((VkCommandBuffer)&commandBufferId, &beginInfo, context->inputBuffer, &context->memoryPool);
     VkCommandBuffer commandBuffer = VkObject_fromId(commandBufferId);
@@ -1255,7 +1277,7 @@ void vt_handle_vkEndCommandBuffer(VkContext* context) {
 }
 
 void vt_handle_vkResetCommandBuffer(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkCommandBufferResetFlags flags;
 
     vt_unserialize_vkResetCommandBuffer((VkCommandBuffer)&commandBufferId, &flags, context->inputBuffer, &context->memoryPool);
@@ -1265,9 +1287,9 @@ void vt_handle_vkResetCommandBuffer(VkContext* context) {
 }
 
 void vt_handle_vkCmdBindPipeline(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkPipelineBindPoint pipelineBindPoint;
-    uint64_t pipelineId;
+    uint64_t pipelineId = 0;
 
     vt_unserialize_vkCmdBindPipeline((VkCommandBuffer)&commandBufferId, &pipelineBindPoint, (VkPipeline)&pipelineId, context->inputBuffer, &context->memoryPool);
     VkCommandBuffer commandBuffer = VkObject_fromId(commandBufferId);
@@ -1277,7 +1299,7 @@ void vt_handle_vkCmdBindPipeline(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetViewport(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t firstViewport;
     uint32_t viewportCount;
 
@@ -1291,7 +1313,7 @@ void vt_handle_vkCmdSetViewport(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetScissor(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t firstScissor;
     uint32_t scissorCount;
 
@@ -1305,7 +1327,7 @@ void vt_handle_vkCmdSetScissor(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetLineWidth(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     float lineWidth;
 
     vt_unserialize_vkCmdSetLineWidth((VkCommandBuffer)&commandBufferId, &lineWidth, context->inputBuffer, &context->memoryPool);
@@ -1315,7 +1337,7 @@ void vt_handle_vkCmdSetLineWidth(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetDepthBias(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     float depthBiasConstantFactor;
     float depthBiasClamp;
     float depthBiasSlopeFactor;
@@ -1327,7 +1349,7 @@ void vt_handle_vkCmdSetDepthBias(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetBlendConstants(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
 
     vt_unserialize_vkCmdSetBlendConstants((VkCommandBuffer)&commandBufferId, NULL, context->inputBuffer, &context->memoryPool);
     VkCommandBuffer commandBuffer = VkObject_fromId(commandBufferId);
@@ -1339,7 +1361,7 @@ void vt_handle_vkCmdSetBlendConstants(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetDepthBounds(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     float minDepthBounds;
     float maxDepthBounds;
 
@@ -1350,7 +1372,7 @@ void vt_handle_vkCmdSetDepthBounds(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetStencilCompareMask(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkStencilFaceFlags faceMask;
     uint32_t compareMask;
 
@@ -1361,7 +1383,7 @@ void vt_handle_vkCmdSetStencilCompareMask(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetStencilWriteMask(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkStencilFaceFlags faceMask;
     uint32_t writeMask;
 
@@ -1372,7 +1394,7 @@ void vt_handle_vkCmdSetStencilWriteMask(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetStencilReference(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkStencilFaceFlags faceMask;
     uint32_t reference;
 
@@ -1383,9 +1405,9 @@ void vt_handle_vkCmdSetStencilReference(VkContext* context) {
 }
 
 void vt_handle_vkCmdBindDescriptorSets(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkPipelineBindPoint pipelineBindPoint;
-    uint64_t layoutId;
+    uint64_t layoutId = 0;
     uint32_t firstSet;
     uint32_t descriptorSetCount;
     uint32_t dynamicOffsetCount;
@@ -1402,8 +1424,8 @@ void vt_handle_vkCmdBindDescriptorSets(VkContext* context) {
 }
 
 void vt_handle_vkCmdBindIndexBuffer(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t bufferId;
+    uint64_t commandBufferId = 0;
+    uint64_t bufferId = 0;
     VkDeviceSize offset;
     VkIndexType indexType;
 
@@ -1415,7 +1437,7 @@ void vt_handle_vkCmdBindIndexBuffer(VkContext* context) {
 }
 
 void vt_handle_vkCmdBindVertexBuffers(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t firstBinding;
     uint32_t bindingCount;
 
@@ -1430,7 +1452,7 @@ void vt_handle_vkCmdBindVertexBuffers(VkContext* context) {
 }
 
 void vt_handle_vkCmdDraw(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t vertexCount;
     uint32_t instanceCount;
     uint32_t firstVertex;
@@ -1443,7 +1465,7 @@ void vt_handle_vkCmdDraw(VkContext* context) {
 }
 
 void vt_handle_vkCmdDrawIndexed(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t indexCount;
     uint32_t instanceCount;
     uint32_t firstIndex;
@@ -1457,8 +1479,8 @@ void vt_handle_vkCmdDrawIndexed(VkContext* context) {
 }
 
 void vt_handle_vkCmdDrawIndirect(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t bufferId;
+    uint64_t commandBufferId = 0;
+    uint64_t bufferId = 0;
     VkDeviceSize offset;
     uint32_t drawCount;
     uint32_t stride;
@@ -1471,8 +1493,8 @@ void vt_handle_vkCmdDrawIndirect(VkContext* context) {
 }
 
 void vt_handle_vkCmdDrawIndexedIndirect(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t bufferId;
+    uint64_t commandBufferId = 0;
+    uint64_t bufferId = 0;
     VkDeviceSize offset;
     uint32_t drawCount;
     uint32_t stride;
@@ -1485,7 +1507,7 @@ void vt_handle_vkCmdDrawIndexedIndirect(VkContext* context) {
 }
 
 void vt_handle_vkCmdDispatch(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t groupCountX;
     uint32_t groupCountY;
     uint32_t groupCountZ;
@@ -1497,8 +1519,8 @@ void vt_handle_vkCmdDispatch(VkContext* context) {
 }
 
 void vt_handle_vkCmdDispatchIndirect(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t bufferId;
+    uint64_t commandBufferId = 0;
+    uint64_t bufferId = 0;
     VkDeviceSize offset;
 
     vt_unserialize_vkCmdDispatchIndirect((VkCommandBuffer)&commandBufferId, (VkBuffer)&bufferId, &offset, context->inputBuffer, &context->memoryPool);
@@ -1509,9 +1531,9 @@ void vt_handle_vkCmdDispatchIndirect(VkContext* context) {
 }
 
 void vt_handle_vkCmdCopyBuffer(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t srcBufferId;
-    uint64_t dstBufferId;
+    uint64_t commandBufferId = 0;
+    uint64_t srcBufferId = 0;
+    uint64_t dstBufferId = 0;
     uint32_t regionCount;
 
     vt_unserialize_vkCmdCopyBuffer((VkCommandBuffer)&commandBufferId, (VkBuffer)&srcBufferId, (VkBuffer)&dstBufferId, &regionCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -1526,10 +1548,10 @@ void vt_handle_vkCmdCopyBuffer(VkContext* context) {
 }
 
 void vt_handle_vkCmdCopyImage(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t srcImageId;
+    uint64_t commandBufferId = 0;
+    uint64_t srcImageId = 0;
     VkImageLayout srcImageLayout;
-    uint64_t dstImageId;
+    uint64_t dstImageId = 0;
     VkImageLayout dstImageLayout;
     uint32_t regionCount;
 
@@ -1545,10 +1567,10 @@ void vt_handle_vkCmdCopyImage(VkContext* context) {
 }
 
 void vt_handle_vkCmdBlitImage(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t srcImageId;
+    uint64_t commandBufferId = 0;
+    uint64_t srcImageId = 0;
     VkImageLayout srcImageLayout;
-    uint64_t dstImageId;
+    uint64_t dstImageId = 0;
     VkImageLayout dstImageLayout;
     uint32_t regionCount;
     VkFilter filter;
@@ -1565,9 +1587,9 @@ void vt_handle_vkCmdBlitImage(VkContext* context) {
 }
 
 void vt_handle_vkCmdCopyBufferToImage(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t srcBufferId;
-    uint64_t dstImageId;
+    uint64_t commandBufferId = 0;
+    uint64_t srcBufferId = 0;
+    uint64_t dstImageId = 0;
     VkImageLayout dstImageLayout;
     uint32_t regionCount;
 
@@ -1586,10 +1608,10 @@ void vt_handle_vkCmdCopyBufferToImage(VkContext* context) {
 }
 
 void vt_handle_vkCmdCopyImageToBuffer(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t srcImageId;
+    uint64_t commandBufferId = 0;
+    uint64_t srcImageId = 0;
     VkImageLayout srcImageLayout;
-    uint64_t dstBufferId;
+    uint64_t dstBufferId = 0;
     uint32_t regionCount;
 
     vt_unserialize_vkCmdCopyImageToBuffer((VkCommandBuffer)&commandBufferId, (VkImage)&srcImageId, &srcImageLayout, (VkBuffer)&dstBufferId, &regionCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -1604,8 +1626,8 @@ void vt_handle_vkCmdCopyImageToBuffer(VkContext* context) {
 }
 
 void vt_handle_vkCmdUpdateBuffer(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t dstBufferId;
+    uint64_t commandBufferId = 0;
+    uint64_t dstBufferId = 0;
     VkDeviceSize dstOffset;
     VkDeviceSize dataSize;
 
@@ -1620,8 +1642,8 @@ void vt_handle_vkCmdUpdateBuffer(VkContext* context) {
 }
 
 void vt_handle_vkCmdFillBuffer(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t dstBufferId;
+    uint64_t commandBufferId = 0;
+    uint64_t dstBufferId = 0;
     VkDeviceSize dstOffset;
     VkDeviceSize size;
     uint32_t data;
@@ -1634,8 +1656,8 @@ void vt_handle_vkCmdFillBuffer(VkContext* context) {
 }
 
 void vt_handle_vkCmdClearColorImage(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t imageId;
+    uint64_t commandBufferId = 0;
+    uint64_t imageId = 0;
     VkImageLayout imageLayout;
     VkClearColorValue color = {0};
     uint32_t rangeCount;
@@ -1651,8 +1673,8 @@ void vt_handle_vkCmdClearColorImage(VkContext* context) {
 }
 
 void vt_handle_vkCmdClearDepthStencilImage(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t imageId;
+    uint64_t commandBufferId = 0;
+    uint64_t imageId = 0;
     VkImageLayout imageLayout;
     VkClearDepthStencilValue depthStencil = {0};
     uint32_t rangeCount;
@@ -1668,9 +1690,9 @@ void vt_handle_vkCmdClearDepthStencilImage(VkContext* context) {
 }
 
 void vt_handle_vkCmdClearAttachments(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t attachmentCount;
-    uint32_t rectCount;
+    uint32_t rectCount = 0;
 
     vt_unserialize_vkCmdClearAttachments((VkCommandBuffer)&commandBufferId, &attachmentCount, NULL, &rectCount, NULL, context->inputBuffer, &context->memoryPool);
     VkCommandBuffer commandBuffer = VkObject_fromId(commandBufferId);
@@ -1683,10 +1705,10 @@ void vt_handle_vkCmdClearAttachments(VkContext* context) {
 }
 
 void vt_handle_vkCmdResolveImage(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t srcImageId;
+    uint64_t commandBufferId = 0;
+    uint64_t srcImageId = 0;
     VkImageLayout srcImageLayout;
-    uint64_t dstImageId;
+    uint64_t dstImageId = 0;
     VkImageLayout dstImageLayout;
     uint32_t regionCount;
 
@@ -1702,8 +1724,8 @@ void vt_handle_vkCmdResolveImage(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetEvent(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t eventId;
+    uint64_t commandBufferId = 0;
+    uint64_t eventId = 0;
     VkPipelineStageFlags stageMask;
 
     vt_unserialize_vkCmdSetEvent((VkCommandBuffer)&commandBufferId, (VkEvent)&eventId, &stageMask, context->inputBuffer, &context->memoryPool);
@@ -1714,8 +1736,8 @@ void vt_handle_vkCmdSetEvent(VkContext* context) {
 }
 
 void vt_handle_vkCmdResetEvent(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t eventId;
+    uint64_t commandBufferId = 0;
+    uint64_t eventId = 0;
     VkPipelineStageFlags stageMask;
 
     vt_unserialize_vkCmdResetEvent((VkCommandBuffer)&commandBufferId, (VkEvent)&eventId, &stageMask, context->inputBuffer, &context->memoryPool);
@@ -1726,7 +1748,7 @@ void vt_handle_vkCmdResetEvent(VkContext* context) {
 }
 
 void vt_handle_vkCmdWaitEvents(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t eventCount;
     VkPipelineStageFlags srcStageMask;
     VkPipelineStageFlags dstStageMask;
@@ -1747,7 +1769,7 @@ void vt_handle_vkCmdWaitEvents(VkContext* context) {
 }
 
 void vt_handle_vkCmdPipelineBarrier(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkPipelineStageFlags srcStageMask;
     VkPipelineStageFlags dstStageMask;
     VkDependencyFlags dependencyFlags;
@@ -1767,8 +1789,8 @@ void vt_handle_vkCmdPipelineBarrier(VkContext* context) {
 }
 
 void vt_handle_vkCmdBeginQuery(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t queryPoolId;
+    uint64_t commandBufferId = 0;
+    uint64_t queryPoolId = 0;
     uint32_t query;
     VkQueryControlFlags flags;
 
@@ -1780,8 +1802,8 @@ void vt_handle_vkCmdBeginQuery(VkContext* context) {
 }
 
 void vt_handle_vkCmdEndQuery(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t queryPoolId;
+    uint64_t commandBufferId = 0;
+    uint64_t queryPoolId = 0;
     uint32_t query;
 
     vt_unserialize_vkCmdEndQuery((VkCommandBuffer)&commandBufferId, (VkQueryPool)&queryPoolId, &query, context->inputBuffer, &context->memoryPool);
@@ -1792,7 +1814,7 @@ void vt_handle_vkCmdEndQuery(VkContext* context) {
 }
 
 void vt_handle_vkCmdBeginConditionalRenderingEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkConditionalRenderingBeginInfoEXT conditionalRenderingBegin = {0};
 
     vt_unserialize_vkCmdBeginConditionalRenderingEXT((VkCommandBuffer)&commandBufferId, &conditionalRenderingBegin, context->inputBuffer, &context->memoryPool);
@@ -1802,7 +1824,7 @@ void vt_handle_vkCmdBeginConditionalRenderingEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdEndConditionalRenderingEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
 
     vt_unserialize_VkCommandBuffer((VkCommandBuffer)&commandBufferId, context->inputBuffer, &context->memoryPool);
     VkCommandBuffer commandBuffer = VkObject_fromId(commandBufferId);
@@ -1811,8 +1833,8 @@ void vt_handle_vkCmdEndConditionalRenderingEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdResetQueryPool(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t queryPoolId;
+    uint64_t commandBufferId = 0;
+    uint64_t queryPoolId = 0;
     uint32_t firstQuery;
     uint32_t queryCount;
 
@@ -1824,9 +1846,9 @@ void vt_handle_vkCmdResetQueryPool(VkContext* context) {
 }
 
 void vt_handle_vkCmdWriteTimestamp(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkPipelineStageFlagBits pipelineStage;
-    uint64_t queryPoolId;
+    uint64_t queryPoolId = 0;
     uint32_t query;
 
     vt_unserialize_vkCmdWriteTimestamp((VkCommandBuffer)&commandBufferId, &pipelineStage, (VkQueryPool)&queryPoolId, &query, context->inputBuffer, &context->memoryPool);
@@ -1837,11 +1859,11 @@ void vt_handle_vkCmdWriteTimestamp(VkContext* context) {
 }
 
 void vt_handle_vkCmdCopyQueryPoolResults(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t queryPoolId;
+    uint64_t commandBufferId = 0;
+    uint64_t queryPoolId = 0;
     uint32_t firstQuery;
     uint32_t queryCount;
-    uint64_t dstBufferId;
+    uint64_t dstBufferId = 0;
     VkDeviceSize dstOffset;
     VkDeviceSize stride;
     VkQueryResultFlags flags;
@@ -1855,8 +1877,8 @@ void vt_handle_vkCmdCopyQueryPoolResults(VkContext* context) {
 }
 
 void vt_handle_vkCmdPushConstants(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t layoutId;
+    uint64_t commandBufferId = 0;
+    uint64_t layoutId = 0;
     VkShaderStageFlags stageFlags;
     uint32_t offset;
     uint32_t size;
@@ -1873,7 +1895,7 @@ void vt_handle_vkCmdPushConstants(VkContext* context) {
 }
 
 void vt_handle_vkCmdBeginRenderPass(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkRenderPassBeginInfo renderPassBegin = {0};
     VkSubpassContents contents;
 
@@ -1884,7 +1906,7 @@ void vt_handle_vkCmdBeginRenderPass(VkContext* context) {
 }
 
 void vt_handle_vkCmdNextSubpass(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkSubpassContents contents;
 
     vt_unserialize_vkCmdNextSubpass((VkCommandBuffer)&commandBufferId, &contents, context->inputBuffer, &context->memoryPool);
@@ -1894,7 +1916,7 @@ void vt_handle_vkCmdNextSubpass(VkContext* context) {
 }
 
 void vt_handle_vkCmdEndRenderPass(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
 
     vt_unserialize_VkCommandBuffer((VkCommandBuffer)&commandBufferId, context->inputBuffer, &context->memoryPool);
     VkCommandBuffer commandBuffer = VkObject_fromId(commandBufferId);
@@ -1903,7 +1925,7 @@ void vt_handle_vkCmdEndRenderPass(VkContext* context) {
 }
 
 void vt_handle_vkCmdExecuteCommands(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t commandBufferCount;
 
     vt_unserialize_vkCmdExecuteCommands((VkCommandBuffer)&commandBufferId, &commandBufferCount, VK_NULL_HANDLE, context->inputBuffer, &context->memoryPool);
@@ -1916,8 +1938,8 @@ void vt_handle_vkCmdExecuteCommands(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(VkContext* context) {
-    uint64_t physicalDeviceId;
-    uint64_t windowId;
+    uint64_t physicalDeviceId = 0;
+    uint64_t windowId = 0;
 
     vt_unserialize_vkGetPhysicalDeviceSurfaceCapabilitiesKHR((VkPhysicalDevice)&physicalDeviceId, (VkSurfaceKHR)&windowId, NULL, context->inputBuffer, &context->memoryPool);
 
@@ -1954,8 +1976,8 @@ void vt_handle_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceSurfaceFormatsKHR(VkContext* context) {
-    uint64_t physicalDeviceId;
-    uint32_t surfaceFormatCount;
+    uint64_t physicalDeviceId = 0;
+    uint32_t surfaceFormatCount = 0;
 
     vt_unserialize_vkGetPhysicalDeviceSurfaceFormatsKHR((VkPhysicalDevice)&physicalDeviceId, NULL, &surfaceFormatCount, NULL, context->inputBuffer, &context->memoryPool);
 
@@ -1969,12 +1991,12 @@ void vt_handle_vkGetPhysicalDeviceSurfaceFormatsKHR(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceSurfacePresentModesKHR(VkContext* context) {
-    uint64_t physicalDeviceId;
-    uint32_t presentModeCount;
+    uint64_t physicalDeviceId = 0;
+    uint32_t presentModeCount = 0;
 
     vt_unserialize_vkGetPhysicalDeviceSurfacePresentModesKHR((VkPhysicalDevice)&physicalDeviceId, NULL, &presentModeCount, NULL, context->inputBuffer, &context->memoryPool);
 
-    VkPresentModeKHR* presentModes = presentModeCount > 0 ? supportedPresentModes : NULL;
+    VkPresentModeKHR* presentModes = presentModeCount > 0 ? (VkPresentModeKHR*)supportedPresentModes : NULL;   // only read by the serializer
     if (presentModeCount == 0) presentModeCount = ARRAY_SIZE(supportedPresentModes);
 
     VT_SERIALIZE_CMD(vkGetPhysicalDeviceSurfacePresentModesKHR, VK_NULL_HANDLE, NULL, &presentModeCount, presentModes);
@@ -1982,9 +2004,9 @@ void vt_handle_vkGetPhysicalDeviceSurfacePresentModesKHR(VkContext* context) {
 }
 
 void vt_handle_vkCreateSwapchainKHR(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkSwapchainCreateInfoKHR createInfo = {0};
-    uint64_t windowId;
+    uint64_t windowId = 0;
     createInfo.surface = (VkSurfaceKHR)&windowId;
 
     vt_unserialize_vkCreateSwapchainKHR((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -2009,8 +2031,8 @@ void vt_handle_vkCreateSwapchainKHR(VkContext* context) {
 }
 
 void vt_handle_vkDestroySwapchainKHR(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t swapchainId;
+    uint64_t deviceId = 0;
+    uint64_t swapchainId = 0;
 
     vt_unserialize_vkDestroySwapchainKHR((VkDevice)&deviceId, (VkSwapchainKHR)&swapchainId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -2020,16 +2042,15 @@ void vt_handle_vkDestroySwapchainKHR(VkContext* context) {
 }
 
 void vt_handle_vkGetSwapchainImagesKHR(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t swapchainId;
+    uint64_t deviceId = 0;
+    uint64_t swapchainId = 0;
     uint32_t swapchainImageCount = 0;
 
     vt_unserialize_vkGetSwapchainImagesKHR((VkDevice)&deviceId, (VkSwapchainKHR)&swapchainId, &swapchainImageCount, NULL, context->inputBuffer, &context->memoryPool);
-    VkDevice device = VkObject_fromId(deviceId);
     XWindowSwapchain* swapchain = VkObject_fromId(swapchainId);
     if (swapchainImageCount > 0) swapchainImageCount = MIN(swapchainImageCount, swapchain->imageCount);
 
-    VkImage* swapchainImages = swapchainImageCount > 0 ? calloc(swapchain->imageCount, sizeof(XWindowSwapchain)) : NULL;
+    VkImage* swapchainImages = swapchainImageCount > 0 ? calloc(swapchain->imageCount, sizeof(VkImage)) : NULL;
     if (swapchainImages) {
         for (int i = 0; i < swapchain->imageCount; i++) {
             swapchainImages[i] = swapchain->images[i].image;
@@ -2044,16 +2065,15 @@ void vt_handle_vkGetSwapchainImagesKHR(VkContext* context) {
 }
 
 void vt_handle_vkAcquireNextImageKHR(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t swapchainId;
+    uint64_t deviceId = 0;
+    uint64_t swapchainId = 0;
     uint64_t timeout;
-    uint64_t semaphoreId;
-    uint64_t fenceId;
+    uint64_t semaphoreId = 0;
+    uint64_t fenceId = 0;
 
     ringid_t ringId = *(ringid_t*)(context->inputBuffer + 0);
     char* inputBuffer = context->inputBuffer + sizeof(ringid_t);
     vt_unserialize_vkAcquireNextImageKHR((VkDevice)&deviceId, (VkSwapchainKHR)&swapchainId, &timeout, (VkSemaphore)&semaphoreId, (VkFence)&fenceId, NULL, inputBuffer, &context->memoryPool);
-    VkDevice device = VkObject_fromId(deviceId);
     XWindowSwapchain* swapchain = VkObject_fromId(swapchainId);
     VkSemaphore semaphore = VkObject_fromId(semaphoreId);
     VkFence fence = VkObject_fromId(fenceId);
@@ -2071,7 +2091,7 @@ void vt_handle_vkQueuePresentKHR(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceFeatures2(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     VkPhysicalDeviceFeatures2 features = {0};
 
     vt_unserialize_vkGetPhysicalDeviceFeatures2((VkPhysicalDevice)&physicalDeviceId, &features, context->inputBuffer, &context->memoryPool);
@@ -2085,7 +2105,7 @@ void vt_handle_vkGetPhysicalDeviceFeatures2(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceProperties2(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     VkPhysicalDeviceProperties2 properties = {0};
 
     vt_unserialize_vkGetPhysicalDeviceProperties2((VkPhysicalDevice)&physicalDeviceId, &properties, context->inputBuffer, &context->memoryPool);
@@ -2099,7 +2119,7 @@ void vt_handle_vkGetPhysicalDeviceProperties2(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceFormatProperties2(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     VkFormat format;
     VkFormatProperties2 formatProperties = {0};
 
@@ -2114,7 +2134,7 @@ void vt_handle_vkGetPhysicalDeviceFormatProperties2(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceImageFormatProperties2(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     VkPhysicalDeviceImageFormatInfo2 imageFormatInfo = {0};
     VkImageFormatProperties2 imageFormatProperties = {0};
 
@@ -2129,7 +2149,7 @@ void vt_handle_vkGetPhysicalDeviceImageFormatProperties2(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceQueueFamilyProperties2(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     uint32_t queueFamilyPropertyCount;
 
     vt_unserialize_vkGetPhysicalDeviceQueueFamilyProperties2((VkPhysicalDevice)&physicalDeviceId, &queueFamilyPropertyCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -2147,7 +2167,7 @@ void vt_handle_vkGetPhysicalDeviceQueueFamilyProperties2(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceMemoryProperties2(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     VkPhysicalDeviceMemoryProperties2 memoryProperties = {0};
 
     vt_unserialize_vkGetPhysicalDeviceMemoryProperties2((VkPhysicalDevice)&physicalDeviceId, &memoryProperties, context->inputBuffer, &context->memoryPool);
@@ -2161,9 +2181,9 @@ void vt_handle_vkGetPhysicalDeviceMemoryProperties2(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceSparseImageFormatProperties2(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     VkPhysicalDeviceSparseImageFormatInfo2 formatInfo = {0};
-    uint32_t propertyCount;
+    uint32_t propertyCount = 0;
 
     vt_unserialize_vkGetPhysicalDeviceSparseImageFormatProperties2((VkPhysicalDevice)&physicalDeviceId, &formatInfo, &propertyCount, NULL, context->inputBuffer, &context->memoryPool);
     VkPhysicalDevice physicalDevice = VkObject_fromId(physicalDeviceId);
@@ -2180,9 +2200,9 @@ void vt_handle_vkGetPhysicalDeviceSparseImageFormatProperties2(VkContext* contex
 }
 
 void vt_handle_vkCmdPushDescriptorSetKHR(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkPipelineBindPoint pipelineBindPoint;
-    uint64_t layoutId;
+    uint64_t layoutId = 0;
     uint32_t set;
     uint32_t descriptorWriteCount;
 
@@ -2197,8 +2217,8 @@ void vt_handle_vkCmdPushDescriptorSetKHR(VkContext* context) {
 }
 
 void vt_handle_vkTrimCommandPool(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t commandPoolId;
+    uint64_t deviceId = 0;
+    uint64_t commandPoolId = 0;
     VkCommandPoolTrimFlags flags;
 
     vt_unserialize_vkTrimCommandPool((VkDevice)&deviceId, (VkCommandPool)&commandPoolId, &flags, context->inputBuffer, &context->memoryPool);
@@ -2209,7 +2229,7 @@ void vt_handle_vkTrimCommandPool(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceExternalBufferProperties(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     VkPhysicalDeviceExternalBufferInfo bufferInfo = {0};
 
     vt_unserialize_vkGetPhysicalDeviceExternalBufferProperties((VkPhysicalDevice)&physicalDeviceId, &bufferInfo, NULL, context->inputBuffer, &context->memoryPool);
@@ -2223,7 +2243,7 @@ void vt_handle_vkGetPhysicalDeviceExternalBufferProperties(VkContext* context) {
 }
 
 void vt_handle_vkGetMemoryFdKHR(VkContext* context) {
-    uint64_t memoryId;
+    uint64_t memoryId = 0;
     vt_unserialize_VkDeviceMemory((VkDeviceMemory)&memoryId, context->inputBuffer, &context->memoryPool);
     ResourceMemory* resourceMemory = VkObject_fromId(memoryId);
 
@@ -2232,7 +2252,7 @@ void vt_handle_vkGetMemoryFdKHR(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceExternalSemaphoreProperties(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     VkPhysicalDeviceExternalSemaphoreInfo semaphoreInfo = {0};
 
     vt_unserialize_vkGetPhysicalDeviceExternalSemaphoreProperties((VkPhysicalDevice)&physicalDeviceId, &semaphoreInfo, NULL, context->inputBuffer, &context->memoryPool);
@@ -2246,7 +2266,7 @@ void vt_handle_vkGetPhysicalDeviceExternalSemaphoreProperties(VkContext* context
 }
 
 void vt_handle_vkGetSemaphoreFdKHR(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkSemaphoreGetFdInfoKHR getFdInfo = {0};
 
     vt_unserialize_vkGetSemaphoreFdKHR((VkDevice)&deviceId, &getFdInfo, NULL, context->inputBuffer, &context->memoryPool);
@@ -2260,7 +2280,7 @@ void vt_handle_vkGetSemaphoreFdKHR(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceExternalFenceProperties(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     VkPhysicalDeviceExternalFenceInfo fenceInfo = {0};
 
     vt_unserialize_vkGetPhysicalDeviceExternalFenceProperties((VkPhysicalDevice)&physicalDeviceId, &fenceInfo, NULL, context->inputBuffer, &context->memoryPool);
@@ -2274,7 +2294,7 @@ void vt_handle_vkGetPhysicalDeviceExternalFenceProperties(VkContext* context) {
 }
 
 void vt_handle_vkGetFenceFdKHR(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkFenceGetFdInfoKHR getFdInfo = {0};
 
     vt_unserialize_vkGetFenceFdKHR((VkDevice)&deviceId, &getFdInfo, NULL, context->inputBuffer, &context->memoryPool);
@@ -2289,7 +2309,7 @@ void vt_handle_vkGetFenceFdKHR(VkContext* context) {
 
 void vt_handle_vkEnumeratePhysicalDeviceGroups(VkContext* context) {
     uint32_t physicalDeviceGroupCount;
-    uint64_t instanceId;
+    uint64_t instanceId = 0;
     vt_unserialize_vkEnumeratePhysicalDeviceGroups((VkInstance)&instanceId, &physicalDeviceGroupCount, NULL, context->inputBuffer, &context->memoryPool);
     VkInstance instance = VkObject_fromId(instanceId);
 
@@ -2308,7 +2328,7 @@ void vt_handle_vkEnumeratePhysicalDeviceGroups(VkContext* context) {
 }
 
 void vt_handle_vkGetDeviceGroupPeerMemoryFeatures(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     uint32_t heapIndex;
     uint32_t localDeviceIndex;
     uint32_t remoteDeviceIndex;
@@ -2323,7 +2343,7 @@ void vt_handle_vkGetDeviceGroupPeerMemoryFeatures(VkContext* context) {
 }
 
 void vt_handle_vkBindBufferMemory2(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     uint32_t bindInfoCount;
 
     vt_unserialize_vkBindBufferMemory2((VkDevice)&deviceId, &bindInfoCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -2353,7 +2373,7 @@ void vt_handle_vkBindBufferMemory2(VkContext* context) {
 }
 
 void vt_handle_vkBindImageMemory2(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     uint32_t bindInfoCount;
 
     vt_unserialize_vkBindImageMemory2((VkDevice)&deviceId, &bindInfoCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -2367,7 +2387,7 @@ void vt_handle_vkBindImageMemory2(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetDeviceMask(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t deviceMask;
 
     vt_unserialize_vkCmdSetDeviceMask((VkCommandBuffer)&commandBufferId, &deviceMask, context->inputBuffer, &context->memoryPool);
@@ -2388,7 +2408,7 @@ void vt_handle_vkAcquireNextImage2KHR(VkContext* context) {
 }
 
 void vt_handle_vkCmdDispatchBase(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t baseGroupX;
     uint32_t baseGroupY;
     uint32_t baseGroupZ;
@@ -2403,9 +2423,9 @@ void vt_handle_vkCmdDispatchBase(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDevicePresentRectanglesKHR(VkContext* context) {
-    uint64_t physicalDeviceId;
-    uint64_t windowId;
-    uint32_t rectCount;
+    uint64_t physicalDeviceId = 0;
+    uint64_t windowId = 0;
+    uint32_t rectCount = 0;
 
     vt_unserialize_vkGetPhysicalDevicePresentRectanglesKHR((VkPhysicalDevice)&physicalDeviceId, (VkSurfaceKHR)&windowId, &rectCount, NULL, context->inputBuffer, &context->memoryPool);
 
@@ -2425,7 +2445,7 @@ void vt_handle_vkGetPhysicalDevicePresentRectanglesKHR(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetSampleLocationsEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkSampleLocationsInfoEXT sampleLocationsInfo = {0};
 
     vt_unserialize_vkCmdSetSampleLocationsEXT((VkCommandBuffer)&commandBufferId, &sampleLocationsInfo, context->inputBuffer, &context->memoryPool);
@@ -2435,7 +2455,7 @@ void vt_handle_vkCmdSetSampleLocationsEXT(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceMultisamplePropertiesEXT(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     VkSampleCountFlagBits samples;
 
     vt_unserialize_vkGetPhysicalDeviceMultisamplePropertiesEXT((VkPhysicalDevice)&physicalDeviceId, &samples, NULL, context->inputBuffer, &context->memoryPool);
@@ -2449,7 +2469,7 @@ void vt_handle_vkGetPhysicalDeviceMultisamplePropertiesEXT(VkContext* context) {
 }
 
 void vt_handle_vkGetBufferMemoryRequirements2(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkBufferMemoryRequirementsInfo2 requirementsInfo = {0};
     VkMemoryRequirements2 memoryRequirements = {0};
 
@@ -2463,7 +2483,7 @@ void vt_handle_vkGetBufferMemoryRequirements2(VkContext* context) {
 }
 
 void vt_handle_vkGetImageMemoryRequirements2(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkImageMemoryRequirementsInfo2 requirementsInfo = {0};
     VkMemoryRequirements2 memoryRequirements = {0};
 
@@ -2477,7 +2497,7 @@ void vt_handle_vkGetImageMemoryRequirements2(VkContext* context) {
 }
 
 void vt_handle_vkGetImageSparseMemoryRequirements2(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkImageSparseMemoryRequirementsInfo2 requirementsInfo = {0};
     uint32_t requirementCount;
 
@@ -2496,7 +2516,7 @@ void vt_handle_vkGetImageSparseMemoryRequirements2(VkContext* context) {
 }
 
 void vt_handle_vkGetDeviceBufferMemoryRequirements(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkDeviceBufferMemoryRequirements requirementsInfo = {0};
     VkMemoryRequirements2 memoryRequirements = {0};
 
@@ -2510,7 +2530,7 @@ void vt_handle_vkGetDeviceBufferMemoryRequirements(VkContext* context) {
 }
 
 void vt_handle_vkGetDeviceImageMemoryRequirements(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkDeviceImageMemoryRequirements requirementsInfo = {0};
     VkMemoryRequirements2 memoryRequirements = {0};
 
@@ -2524,7 +2544,7 @@ void vt_handle_vkGetDeviceImageMemoryRequirements(VkContext* context) {
 }
 
 void vt_handle_vkGetDeviceImageSparseMemoryRequirements(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkDeviceImageMemoryRequirements requirementsInfo = {0};
     uint32_t requirementCount;
 
@@ -2543,7 +2563,7 @@ void vt_handle_vkGetDeviceImageSparseMemoryRequirements(VkContext* context) {
 }
 
 void vt_handle_vkCreateSamplerYcbcrConversion(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkSamplerYcbcrConversionCreateInfo createInfo = {0};
 
     vt_unserialize_vkCreateSamplerYcbcrConversion((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -2557,8 +2577,8 @@ void vt_handle_vkCreateSamplerYcbcrConversion(VkContext* context) {
 }
 
 void vt_handle_vkDestroySamplerYcbcrConversion(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t ycbcrConversionId;
+    uint64_t deviceId = 0;
+    uint64_t ycbcrConversionId = 0;
 
     vt_unserialize_vkDestroySamplerYcbcrConversion((VkDevice)&deviceId, (VkSamplerYcbcrConversion)&ycbcrConversionId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -2568,7 +2588,7 @@ void vt_handle_vkDestroySamplerYcbcrConversion(VkContext* context) {
 }
 
 void vt_handle_vkGetDeviceQueue2(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkDeviceQueueInfo2 queueInfo = {0};
 
     vt_unserialize_vkGetDeviceQueue2((VkDevice)&deviceId, &queueInfo, NULL, context->inputBuffer, &context->memoryPool);
@@ -2582,7 +2602,7 @@ void vt_handle_vkGetDeviceQueue2(VkContext* context) {
 }
 
 void vt_handle_vkGetDescriptorSetLayoutSupport(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkDescriptorSetLayoutCreateInfo createInfo = {0};
 
     vt_unserialize_vkGetDescriptorSetLayoutSupport((VkDevice)&deviceId, &createInfo, NULL, context->inputBuffer, &context->memoryPool);
@@ -2596,7 +2616,7 @@ void vt_handle_vkGetDescriptorSetLayoutSupport(VkContext* context) {
 }
 
 void vt_handle_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR(VkContext* context) {
-    uint64_t physicalDeviceId;
+    uint64_t physicalDeviceId = 0;
     uint32_t timeDomainCount;
 
     vt_unserialize_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR((VkPhysicalDevice)&physicalDeviceId, &timeDomainCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -2606,11 +2626,11 @@ void vt_handle_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR(VkContext* context
     VkResult result = vulkanWrapper.vkGetPhysicalDeviceCalibrateableTimeDomains(physicalDevice, &timeDomainCount, timeDomains);
 
     VT_SERIALIZE_CMD(vkGetPhysicalDeviceCalibrateableTimeDomainsKHR, VK_NULL_HANDLE, &timeDomainCount, timeDomains);
-    vt_send(context->clientRing, VK_SUCCESS, outputBuffer, bufferSize);
+    vt_send(context->clientRing, result, outputBuffer, bufferSize);
 }
 
 void vt_handle_vkGetCalibratedTimestampsKHR(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     uint32_t timestampCount;
 
     vt_unserialize_vkGetCalibratedTimestampsKHR((VkDevice)&deviceId, &timestampCount, NULL, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -2624,11 +2644,11 @@ void vt_handle_vkGetCalibratedTimestampsKHR(VkContext* context) {
     VkResult result = vulkanWrapper.vkGetCalibratedTimestamps(device, timestampCount, timestampInfos, timestamps, &maxDeviation);
 
     VT_SERIALIZE_CMD(vkGetCalibratedTimestampsKHR, VK_NULL_HANDLE, timestampCount, NULL, timestamps, &maxDeviation);
-    vt_send(context->clientRing, VK_SUCCESS, outputBuffer, bufferSize);
+    vt_send(context->clientRing, result, outputBuffer, bufferSize);
 }
 
 void vt_handle_vkCreateRenderPass2(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkRenderPassCreateInfo2 createInfo = {0};
 
     vt_unserialize_vkCreateRenderPass2((VkDevice)&deviceId, &createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
@@ -2642,7 +2662,7 @@ void vt_handle_vkCreateRenderPass2(VkContext* context) {
 }
 
 void vt_handle_vkCmdBeginRenderPass2(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkRenderPassBeginInfo renderPassBegin = {0};
     VkSubpassBeginInfo subpassBeginInfo = {0};
 
@@ -2653,7 +2673,7 @@ void vt_handle_vkCmdBeginRenderPass2(VkContext* context) {
 }
 
 void vt_handle_vkCmdNextSubpass2(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkSubpassBeginInfo subpassBeginInfo = {0};
     VkSubpassEndInfo subpassEndInfo = {0};
 
@@ -2664,7 +2684,7 @@ void vt_handle_vkCmdNextSubpass2(VkContext* context) {
 }
 
 void vt_handle_vkCmdEndRenderPass2(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkSubpassEndInfo subpassEndInfo = {0};
 
     vt_unserialize_vkCmdEndRenderPass2((VkCommandBuffer)&commandBufferId, &subpassEndInfo, context->inputBuffer, &context->memoryPool);
@@ -2674,8 +2694,8 @@ void vt_handle_vkCmdEndRenderPass2(VkContext* context) {
 }
 
 void vt_handle_vkGetSemaphoreCounterValue(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t semaphoreId;
+    uint64_t deviceId = 0;
+    uint64_t semaphoreId = 0;
 
     vt_unserialize_vkGetSemaphoreCounterValue((VkDevice)&deviceId, (VkSemaphore)&semaphoreId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
@@ -2691,7 +2711,7 @@ void vt_handle_vkWaitSemaphores(VkContext* context) {
 }
 
 void vt_handle_vkSignalSemaphore(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkSemaphoreSignalInfo signalInfo = {0};
 
     vt_unserialize_vkSignalSemaphore((VkDevice)&deviceId, &signalInfo, context->inputBuffer, &context->memoryPool);
@@ -2702,10 +2722,10 @@ void vt_handle_vkSignalSemaphore(VkContext* context) {
 }
 
 void vt_handle_vkCmdDrawIndirectCount(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t bufferId;
+    uint64_t commandBufferId = 0;
+    uint64_t bufferId = 0;
     VkDeviceSize offset;
-    uint64_t countBufferId;
+    uint64_t countBufferId = 0;
     VkDeviceSize countBufferOffset;
     uint32_t maxDrawCount;
     uint32_t stride;
@@ -2719,10 +2739,10 @@ void vt_handle_vkCmdDrawIndirectCount(VkContext* context) {
 }
 
 void vt_handle_vkCmdDrawIndexedIndirectCount(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t bufferId;
+    uint64_t commandBufferId = 0;
+    uint64_t bufferId = 0;
     VkDeviceSize offset;
-    uint64_t countBufferId;
+    uint64_t countBufferId = 0;
     VkDeviceSize countBufferOffset;
     uint32_t maxDrawCount;
     uint32_t stride;
@@ -2736,7 +2756,7 @@ void vt_handle_vkCmdDrawIndexedIndirectCount(VkContext* context) {
 }
 
 void vt_handle_vkCmdBindTransformFeedbackBuffersEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t firstBinding;
     uint32_t bindingCount;
 
@@ -2752,7 +2772,7 @@ void vt_handle_vkCmdBindTransformFeedbackBuffersEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdBeginTransformFeedbackEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t firstCounterBuffer;
     uint32_t counterBufferCount;
 
@@ -2767,7 +2787,7 @@ void vt_handle_vkCmdBeginTransformFeedbackEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdEndTransformFeedbackEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t firstCounterBuffer;
     uint32_t counterBufferCount;
 
@@ -2782,8 +2802,8 @@ void vt_handle_vkCmdEndTransformFeedbackEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdBeginQueryIndexedEXT(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t queryPoolId;
+    uint64_t commandBufferId = 0;
+    uint64_t queryPoolId = 0;
     uint32_t query;
     VkQueryControlFlags flags;
     uint32_t index;
@@ -2796,8 +2816,8 @@ void vt_handle_vkCmdBeginQueryIndexedEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdEndQueryIndexedEXT(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t queryPoolId;
+    uint64_t commandBufferId = 0;
+    uint64_t queryPoolId = 0;
     uint32_t query;
     uint32_t index;
 
@@ -2809,10 +2829,10 @@ void vt_handle_vkCmdEndQueryIndexedEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdDrawIndirectByteCountEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t instanceCount;
     uint32_t firstInstance;
-    uint64_t counterBufferId;
+    uint64_t counterBufferId = 0;
     VkDeviceSize counterBufferOffset;
     uint32_t counterOffset;
     uint32_t vertexStride;
@@ -2825,7 +2845,7 @@ void vt_handle_vkCmdDrawIndirectByteCountEXT(VkContext* context) {
 }
 
 void vt_handle_vkGetBufferOpaqueCaptureAddress(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkBufferDeviceAddressInfo info = {0};
 
     vt_unserialize_vkGetBufferOpaqueCaptureAddress((VkDevice)&deviceId, &info, context->inputBuffer, &context->memoryPool);
@@ -2836,7 +2856,7 @@ void vt_handle_vkGetBufferOpaqueCaptureAddress(VkContext* context) {
 }
 
 void vt_handle_vkGetBufferDeviceAddress(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkBufferDeviceAddressInfo info = {0};
 
     vt_unserialize_vkGetBufferDeviceAddress((VkDevice)&deviceId, &info, context->inputBuffer, &context->memoryPool);
@@ -2847,7 +2867,7 @@ void vt_handle_vkGetBufferDeviceAddress(VkContext* context) {
 }
 
 void vt_handle_vkGetDeviceMemoryOpaqueCaptureAddress(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkDeviceMemoryOpaqueCaptureAddressInfo info = {0};
 
     vt_unserialize_vkGetDeviceMemoryOpaqueCaptureAddress((VkDevice)&deviceId, &info, context->inputBuffer, &context->memoryPool);
@@ -2858,7 +2878,7 @@ void vt_handle_vkGetDeviceMemoryOpaqueCaptureAddress(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetLineStippleKHR(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t lineStippleFactor;
     uint16_t lineStipplePattern;
 
@@ -2869,7 +2889,7 @@ void vt_handle_vkCmdSetLineStippleKHR(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetCullMode(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkCullModeFlags cullMode;
 
     vt_unserialize_vkCmdSetCullMode((VkCommandBuffer)&commandBufferId, &cullMode, context->inputBuffer, &context->memoryPool);
@@ -2879,7 +2899,7 @@ void vt_handle_vkCmdSetCullMode(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetFrontFace(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkFrontFace frontFace;
 
     vt_unserialize_vkCmdSetFrontFace((VkCommandBuffer)&commandBufferId, &frontFace, context->inputBuffer, &context->memoryPool);
@@ -2889,7 +2909,7 @@ void vt_handle_vkCmdSetFrontFace(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetPrimitiveTopology(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkPrimitiveTopology primitiveTopology;
 
     vt_unserialize_vkCmdSetPrimitiveTopology((VkCommandBuffer)&commandBufferId, &primitiveTopology, context->inputBuffer, &context->memoryPool);
@@ -2899,7 +2919,7 @@ void vt_handle_vkCmdSetPrimitiveTopology(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetViewportWithCount(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t viewportCount;
 
     vt_unserialize_vkCmdSetViewportWithCount((VkCommandBuffer)&commandBufferId, &viewportCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -2912,7 +2932,7 @@ void vt_handle_vkCmdSetViewportWithCount(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetScissorWithCount(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t scissorCount;
 
     vt_unserialize_vkCmdSetScissorWithCount((VkCommandBuffer)&commandBufferId, &scissorCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -2925,7 +2945,7 @@ void vt_handle_vkCmdSetScissorWithCount(VkContext* context) {
 }
 
 void vt_handle_vkCmdBindVertexBuffers2(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t firstBinding;
     uint32_t bindingCount;
 
@@ -2942,7 +2962,7 @@ void vt_handle_vkCmdBindVertexBuffers2(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetDepthTestEnable(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBool32 depthTestEnable;
 
     vt_unserialize_vkCmdSetDepthTestEnable((VkCommandBuffer)&commandBufferId, &depthTestEnable, context->inputBuffer, &context->memoryPool);
@@ -2952,7 +2972,7 @@ void vt_handle_vkCmdSetDepthTestEnable(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetDepthWriteEnable(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBool32 depthWriteEnable;
 
     vt_unserialize_vkCmdSetDepthWriteEnable((VkCommandBuffer)&commandBufferId, &depthWriteEnable, context->inputBuffer, &context->memoryPool);
@@ -2962,7 +2982,7 @@ void vt_handle_vkCmdSetDepthWriteEnable(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetDepthCompareOp(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkCompareOp depthCompareOp;
 
     vt_unserialize_vkCmdSetDepthCompareOp((VkCommandBuffer)&commandBufferId, &depthCompareOp, context->inputBuffer, &context->memoryPool);
@@ -2972,7 +2992,7 @@ void vt_handle_vkCmdSetDepthCompareOp(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetDepthBoundsTestEnable(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBool32 depthBoundsTestEnable;
 
     vt_unserialize_vkCmdSetDepthBoundsTestEnable((VkCommandBuffer)&commandBufferId, &depthBoundsTestEnable, context->inputBuffer, &context->memoryPool);
@@ -2982,7 +3002,7 @@ void vt_handle_vkCmdSetDepthBoundsTestEnable(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetStencilTestEnable(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBool32 stencilTestEnable;
 
     vt_unserialize_vkCmdSetStencilTestEnable((VkCommandBuffer)&commandBufferId, &stencilTestEnable, context->inputBuffer, &context->memoryPool);
@@ -2992,7 +3012,7 @@ void vt_handle_vkCmdSetStencilTestEnable(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetStencilOp(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkStencilFaceFlags faceMask;
     VkStencilOp failOp;
     VkStencilOp passOp;
@@ -3006,7 +3026,7 @@ void vt_handle_vkCmdSetStencilOp(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetRasterizerDiscardEnable(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBool32 rasterizerDiscardEnable;
 
     vt_unserialize_vkCmdSetRasterizerDiscardEnable((VkCommandBuffer)&commandBufferId, &rasterizerDiscardEnable, context->inputBuffer, &context->memoryPool);
@@ -3016,7 +3036,7 @@ void vt_handle_vkCmdSetRasterizerDiscardEnable(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetDepthBiasEnable(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBool32 depthBiasEnable;
 
     vt_unserialize_vkCmdSetDepthBiasEnable((VkCommandBuffer)&commandBufferId, &depthBiasEnable, context->inputBuffer, &context->memoryPool);
@@ -3026,7 +3046,7 @@ void vt_handle_vkCmdSetDepthBiasEnable(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetPrimitiveRestartEnable(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBool32 primitiveRestartEnable;
 
     vt_unserialize_vkCmdSetPrimitiveRestartEnable((VkCommandBuffer)&commandBufferId, &primitiveRestartEnable, context->inputBuffer, &context->memoryPool);
@@ -3036,7 +3056,7 @@ void vt_handle_vkCmdSetPrimitiveRestartEnable(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetTessellationDomainOriginEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkTessellationDomainOrigin domainOrigin;
 
     vt_unserialize_vkCmdSetTessellationDomainOriginEXT((VkCommandBuffer)&commandBufferId, &domainOrigin, context->inputBuffer, &context->memoryPool);
@@ -3046,7 +3066,7 @@ void vt_handle_vkCmdSetTessellationDomainOriginEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetDepthClampEnableEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBool32 depthClampEnable;
 
     vt_unserialize_vkCmdSetDepthClampEnableEXT((VkCommandBuffer)&commandBufferId, &depthClampEnable, context->inputBuffer, &context->memoryPool);
@@ -3056,7 +3076,7 @@ void vt_handle_vkCmdSetDepthClampEnableEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetPolygonModeEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkPolygonMode polygonMode;
 
     vt_unserialize_vkCmdSetPolygonModeEXT((VkCommandBuffer)&commandBufferId, &polygonMode, context->inputBuffer, &context->memoryPool);
@@ -3066,7 +3086,7 @@ void vt_handle_vkCmdSetPolygonModeEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetRasterizationSamplesEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkSampleCountFlagBits rasterizationSamples;
 
     vt_unserialize_vkCmdSetRasterizationSamplesEXT((VkCommandBuffer)&commandBufferId, &rasterizationSamples, context->inputBuffer, &context->memoryPool);
@@ -3076,7 +3096,7 @@ void vt_handle_vkCmdSetRasterizationSamplesEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetSampleMaskEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkSampleCountFlagBits samples;
 
     vt_unserialize_vkCmdSetSampleMaskEXT((VkCommandBuffer)&commandBufferId, &samples, NULL, context->inputBuffer, &context->memoryPool);
@@ -3089,7 +3109,7 @@ void vt_handle_vkCmdSetSampleMaskEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetAlphaToCoverageEnableEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBool32 alphaToCoverageEnable;
 
     vt_unserialize_vkCmdSetAlphaToCoverageEnableEXT((VkCommandBuffer)&commandBufferId, &alphaToCoverageEnable, context->inputBuffer, &context->memoryPool);
@@ -3099,7 +3119,7 @@ void vt_handle_vkCmdSetAlphaToCoverageEnableEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetAlphaToOneEnableEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBool32 alphaToOneEnable;
 
     vt_unserialize_vkCmdSetAlphaToOneEnableEXT((VkCommandBuffer)&commandBufferId, &alphaToOneEnable, context->inputBuffer, &context->memoryPool);
@@ -3109,7 +3129,7 @@ void vt_handle_vkCmdSetAlphaToOneEnableEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetLogicOpEnableEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBool32 logicOpEnable;
 
     vt_unserialize_vkCmdSetLogicOpEnableEXT((VkCommandBuffer)&commandBufferId, &logicOpEnable, context->inputBuffer, &context->memoryPool);
@@ -3119,7 +3139,7 @@ void vt_handle_vkCmdSetLogicOpEnableEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetColorBlendEnableEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t firstAttachment;
     uint32_t attachmentCount;
 
@@ -3133,7 +3153,7 @@ void vt_handle_vkCmdSetColorBlendEnableEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetColorBlendEquationEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t firstAttachment;
     uint32_t attachmentCount;
 
@@ -3147,7 +3167,7 @@ void vt_handle_vkCmdSetColorBlendEquationEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetColorWriteMaskEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t firstAttachment;
     uint32_t attachmentCount;
 
@@ -3161,7 +3181,7 @@ void vt_handle_vkCmdSetColorWriteMaskEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetRasterizationStreamEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t rasterizationStream;
 
     vt_unserialize_vkCmdSetRasterizationStreamEXT((VkCommandBuffer)&commandBufferId, &rasterizationStream, context->inputBuffer, &context->memoryPool);
@@ -3171,7 +3191,7 @@ void vt_handle_vkCmdSetRasterizationStreamEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetConservativeRasterizationModeEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkConservativeRasterizationModeEXT conservativeRasterizationMode;
 
     vt_unserialize_vkCmdSetConservativeRasterizationModeEXT((VkCommandBuffer)&commandBufferId, &conservativeRasterizationMode, context->inputBuffer, &context->memoryPool);
@@ -3181,7 +3201,7 @@ void vt_handle_vkCmdSetConservativeRasterizationModeEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetExtraPrimitiveOverestimationSizeEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     float extraPrimitiveOverestimationSize;
 
     vt_unserialize_vkCmdSetExtraPrimitiveOverestimationSizeEXT((VkCommandBuffer)&commandBufferId, &extraPrimitiveOverestimationSize, context->inputBuffer, &context->memoryPool);
@@ -3191,7 +3211,7 @@ void vt_handle_vkCmdSetExtraPrimitiveOverestimationSizeEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetDepthClipEnableEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBool32 depthClipEnable;
 
     vt_unserialize_vkCmdSetDepthClipEnableEXT((VkCommandBuffer)&commandBufferId, &depthClipEnable, context->inputBuffer, &context->memoryPool);
@@ -3201,7 +3221,7 @@ void vt_handle_vkCmdSetDepthClipEnableEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetSampleLocationsEnableEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBool32 sampleLocationsEnable;
 
     vt_unserialize_vkCmdSetSampleLocationsEnableEXT((VkCommandBuffer)&commandBufferId, &sampleLocationsEnable, context->inputBuffer, &context->memoryPool);
@@ -3211,7 +3231,7 @@ void vt_handle_vkCmdSetSampleLocationsEnableEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetColorBlendAdvancedEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t firstAttachment;
     uint32_t attachmentCount;
 
@@ -3225,7 +3245,7 @@ void vt_handle_vkCmdSetColorBlendAdvancedEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetProvokingVertexModeEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkProvokingVertexModeEXT provokingVertexMode;
 
     vt_unserialize_vkCmdSetProvokingVertexModeEXT((VkCommandBuffer)&commandBufferId, &provokingVertexMode, context->inputBuffer, &context->memoryPool);
@@ -3235,7 +3255,7 @@ void vt_handle_vkCmdSetProvokingVertexModeEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetLineRasterizationModeEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkLineRasterizationModeEXT lineRasterizationMode;
 
     vt_unserialize_vkCmdSetLineRasterizationModeEXT((VkCommandBuffer)&commandBufferId, &lineRasterizationMode, context->inputBuffer, &context->memoryPool);
@@ -3245,7 +3265,7 @@ void vt_handle_vkCmdSetLineRasterizationModeEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetLineStippleEnableEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBool32 stippledLineEnable;
 
     vt_unserialize_vkCmdSetLineStippleEnableEXT((VkCommandBuffer)&commandBufferId, &stippledLineEnable, context->inputBuffer, &context->memoryPool);
@@ -3255,7 +3275,7 @@ void vt_handle_vkCmdSetLineStippleEnableEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetDepthClipNegativeOneToOneEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBool32 negativeOneToOne;
 
     vt_unserialize_vkCmdSetDepthClipNegativeOneToOneEXT((VkCommandBuffer)&commandBufferId, &negativeOneToOne, context->inputBuffer, &context->memoryPool);
@@ -3265,7 +3285,7 @@ void vt_handle_vkCmdSetDepthClipNegativeOneToOneEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdCopyBuffer2(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkCopyBufferInfo2 copyBufferInfo = {0};
 
     vt_unserialize_vkCmdCopyBuffer2((VkCommandBuffer)&commandBufferId, &copyBufferInfo, context->inputBuffer, &context->memoryPool);
@@ -3275,7 +3295,7 @@ void vt_handle_vkCmdCopyBuffer2(VkContext* context) {
 }
 
 void vt_handle_vkCmdCopyImage2(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkCopyImageInfo2 copyImageInfo = {0};
 
     vt_unserialize_vkCmdCopyImage2((VkCommandBuffer)&commandBufferId, &copyImageInfo, context->inputBuffer, &context->memoryPool);
@@ -3285,7 +3305,7 @@ void vt_handle_vkCmdCopyImage2(VkContext* context) {
 }
 
 void vt_handle_vkCmdBlitImage2(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkBlitImageInfo2 blitImageInfo = {0};
 
     vt_unserialize_vkCmdBlitImage2((VkCommandBuffer)&commandBufferId, &blitImageInfo, context->inputBuffer, &context->memoryPool);
@@ -3295,7 +3315,7 @@ void vt_handle_vkCmdBlitImage2(VkContext* context) {
 }
 
 void vt_handle_vkCmdCopyBufferToImage2(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkCopyBufferToImageInfo2 copyBufferToImageInfo = {0};
 
     vt_unserialize_vkCmdCopyBufferToImage2((VkCommandBuffer)&commandBufferId, &copyBufferToImageInfo, context->inputBuffer, &context->memoryPool);
@@ -3308,7 +3328,7 @@ void vt_handle_vkCmdCopyBufferToImage2(VkContext* context) {
 }
 
 void vt_handle_vkCmdCopyImageToBuffer2(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkCopyImageToBufferInfo2 copyImageToBufferInfo = {0};
 
     vt_unserialize_vkCmdCopyImageToBuffer2((VkCommandBuffer)&commandBufferId, &copyImageToBufferInfo, context->inputBuffer, &context->memoryPool);
@@ -3318,7 +3338,7 @@ void vt_handle_vkCmdCopyImageToBuffer2(VkContext* context) {
 }
 
 void vt_handle_vkCmdResolveImage2(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkResolveImageInfo2 resolveImageInfo = {0};
 
     vt_unserialize_vkCmdResolveImage2((VkCommandBuffer)&commandBufferId, &resolveImageInfo, context->inputBuffer, &context->memoryPool);
@@ -3328,7 +3348,7 @@ void vt_handle_vkCmdResolveImage2(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetColorWriteEnableEXT(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t attachmentCount;
 
     vt_unserialize_vkCmdSetColorWriteEnableEXT((VkCommandBuffer)&commandBufferId, &attachmentCount, NULL, context->inputBuffer, &context->memoryPool);
@@ -3341,8 +3361,8 @@ void vt_handle_vkCmdSetColorWriteEnableEXT(VkContext* context) {
 }
 
 void vt_handle_vkCmdSetEvent2(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t eventId;
+    uint64_t commandBufferId = 0;
+    uint64_t eventId = 0;
     VkDependencyInfo dependencyInfo = {0};
 
     vt_unserialize_vkCmdSetEvent2((VkCommandBuffer)&commandBufferId, (VkEvent)&eventId, &dependencyInfo, context->inputBuffer, &context->memoryPool);
@@ -3353,8 +3373,8 @@ void vt_handle_vkCmdSetEvent2(VkContext* context) {
 }
 
 void vt_handle_vkCmdResetEvent2(VkContext* context) {
-    uint64_t commandBufferId;
-    uint64_t eventId;
+    uint64_t commandBufferId = 0;
+    uint64_t eventId = 0;
     VkPipelineStageFlags2 stageMask;
 
     vt_unserialize_vkCmdResetEvent2((VkCommandBuffer)&commandBufferId, (VkEvent)&eventId, &stageMask, context->inputBuffer, &context->memoryPool);
@@ -3365,7 +3385,7 @@ void vt_handle_vkCmdResetEvent2(VkContext* context) {
 }
 
 void vt_handle_vkCmdWaitEvents2(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     uint32_t eventCount;
 
     vt_unserialize_vkCmdWaitEvents2((VkCommandBuffer)&commandBufferId, &eventCount, VK_NULL_HANDLE, NULL, context->inputBuffer, &context->memoryPool);
@@ -3379,7 +3399,7 @@ void vt_handle_vkCmdWaitEvents2(VkContext* context) {
 }
 
 void vt_handle_vkCmdPipelineBarrier2(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkDependencyInfo dependencyInfo = {0};
 
     vt_unserialize_vkCmdPipelineBarrier2((VkCommandBuffer)&commandBufferId, &dependencyInfo, context->inputBuffer, &context->memoryPool);
@@ -3389,9 +3409,9 @@ void vt_handle_vkCmdPipelineBarrier2(VkContext* context) {
 }
 
 void vt_handle_vkQueueSubmit2(VkContext* context) {
-    uint64_t queueId;
+    uint64_t queueId = 0;
     uint32_t submitCount;
-    uint64_t fenceId;
+    uint64_t fenceId = 0;
 
     vt_unserialize_vkQueueSubmit2((VkQueue)&queueId, &submitCount, NULL, (VkFence)&fenceId, context->inputBuffer, &context->memoryPool);
     VkQueue queue = VkObject_fromId(queueId);
@@ -3413,9 +3433,9 @@ void vt_handle_vkQueueSubmit2(VkContext* context) {
 }
 
 void vt_handle_vkCmdWriteTimestamp2(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkPipelineStageFlags2 stage;
-    uint64_t queryPoolId;
+    uint64_t queryPoolId = 0;
     uint32_t query;
 
     vt_unserialize_vkCmdWriteTimestamp2((VkCommandBuffer)&commandBufferId, &stage, (VkQueryPool)&queryPoolId, &query, context->inputBuffer, &context->memoryPool);
@@ -3426,7 +3446,7 @@ void vt_handle_vkCmdWriteTimestamp2(VkContext* context) {
 }
 
 void vt_handle_vkCmdBeginRendering(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
     VkRenderingInfo renderingInfo = {0};
 
     vt_unserialize_vkCmdBeginRendering((VkCommandBuffer)&commandBufferId, &renderingInfo, context->inputBuffer, &context->memoryPool);
@@ -3436,7 +3456,7 @@ void vt_handle_vkCmdBeginRendering(VkContext* context) {
 }
 
 void vt_handle_vkCmdEndRendering(VkContext* context) {
-    uint64_t commandBufferId;
+    uint64_t commandBufferId = 0;
 
     vt_unserialize_VkCommandBuffer((VkCommandBuffer)&commandBufferId, context->inputBuffer, &context->memoryPool);
     VkCommandBuffer commandBuffer = VkObject_fromId(commandBufferId);
@@ -3445,8 +3465,8 @@ void vt_handle_vkCmdEndRendering(VkContext* context) {
 }
 
 void vt_handle_vkGetShaderModuleIdentifierEXT(VkContext* context) {
-    uint64_t deviceId;
-    uint64_t shaderModuleId;
+    uint64_t deviceId = 0;
+    uint64_t shaderModuleId = 0;
     VkShaderModuleIdentifierEXT identifier = {0};
 
     vt_unserialize_vkGetShaderModuleIdentifierEXT((VkDevice)&deviceId, (VkShaderModule)&shaderModuleId, &identifier, context->inputBuffer, &context->memoryPool);
@@ -3467,7 +3487,7 @@ void vt_handle_vkGetShaderModuleIdentifierEXT(VkContext* context) {
 }
 
 void vt_handle_vkGetShaderModuleCreateInfoIdentifierEXT(VkContext* context) {
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     VkShaderModuleCreateInfo createInfo = {0};
     VkShaderModuleIdentifierEXT identifier = {0};
 

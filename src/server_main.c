@@ -15,6 +15,11 @@
 #include "vortek_serializer.h"
 #include "request_handler.h"
 #include "vulkan_helper.h"
+#include "vulkan_loader.h"
+#include "bcn_support.h"
+#ifdef __ANDROID__
+#include <android/api-level.h>
+#endif
 
 /*
  * vortek-server: the Vortek renderer for Termux.
@@ -35,6 +40,13 @@ static const char** exposedExtensions = NULL;
 static volatile sig_atomic_t stopRequested = 0;
 static bool verbose = false;
 static bool requireDisplay = false;
+static DeviceSelectionOptions deviceOptions;
+static DriverOptions driverOptions;
+static BcnMode bcnMode = BCN_MODE_AUTO;
+
+#ifndef VORTEK_LIBDIR
+#define VORTEK_LIBDIR VORTEK_PREFIX "/lib"
+#endif
 static int idleExitSeconds = 0;        /* 0 = run until stopped */
 static int activeClients = 0;          /* number of connected clients (atomic) */
 
@@ -57,6 +69,16 @@ static void usage(const char* prog) {
         "  -f, --max-fps N            frame cap, forces fifo when > 0 (default: 60)\n"
         "  -e, --extensions A,B,...   only expose these device extensions (default: all)\n"
         "  -a, --async-pipelines      create pipelines asynchronously\n"
+        "      --device SEL           show only this device: a number (driver order) or part of its name,\n"
+        "                             e.g. --device adreno (default: the system GPU first, software renderers hidden)\n"
+        "      --allow-software       also show software renderers (llvmpipe, lavapipe, ...), after the GPU\n"
+        "      --driver NAME|DIR      use a custom GPU driver package (meta.json + libvulkan_*.so), arm64 only\n"
+        "                             ($VORTEK_DRIVER; names are searched in $VORTEK_DRIVER_PATH,\n"
+        "                             $PREFIX/share/vortek/drivers and ~/.local/share/vortek/drivers)\n"
+        "      --driver-strict        fail instead of falling back to the system GPU driver\n"
+        "      --hooks-dir DIR        adrenotools hook libraries ($VORTEK_HOOKS_DIR, default: $PREFIX/lib)\n"
+        "      --bcn auto|off         enable BCn textures by patching the Adreno driver when possible\n"
+        "                             ($VORTEK_BCN, default: auto)\n"
         "  -d, --require-display      refuse to start unless the X display ($DISPLAY, Termux:X11) can be opened\n"
         "  -i, --idle-exit SECONDS    exit after this long with no clients (0 = never; the client library\n"
         "                             auto-starts the server with an idle timeout)\n"
@@ -64,26 +86,24 @@ static void usage(const char* prog) {
         "  -h, --help\n", prog, LIBVULKAN_PATH);
 }
 
-static void* openVulkanLibrary(const char* path) {
-    /*
-     * Always absolute paths. A bare "libvulkan.so" would resolve to the Khronos loader that
-     * Termux installs in $PREFIX/lib (vulkan-loader-generic), which would enumerate our own
-     * ICD again and loop back into this server instead of reaching the Android driver.
-     */
-    static const char* defaults[] = {LIBVULKAN_PATH, "/system/lib/libvulkan.so"};
-    void* libvulkan = NULL;
+/* Directories searched for a driver package given by name (--driver NAME), in this order. */
+static void buildDriverSearchPath(char* out, size_t size) {
+    const char* custom = getenv("VORTEK_DRIVER_PATH");
+    const char* dataHome = getenv("XDG_DATA_HOME");
+    const char* home = getenv("HOME");
+    char userData[PATH_MAX] = {0};
+    if (dataHome && *dataHome) snprintf(userData, sizeof(userData), "%s/vortek/drivers", dataHome);
+    else if (home && *home) snprintf(userData, sizeof(userData), "%s/.local/share/vortek/drivers", home);
+    snprintf(out, size, "%s%s%s/share/vortek/drivers%s%s", custom ? custom : "", custom && *custom ? ":" : "", VORTEK_PREFIX,
+             userData[0] ? ":" : "", userData);
+}
 
-    if (path) {
-        libvulkan = dlopen(path, RTLD_NOW | RTLD_LOCAL);
-    }
-    else {
-        for (size_t i = 0; i < sizeof(defaults) / sizeof(defaults[0]) && !libvulkan; i++) {
-            libvulkan = dlopen(defaults[i], RTLD_NOW | RTLD_LOCAL);
-        }
-    }
-
-    if (!libvulkan) fprintf(stderr, "vortek: unable to open libvulkan: %s\n", dlerror());
-    return libvulkan;
+static int deviceApiLevel(void) {
+#ifdef __ANDROID__
+    return android_get_device_api_level();
+#else
+    return 0;
+#endif
 }
 
 static bool parseVkVersion(const char* text, int* outVersion) {
@@ -205,9 +225,14 @@ int main(int argc, char** argv) {
         {"vk-version", required_argument, 0, 'V'}, {"max-device-memory", required_argument, 0, 'm'},
         {"image-cache", required_argument, 0, 'c'}, {"resource-memory", required_argument, 0, 'r'},
         {"present-mode", required_argument, 0, 'p'}, {"max-fps", required_argument, 0, 'f'},
-        {"extensions", required_argument, 0, 'e'}, {"async-pipelines", no_argument, 0, 'a'}, {"require-display", no_argument, 0, 'd'}, {"idle-exit", required_argument, 0, 'i'},
+        {"extensions", required_argument, 0, 'e'}, {"async-pipelines", no_argument, 0, 'a'}, {"require-display", no_argument, 0, 'd'}, {"device", required_argument, 0, 1001}, {"allow-software", no_argument, 0, 1002},
+        {"driver", required_argument, 0, 1003}, {"driver-strict", no_argument, 0, 1004}, {"hooks-dir", required_argument, 0, 1005}, {"bcn", required_argument, 0, 1006}, {"idle-exit", required_argument, 0, 'i'},
         {"verbose", no_argument, 0, 'v'}, {"help", no_argument, 0, 'h'}, {0, 0, 0, 0}
     };
+
+    const char* bcnOption = getenv("VORTEK_BCN");
+    driverOptions.driver = getenv("VORTEK_DRIVER");
+    driverOptions.hooksDir = getenv("VORTEK_HOOKS_DIR");
 
     int opt;
     while ((opt = getopt_long(argc, argv, "s:l:V:m:c:r:p:f:e:adi:vh", longOptions, NULL)) != -1) {
@@ -235,7 +260,8 @@ int main(int argc, char** argv) {
                 char* list = strdup(optarg);
                 int count = 0, capacity = 8;
                 exposedExtensions = calloc(capacity, sizeof(char*));
-                for (char* tok = strtok(list, ","); tok; tok = strtok(NULL, ",")) {
+                char* save = NULL;
+                for (char* tok = strtok_r(list, ",", &save); tok; tok = strtok_r(NULL, ",", &save)) {
                     if (count == capacity) { capacity *= 2; exposedExtensions = realloc(exposedExtensions, capacity * sizeof(char*)); }
                     exposedExtensions[count++] = tok;
                 }
@@ -245,6 +271,12 @@ int main(int argc, char** argv) {
             }
             case 'a': contextOptions.asyncPipelineCreation = true; break;
             case 'd': requireDisplay = true; break;
+            case 1001: deviceOptions.selector = optarg; break;
+            case 1002: deviceOptions.allowSoftware = true; break;
+            case 1003: driverOptions.driver = optarg; break;
+            case 1004: driverOptions.strict = true; break;
+            case 1005: driverOptions.hooksDir = optarg; break;
+            case 1006: bcnOption = optarg; break;
             case 'i': idleExitSeconds = CLAMP(atoi(optarg), 0, 86400); break;
             case 'v': verbose = true; break;
             case 'h': usage(argv[0]); return 0;
@@ -272,9 +304,32 @@ int main(int argc, char** argv) {
     contextOptions.presentMode = (uint8_t)indexOfPresentMode(presentMode);
     if (contextOptions.maxFramerate > 0) contextOptions.presentMode = (uint8_t)indexOfPresentMode(VK_PRESENT_MODE_FIFO_KHR);
 
-    void* libvulkan = openVulkanLibrary(libvulkanPath);
+    if (bcnOption && *bcnOption) {
+        if (strcmp(bcnOption, "auto") == 0) bcnMode = BCN_MODE_AUTO;
+        else if (strcmp(bcnOption, "off") == 0) bcnMode = BCN_MODE_OFF;
+        else { fprintf(stderr, "invalid --bcn '%s' (auto or off)\n", bcnOption); return 2; }
+    }
+
+    char driverSearchPath[PATH_MAX * 3];
+    buildDriverSearchPath(driverSearchPath, sizeof(driverSearchPath));
+    char driverTmpDir[sizeof(socketPath) + 16];
+    char socketDirCopy[sizeof(socketPath)];
+    snprintf(socketDirCopy, sizeof(socketDirCopy), "%s", socketPath);
+    snprintf(driverTmpDir, sizeof(driverTmpDir), "%s/driver-tmp", dirname(socketDirCopy));
+
+    driverOptions.libvulkanPath = libvulkanPath;
+    driverOptions.driverSearchPath = driverSearchPath;
+    if (!driverOptions.hooksDir || !*driverOptions.hooksDir) driverOptions.hooksDir = VORTEK_LIBDIR;
+    driverOptions.tmpDir = driverTmpDir;
+    driverOptions.deviceApiLevel = deviceApiLevel();
+
+    DriverLoadInfo loadInfo;
+    void* libvulkan = VulkanLoader_open(&driverOptions, AdrenotoolsApi_get(), &loadInfo);
+    if (libvulkan) fprintf(stderr, "vortek-server: Vulkan library: %s\n", loadInfo.description);
     if (!libvulkan) return 1;
     initVulkanWrapper(&vulkanWrapper, libvulkan);
+    setDeviceSelectionOptions(&deviceOptions);
+    setBcnMode(bcnMode);
     if (!vulkanWrapper.vkCreateInstance || !vulkanWrapper.vkGetInstanceProcAddr) {
         fprintf(stderr, "vortek: libvulkan does not export the Vulkan entry points\n");
         return 1;
@@ -327,7 +382,7 @@ int main(int argc, char** argv) {
     int listenFd = socket(AF_UNIX, SOCK_STREAM, 0);
     struct sockaddr_un addr = {0};
     addr.sun_family = AF_UNIX;
-    strncpy(addr.sun_path, socketPath, sizeof(addr.sun_path) - 1);
+    snprintf(addr.sun_path, sizeof(addr.sun_path), "%s", socketPath);
     if (listenFd < 0 || bind(listenFd, (struct sockaddr*)&addr, sizeof(addr)) < 0 || listen(listenFd, 8) < 0) {
         fprintf(stderr, "vortek: cannot listen on %s: %s\n", socketPath, strerror(errno));
         return 1;

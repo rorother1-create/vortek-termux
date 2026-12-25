@@ -12,6 +12,14 @@ unset _icd
 export VK_DRIVER_FILES="$VK_ICD_FILENAMES"
 export DISPLAY="${DISPLAY:-:0}"
 
+# no software renderers next to the GPU (same filter as etc/profile.d/vortek-vulkan.sh)
+if [ -z "${VORTEK_ALLOW_SOFTWARE:-}" ]; then
+    case ",${VK_LOADER_DRIVERS_DISABLE:-}," in
+        *",*lvp_icd*,"*) ;;
+        *) export VK_LOADER_DRIVERS_DISABLE="${VK_LOADER_DRIVERS_DISABLE:+$VK_LOADER_DRIVERS_DISABLE,}*lvp_icd*,*swiftshader*" ;;
+    esac
+fi
+
 # Force X11. The Vortek ICD only offers VK_KHR_surface + VK_KHR_xlib_surface and the display is Termux:X11, so apps must
 # not pick Wayland (or XCB surfaces) on their own; Termux's vkcube, for instance, is built with all three and defaults to "auto".
 # Set VORTEK_FORCE_X11=0 to leave the toolkit environment alone.

@@ -79,7 +79,7 @@ static void createGraphicsPipelinesThread(void* param) {
     char outputBuffer[bufferSize];
     bool asyncCreation = req->busyObjects.size > 0;
 
-    for (int i = 0, j; i < req->pipelineCount; i++) {
+    for (int i = 0; i < req->pipelineCount; i++) {
         ShaderInspector_inspectShaderStages(shaderInspector, req->device, (VkPipelineShaderStageCreateInfo*)req->createInfos[i].pStages, req->createInfos[i].stageCount, req->createInfos[i].pVertexInputState);
     }
 

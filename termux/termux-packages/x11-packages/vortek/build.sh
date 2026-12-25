@@ -16,7 +16,8 @@ TERMUX_PKG_SHA256=SKIP_CHECKSUM # replace with the real sha256 of the tag tarbal
 
 # The client ICD is loaded by the Khronos loader (vulkan-loader-generic provides the
 # vulkan-loader-android name too); the server only needs Xlib at run time.
-TERMUX_PKG_DEPENDS="libx11, vulkan-loader-generic"
+# libc++: the adrenotools parts are C++
+TERMUX_PKG_DEPENDS="libc++, libx11, vulkan-loader-generic"
 # Vulkan headers are vendored (include/vulkan); xorgproto is for vortek-server's Xlib code.
 TERMUX_PKG_BUILD_DEPENDS="xorgproto"
 

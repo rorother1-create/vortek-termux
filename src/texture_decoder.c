@@ -39,6 +39,7 @@ static void getBCInfo(VkFormat format, int* bcN, int* blockSize, bool* isNoAlpha
         case VK_FORMAT_BC1_RGB_UNORM_BLOCK:
         case VK_FORMAT_BC1_RGB_SRGB_BLOCK:
             *isNoAlphaU = true;
+            __attribute__((fallthrough));
         case VK_FORMAT_BC1_RGBA_UNORM_BLOCK:
         case VK_FORMAT_BC1_RGBA_SRGB_BLOCK:
             *blockSize = 8;
@@ -56,12 +57,14 @@ static void getBCInfo(VkFormat format, int* bcN, int* blockSize, bool* isNoAlpha
             break;
         case VK_FORMAT_BC4_UNORM_BLOCK:
             *isNoAlphaU = true;
+            __attribute__((fallthrough));
         case VK_FORMAT_BC4_SNORM_BLOCK:
             *blockSize = 8;
             *bcN = 4;
             break;
         case VK_FORMAT_BC5_UNORM_BLOCK:
             *isNoAlphaU = true;
+            __attribute__((fallthrough));
         case VK_FORMAT_BC5_SNORM_BLOCK:
             *blockSize = 16;
             *bcN = 5;

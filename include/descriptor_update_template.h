@@ -14,6 +14,6 @@ typedef struct DescriptorUpdateTemplateInfo {
 
 extern DescriptorUpdateTemplateInfo* DescriptorUpdateTemplate_create(const VkDescriptorUpdateTemplateEntry* entries, uint32_t entryCount, VkPipelineBindPoint pipelineBindPoint);
 extern void DescriptorUpdateTemplate_free(DescriptorUpdateTemplateInfo* descriptorUpdateTemplateInfo);
-extern void DescriptorUpdateTemplate_fillDescriptorWrites(DescriptorUpdateTemplateInfo* descriptorUpdateTemplateInfo, VkDescriptorSet descriptorSet, VkDescriptorImageInfo* imageInfos, VkDescriptorBufferInfo* bufferInfos, VkBufferView* texelBufferViews, VkWriteDescriptorSet* descriptorWrites, void* data);
+extern void DescriptorUpdateTemplate_fillDescriptorWrites(DescriptorUpdateTemplateInfo* descriptorUpdateTemplateInfo, VkDescriptorSet descriptorSet, VkDescriptorImageInfo* imageInfos, VkDescriptorBufferInfo* bufferInfos, VkBufferView* texelBufferViews, VkWriteDescriptorSet* descriptorWrites, const void* data);
 
 #endif

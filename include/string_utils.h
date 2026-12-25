@@ -176,9 +176,9 @@ static inline char* strwrd(char* haystack, char* needle, char** endPtr) {
     return result;
 }
 
-static inline char* stristr(char* haystack, char* needle) {
+static inline const char* stristr(const char* haystack, const char* needle) {
     char first = tolower(*needle);
-    char* chr = haystack;
+    const char* chr = haystack;
     int len = strlen(needle);
 
     while (*chr) {
@@ -187,8 +187,8 @@ static inline char* stristr(char* haystack, char* needle) {
         }
 
         if (*chr) {
-            char* pi = chr + 1;
-            char* pj = needle + 1;
+            const char* pi = chr + 1;
+            const char* pj = needle + 1;
             int n = 1;
             while (*pi && *pj) {
                 if (tolower(*pi) == tolower(*pj)) n++;
@@ -329,11 +329,17 @@ static inline uint64_t murmurHash64(const char* key, size_t len, uint64_t seed) 
     const u_char* data = (const u_char*)ptr;
     switch (len & 7) {
         case 7: hash ^= ((uint64_t)data[6]) << 48;
+            __attribute__((fallthrough));
         case 6: hash ^= ((uint64_t)data[5]) << 40;
+            __attribute__((fallthrough));
         case 5: hash ^= ((uint64_t)data[4]) << 32;
+            __attribute__((fallthrough));
         case 4: hash ^= ((uint64_t)data[3]) << 24;
+            __attribute__((fallthrough));
         case 3: hash ^= ((uint64_t)data[2]) << 16;
+            __attribute__((fallthrough));
         case 2: hash ^= ((uint64_t)data[1]) << 8;
+            __attribute__((fallthrough));
         case 1: hash ^= ((uint64_t)data[0]);
                 hash *= kMul;
     };

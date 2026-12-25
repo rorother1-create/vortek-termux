@@ -263,3 +263,46 @@ Things to know:
 - Because the manifest is in the default ICD directory, every Vulkan app that loads all ICDs will also start Vortek's server.
   Set `VORTEK_NO_AUTOSTART=1` (or pin the app to another driver with `VK_ICD_FILENAMES`) if you do not want that.
 - If the server fails to come up, the app waits up to the timeout and then Vortek simply is not available; the reason is in `server.log`.
+
+## Which GPU and which driver
+**Driver library.** By default the server uses the Android system GPU driver (`/system/lib64/libvulkan.so`).
+
+**Devices shown to apps.** The system GPU is listed first. Software renderers (llvmpipe, lavapipe, SwiftShader, softpipe,
+anything of type CPU) are hidden, unless there is no GPU at all. Server options (pass them to auto-started servers with
+`VORTEK_SERVER_ARGS`): `--device adreno` or `--device 1` to pick one device, `--allow-software` to show software ones after the GPU.
+
+**Software drivers from other packages.** Termux's `vulkan-loader-generic` *recommends* `vulkan-icd`, which installs lavapipe
+(`mesa-vulkan-icd-swrast`); the loader then offers it to apps next to Vortek, and apps may pick it. `termux/build.sh` installs with
+`--no-install-recommends`, and login shells (`etc/profile.d/vortek-vulkan.sh`) plus `vortek-x11` set
+`VK_LOADER_DRIVERS_DISABLE=*lvp_icd*,*swiftshader*`. Real GPU drivers (for example Turnip) are not filtered.
+`VORTEK_ALLOW_SOFTWARE=1` keeps the software ones. Shells that were already open need to be restarted.
+
+## Custom GPU drivers (adrenotools format)
+A driver package is a folder with the driver library and a `meta.json`, e.g.:
+
+    my-turnip/
+        meta.json
+        libvulkan_freedreno.so
+
+    {"schemaVersion": 1, "name": "Turnip", "vendor": "Mesa", "driverVersion": "24.1",
+     "minApi": 28, "libraryName": "libvulkan_freedreno.so"}
+
+The library loaded is `libraryName` from `meta.json` (a plain file name). Without it, the first `libvulkan_*.so`, then `vulkan*.so`.
+
+    mkdir -p $PREFIX/share/vortek/drivers && unzip my-turnip.zip -d $PREFIX/share/vortek/drivers/my-turnip
+    VORTEK_DRIVER=my-turnip vortek-x11            # or: vortek-server --driver my-turnip, or --driver /path/to/folder
+
+- Names are searched in `$VORTEK_DRIVER_PATH`, `$PREFIX/share/vortek/drivers`, `~/.local/share/vortek/drivers`.
+- The folder must be in Termux's own storage (not `/sdcard`, which does not allow loading libraries) and must not be world-writable.
+- If the driver cannot be used, the server says why and falls back to the system driver (`--driver-strict` fails instead).
+- Needs arm64 and Android 9+, plus the hook libraries built with Vortek (`$PREFIX/lib/libmain_hook.so`, `libhook_impl.so`).
+- A running server keeps its driver: stop it (`pkill vortek-server`) after changing `VORTEK_DRIVER`.
+
+## BCn textures
+Most desktop games use BC1-7 ("BCn") textures, which many Adreno blob drivers do not report. At start-up the server applies
+adrenotools' **BCeNabler** once: on a Qualcomm blob driver 512.x older than 512.514 it patches the loaded driver to support BCn
+natively; newer blobs already do; other drivers are left alone. Whenever the driver (after that) lacks BCn, Vortek's CPU decoder
+takes over automatically. The patch rewrites driver code: if apps crash, use `--bcn off` (or `VORTEK_BCN=off`).
+
+## Not ported from bionic-vulkan-wrapper
+GPU (compute shader) BC decoding, SPIR-V rewriting workarounds, depth-format overrides, and its zero-copy DRI3 present path.

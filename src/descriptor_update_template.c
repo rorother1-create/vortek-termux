@@ -31,7 +31,7 @@ void DescriptorUpdateTemplate_free(DescriptorUpdateTemplateInfo* descriptorUpdat
     MEMFREE(descriptorUpdateTemplateInfo);
 }
 
-void DescriptorUpdateTemplate_fillDescriptorWrites(DescriptorUpdateTemplateInfo* descriptorUpdateTemplateInfo, VkDescriptorSet descriptorSet, VkDescriptorImageInfo* imageInfos, VkDescriptorBufferInfo* bufferInfos, VkBufferView* texelBufferViews, VkWriteDescriptorSet* descriptorWrites, void* data) {
+void DescriptorUpdateTemplate_fillDescriptorWrites(DescriptorUpdateTemplateInfo* descriptorUpdateTemplateInfo, VkDescriptorSet descriptorSet, VkDescriptorImageInfo* imageInfos, VkDescriptorBufferInfo* bufferInfos, VkBufferView* texelBufferViews, VkWriteDescriptorSet* descriptorWrites, const void* data) {
     int imageInfoOffset = 0;
     int bufferInfoOffset = 0;
     int texelBufferViewOffset = 0;
@@ -43,7 +43,7 @@ void DescriptorUpdateTemplate_fillDescriptorWrites(DescriptorUpdateTemplateInfo*
         VkDescriptorBufferInfo* pBufferInfo = NULL;
         VkBufferView* pTexelBufferView = NULL;
 
-        const char* ptr = data + entry->offset;
+        const char* ptr = (const char*)data + entry->offset;
         
         if (IS_DESCRIPTOR_IMAGE_INFO(entry->descriptorType)) {
             pImageInfo = imageInfos + imageInfoOffset;

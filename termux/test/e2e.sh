@@ -3,6 +3,7 @@
 # Run after termux/build.sh, or via `meson test -C build e2e`:  termux/test/e2e.sh [build-dir]
 #
 # Part 1: a manually started server.   Part 2: the client library starting the server by itself.
+# Part 3: which devices the app is shown (system GPU first, software renderers hidden).
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 BUILD="${1:-$ROOT/build}"
@@ -24,8 +25,8 @@ for f in "$SERVER" "$LIB"; do
     [ -e "$f" ] || { echo "missing $f - build first"; exit 2; }
 done
 
-cc -shared -fPIC -o "$TMP/libfakevk.so" "$ROOT/termux/test/e2e/fakevk.c" || exit 2
-cc -o "$TMP/client_test" "$ROOT/termux/test/e2e/client_test.c" -ldl || exit 2
+cc -shared -fPIC -I"$ROOT/include" -o "$TMP/libfakevk.so" "$ROOT/termux/test/e2e/fakevk.c" || exit 2
+cc -I"$ROOT/include" -DVK_USE_PLATFORM_XLIB_KHR -DVK_USE_PLATFORM_XCB_KHR -o "$TMP/client_test" "$ROOT/termux/test/e2e/client_test.c" -ldl || exit 2
 
 wait_gone() {   # wait_gone <socket> <seconds>: wait until no server uses it and the socket is removed
     for _ in $(seq 1 $(($2 * 10))); do
@@ -96,5 +97,47 @@ python3 -c "import socket; s = socket.socket(socket.AF_UNIX); s.bind('$D'); s.cl
 VORTEK_SERVER_PATH="$D" VORTEK_AUTOSTART_IDLE=2 "$TMP/client_test" "$LIB" 1 >/dev/null || { echo "FAIL: stale socket blocked the start"; exit 1; }
 echo "PASS: auto-start over a stale socket file"
 wait_gone "$D" 12
+
+
+# ------------------------------------------------------------------ part 3: which devices the app is shown
+unset VORTEK_SERVER_BIN VORTEK_SERVER_ARGS
+export VORTEK_NO_AUTOSTART=1
+devcase=0
+check_devices() {   # check_devices <label> <FAKEVK_DEVICES|-> <expected count> <expected first|-> [server options...]
+    local label="$1" fake="$2" count="$3" first="$4"; shift 4
+    devcase=$((devcase + 1))
+    local sock="$TMP/dev$devcase.sock" pid first_arg=()
+    [ "$first" != "-" ] && first_arg=(--first "$first")
+    if [ "$fake" = "-" ]; then
+        "$SERVER" --libvulkan "$TMP/libfakevk.so" --socket "$sock" "$@" >"$TMP/dev$devcase.log" 2>&1 &
+    else
+        FAKEVK_DEVICES="$fake" "$SERVER" --libvulkan "$TMP/libfakevk.so" --socket "$sock" "$@" >"$TMP/dev$devcase.log" 2>&1 &
+    fi
+    pid=$!
+    for _ in $(seq 1 50); do [ -S "$sock" ] && break; sleep 0.1; done
+    if VORTEK_SERVER_PATH="$sock" "$TMP/client_test" "$LIB" 1 --devices "$count" "${first_arg[@]}" >"$TMP/dev$devcase.out" 2>&1; then
+        echo "PASS: devices: $label"
+    else
+        echo "FAIL: devices: $label"; cat "$TMP/dev$devcase.out" "$TMP/dev$devcase.log"; kill "$pid" 2>/dev/null; exit 1
+    fi
+    kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+}
+# default fake list: llvmpipe (software), Adreno (GPU), lavapipe (software)
+check_devices "software renderers listed around the GPU are hidden"      - 1 Adreno
+check_devices "--allow-software: GPU first, the software ones after it"  - 3 Adreno --allow-software
+check_devices "--device llvmpipe picks it on purpose"                    - 1 llvmpipe --device llvmpipe
+check_devices "--device 2 picks by driver index"                         - 1 lavapipe --device 2
+check_devices "--device with an unknown name falls back to the GPU"      - 1 Adreno --device nvidia
+check_devices "GPU listed last"        "llvmpipe:cpu;lavapipe:cpu;Mali-G78:gpu" 1 Mali
+check_devices "only software: still one device for the app" "llvmpipe:cpu" 1 llvmpipe
+check_devices "two real GPUs + software: both GPUs, driver order kept" "llvmpipe:cpu;Turnip Adreno:gpu;Mali-G78:gpu" 2 Turnip
+grep -q "GPU: Adreno" "$TMP/dev1.log" || { echo "FAIL: the chosen GPU was not logged"; cat "$TMP/dev1.log"; exit 1; }
+grep -q "WARNING no GPU found" "$TMP/dev7.log" || { echo "FAIL: no warning when only software renderers exist"; cat "$TMP/dev7.log"; exit 1; }
+echo "PASS: server logs the chosen GPU and warns when there is none"
+grep -q "BCn textures:" "$TMP/dev1.log" || { echo "FAIL: the BCn decision was not logged"; cat "$TMP/dev1.log"; exit 1; }
+"$SERVER" --libvulkan "$TMP/libfakevk.so" --socket "$TMP/bad.sock" --bcn sometimes >/dev/null 2>&1; [ $? -eq 2 ] || { echo "FAIL: invalid --bcn accepted"; exit 1; }
+out="$("$SERVER" --socket "$TMP/bad.sock" --driver no-such-driver --driver-strict 2>&1)"; rc=$?
+{ [ $rc -ne 0 ] && echo "$out" | grep -q "driver not found"; } || { echo "FAIL: --driver-strict with an unknown driver ($rc: $out)"; exit 1; }
+echo "PASS: BCn decision logged; bad --bcn and unknown --driver --driver-strict are refused"
 
 echo "e2e OK"

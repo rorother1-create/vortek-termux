@@ -139,7 +139,7 @@ static bool startServer(const char* socketPath) {
         return false;
     }
 
-    char socketDir[PATH_MAX], logPath[PATH_MAX];
+    char socketDir[PATH_MAX], logPath[PATH_MAX + 16];
     snprintf(socketDir, sizeof(socketDir), "%s", socketPath);
     char* lastSlash = strrchr(socketDir, '/');
     if (lastSlash && lastSlash != socketDir) *lastSlash = 0;

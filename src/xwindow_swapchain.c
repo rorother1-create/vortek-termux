@@ -397,7 +397,7 @@ void XWindowSwapchain_acquireNextImage(XWindowSwapchain* swapchain, VkContext* c
     ThreadPool_run(context->threadPool, acquireNextImageThread, acquireNextImageRequest);
 }
 
-void XWindowSwapchain_presentImage(XWindowSwapchain* swapchain, VkContext* context, uint32_t imageIndex, VkSemaphore* waitSemaphores, uint32_t waitSemaphoreCount) {
+void XWindowSwapchain_presentImage(XWindowSwapchain* swapchain, VkContext* context, uint32_t imageIndex, const VkSemaphore* waitSemaphores, uint32_t waitSemaphoreCount) {
     XWindowSwapchain_Image* swapchainImage = &swapchain->images[imageIndex];
     VkCommandBuffer commandBuffer = swapchain->commandBuffers[imageIndex];
 

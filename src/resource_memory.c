@@ -51,6 +51,8 @@ ResourceMemory* ResourceMemory_allocate(VkContext* context, VkDevice device, VkM
                 hasExternalMemoryFd = false;
                 hasExternalMemoryDMABuf = false;
                 break;
+            case RESOURCE_MEMORY_TYPE_AUTO:
+                break;   // keep what the device reports
         }
 
         if (hasExternalMemoryFd) {

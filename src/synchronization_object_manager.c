@@ -44,7 +44,7 @@ void SynchronizationObjectManager_waitForFences(VkContext* context) {
     waitForFencesRequest->responseRing = context->ringPool[ringId].ring;
 
     char* inputBuffer = context->inputBuffer + sizeof(ringid_t);
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     vt_unserialize_vkWaitForFences((VkDevice)&deviceId, &waitForFencesRequest->fenceCount, NULL, &waitForFencesRequest->waitAll, &waitForFencesRequest->timeout, inputBuffer, NULL);
     waitForFencesRequest->device  = VkObject_fromId(deviceId);
 
@@ -60,7 +60,7 @@ void SynchronizationObjectManager_waitSemaphores(VkContext* context) {
     waitSemaphoresRequest->responseRing = context->ringPool[ringId].ring;;
 
     char* inputBuffer = context->inputBuffer + sizeof(ringid_t);
-    uint64_t deviceId;
+    uint64_t deviceId = 0;
     vt_unserialize_vkWaitSemaphores((VkDevice)&deviceId, &waitSemaphoresRequest->waitInfo, &waitSemaphoresRequest->timeout, inputBuffer, &waitSemaphoresRequest->memoryPool);
     waitSemaphoresRequest->device = VkObject_fromId(deviceId);
 

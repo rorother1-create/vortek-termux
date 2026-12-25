@@ -9,3 +9,7 @@ LICENSE. The copyright notices of the original authors apply to the code that or
 Changes in this project: ported to Termux (Android bionic) with Termux:X11 as the display; standalone
 renderer daemon; XPutImage presentation path; Xlib and XCB surfaces; automatic start of the renderer;
 Meson build system; vendored, X11-independent Vulkan headers.
+
+third_party/libadrenotools: libadrenotools by Billy Laws, BSD-2-Clause (see third_party/libadrenotools/LICENSE); its
+linkernsbypass component has its own LICENSE file. Used for custom GPU driver loading and the BCeNabler BCn patch.
+The custom-driver and BCn integration follows the ideas of bionic-vulkan-wrapper (Mesa-based Vulkan wrapper).

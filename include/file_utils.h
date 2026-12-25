@@ -64,7 +64,11 @@ static inline void* fileGetContents(char* filename, void* outData, size_t* outSi
         fseek(file, 0, SEEK_SET);
 
         char* buffer = malloc(fileSize + 1);
-        fread(buffer, 1, fileSize, file);
+        if (!buffer || fread(buffer, 1, fileSize, file) != fileSize) {
+            free(buffer);
+            fclose(file);
+            return NULL;
+        }
         buffer[fileSize] = '\0';
 
         fclose(file);
