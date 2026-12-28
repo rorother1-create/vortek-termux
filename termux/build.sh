@@ -24,16 +24,17 @@ rm -rf build
 meson setup build --prefix="$PREFIX" --buildtype=release
 meson compile -C build
 meson install -C build
+rm -f "$PREFIX/bin/vortek-x11" "$PREFIX/bin/vortek-adrenotools"   # replaced by vortek-conf
 
 echo
 echo "Installed:"
 echo "  $PREFIX/lib/libvulkan_vortek.so                       (Vulkan ICD, client)"
 echo "  $PREFIX/share/vulkan/icd.d/vortek_icd.aarch64.json    (ICD manifest)"
 echo "  $PREFIX/bin/vortek-server                             (server daemon)"
-echo "Next:  meson test -C build   then   termux/start-x11.sh"
+echo "Next:  meson test -C build   then   vortek-conf --run"
 echo "       (a Vulkan app that loads the Vortek ICD also starts vortek-server by itself when none is running)"
 if ls "$PREFIX"/share/vulkan/icd.d/lvp_icd*.json >/dev/null 2>&1; then
     echo
-    echo "note: the lavapipe software Vulkan driver is installed. New shells (and vortek-x11) hide it from apps;"
+    echo "note: the lavapipe software Vulkan driver is installed. New shells (and vortek-conf --run) hide it from apps;"
     echo "      to remove it completely:  pkg uninstall mesa-vulkan-icd-swrast"
 fi

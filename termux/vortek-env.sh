@@ -9,7 +9,7 @@ for _icd in "$PREFIX"/share/vulkan/icd.d/vortek_icd.*.json "$PREFIX"/share/vorte
     [ -f "$_icd" ] && export VK_ICD_FILENAMES="$_icd" && break
 done
 unset _icd
-export VK_DRIVER_FILES="$VK_ICD_FILENAMES"
+[ -n "${VK_ICD_FILENAMES:-}" ] && export VK_DRIVER_FILES="$VK_ICD_FILENAMES"
 export DISPLAY="${DISPLAY:-:0}"
 
 # no software renderers next to the GPU (same filter as etc/profile.d/vortek-vulkan.sh)

@@ -43,6 +43,65 @@ static bool requireDisplay = false;
 static DeviceSelectionOptions deviceOptions;
 static DriverOptions driverOptions;
 static BcnMode bcnMode = BCN_MODE_AUTO;
+static bool checkOnly = false;          /* --check-driver */
+
+/* Settings saved by vortek-conf: one line per file in $PREFIX/etc/vortek. */
+static const char* savedSetting(const char* name, char* line, size_t size) {
+    char path[PATH_MAX];
+    snprintf(path, sizeof(path), "%s/etc/vortek/%s", VORTEK_PREFIX, name);
+    FILE* file = fopen(path, "r");
+    if (!file) return NULL;
+    bool ok = fgets(line, (int)size, file) != NULL;
+    fclose(file);
+    if (!ok) return NULL;
+    line[strcspn(line, "\r\n")] = '\0';
+    return line[0] ? line : NULL;
+}
+
+/* --check-driver: create an instance on the loaded library and say which GPU and driver answer. */
+static int checkDriver(void* libvulkan) {
+    PFN_vkGetInstanceProcAddr getProc = (PFN_vkGetInstanceProcAddr)dlsym(libvulkan, "vkGetInstanceProcAddr");
+    PFN_vkCreateInstance createInstance = (PFN_vkCreateInstance)dlsym(libvulkan, "vkCreateInstance");
+    if (!getProc || !createInstance) {
+        fprintf(stderr, "check: the library has no Vulkan entry points\n");
+        return 1;
+    }
+
+    VkApplicationInfo app = {.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO, .apiVersion = VK_API_VERSION_1_1};
+    VkInstanceCreateInfo info = {.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, .pApplicationInfo = &app};
+    VkInstance instance = VK_NULL_HANDLE;
+    VkResult result = createInstance(&info, NULL, &instance);
+    if (result != VK_SUCCESS) {
+        fprintf(stderr, "check: vkCreateInstance failed (%d)\n", result);
+        return 1;
+    }
+
+    PFN_vkEnumeratePhysicalDevices enumerate = (PFN_vkEnumeratePhysicalDevices)getProc(instance, "vkEnumeratePhysicalDevices");
+    PFN_vkGetPhysicalDeviceProperties getProperties = (PFN_vkGetPhysicalDeviceProperties)getProc(instance, "vkGetPhysicalDeviceProperties");
+    PFN_vkGetPhysicalDeviceProperties2 getProperties2 = (PFN_vkGetPhysicalDeviceProperties2)getProc(instance, "vkGetPhysicalDeviceProperties2");
+
+    VkPhysicalDevice devices[8];
+    uint32_t count = 8;
+    result = enumerate && getProperties ? enumerate(instance, &count, devices) : VK_ERROR_INITIALIZATION_FAILED;
+    if ((result != VK_SUCCESS && result != VK_INCOMPLETE) || count == 0) {
+        fprintf(stderr, "check: the driver reports no GPU\n");
+        return 1;
+    }
+
+    for (uint32_t i = 0; i < count; i++) {
+        VkPhysicalDeviceProperties properties = {0};
+        getProperties(devices[i], &properties);
+        printf("GPU: %s (Vulkan %u.%u)\n", properties.deviceName, VK_API_VERSION_MAJOR(properties.apiVersion),
+               VK_API_VERSION_MINOR(properties.apiVersion));
+        if (getProperties2 && properties.apiVersion >= VK_API_VERSION_1_2) {
+            VkPhysicalDeviceDriverProperties driver = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES};
+            VkPhysicalDeviceProperties2 properties2 = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &driver};
+            getProperties2(devices[i], &properties2);
+            if (driver.driverName[0]) printf("Driver: %s %s\n", driver.driverName, driver.driverInfo);
+        }
+    }
+    return 0;
+}
 
 #ifndef VORTEK_LIBDIR
 #define VORTEK_LIBDIR VORTEK_PREFIX "/lib"
@@ -75,6 +134,7 @@ static void usage(const char* prog) {
         "      --driver NAME|DIR      use a custom GPU driver package (meta.json + libvulkan_*.so), arm64 only\n"
         "                             ($VORTEK_DRIVER; names are searched in $VORTEK_DRIVER_PATH,\n"
         "                             $PREFIX/share/vortek/drivers and ~/.local/share/vortek/drivers)\n"
+        "      --check-driver DIR     load a driver, print the GPU it reports, and exit\n"
         "      --driver-strict        fail instead of falling back to the system GPU driver\n"
         "      --hooks-dir DIR        adrenotools hook libraries ($VORTEK_HOOKS_DIR, default: $PREFIX/lib)\n"
         "      --bcn auto|off         enable BCn textures by patching the Adreno driver when possible\n"
@@ -226,12 +286,19 @@ int main(int argc, char** argv) {
         {"image-cache", required_argument, 0, 'c'}, {"resource-memory", required_argument, 0, 'r'},
         {"present-mode", required_argument, 0, 'p'}, {"max-fps", required_argument, 0, 'f'},
         {"extensions", required_argument, 0, 'e'}, {"async-pipelines", no_argument, 0, 'a'}, {"require-display", no_argument, 0, 'd'}, {"device", required_argument, 0, 1001}, {"allow-software", no_argument, 0, 1002},
-        {"driver", required_argument, 0, 1003}, {"driver-strict", no_argument, 0, 1004}, {"hooks-dir", required_argument, 0, 1005}, {"bcn", required_argument, 0, 1006}, {"idle-exit", required_argument, 0, 'i'},
+        {"driver", required_argument, 0, 1003}, {"driver-strict", no_argument, 0, 1004}, {"hooks-dir", required_argument, 0, 1005}, {"bcn", required_argument, 0, 1006}, {"check-driver", required_argument, 0, 1007}, {"idle-exit", required_argument, 0, 'i'},
         {"verbose", no_argument, 0, 'v'}, {"help", no_argument, 0, 'h'}, {0, 0, 0, 0}
     };
 
     const char* bcnOption = getenv("VORTEK_BCN");
     driverOptions.driver = getenv("VORTEK_DRIVER");
+    static char savedDriverLine[PATH_MAX], savedBcnLine[16], savedDeviceLine[128], savedSoftwareLine[16];
+    if (!driverOptions.driver || !*driverOptions.driver) driverOptions.driver = savedSetting("driver", savedDriverLine, sizeof(savedDriverLine));
+    if (!bcnOption || !*bcnOption) bcnOption = savedSetting("bcn", savedBcnLine, sizeof(savedBcnLine));
+    const char* savedDevice = savedSetting("device", savedDeviceLine, sizeof(savedDeviceLine));
+    if (savedDevice && strcmp(savedDevice, "auto") != 0) deviceOptions.selector = savedDevice;
+    const char* savedSoftware = savedSetting("allow-software", savedSoftwareLine, sizeof(savedSoftwareLine));
+    if (savedSoftware && strcmp(savedSoftware, "on") == 0) deviceOptions.allowSoftware = true;
     driverOptions.hooksDir = getenv("VORTEK_HOOKS_DIR");
 
     int opt;
@@ -277,6 +344,7 @@ int main(int argc, char** argv) {
             case 1004: driverOptions.strict = true; break;
             case 1005: driverOptions.hooksDir = optarg; break;
             case 1006: bcnOption = optarg; break;
+            case 1007: driverOptions.driver = optarg; driverOptions.strict = true; checkOnly = true; break;
             case 'i': idleExitSeconds = CLAMP(atoi(optarg), 0, 86400); break;
             case 'v': verbose = true; break;
             case 'h': usage(argv[0]); return 0;
@@ -295,7 +363,7 @@ int main(int argc, char** argv) {
         mkdirs(dirname(lockDir));
         snprintf(lockPath, sizeof(lockPath), "%s.lock", socketPath);
         int lockFd = open(lockPath, O_CREAT | O_RDWR | O_CLOEXEC, 0600);
-        if (lockFd < 0 || flock(lockFd, LOCK_EX | LOCK_NB) < 0) {
+        if (!checkOnly && (lockFd < 0 || flock(lockFd, LOCK_EX | LOCK_NB) < 0)) {
             fprintf(stderr, "vortek-server: already running for %s\n", socketPath);
             return 0;
         }
@@ -317,6 +385,8 @@ int main(int argc, char** argv) {
     snprintf(socketDirCopy, sizeof(socketDirCopy), "%s", socketPath);
     snprintf(driverTmpDir, sizeof(driverTmpDir), "%s/driver-tmp", dirname(socketDirCopy));
 
+    if (driverOptions.driver && strcmp(driverOptions.driver, "system") == 0) driverOptions.driver = NULL;
+
     driverOptions.libvulkanPath = libvulkanPath;
     driverOptions.driverSearchPath = driverSearchPath;
     if (!driverOptions.hooksDir || !*driverOptions.hooksDir) driverOptions.hooksDir = VORTEK_LIBDIR;
@@ -327,6 +397,7 @@ int main(int argc, char** argv) {
     void* libvulkan = VulkanLoader_open(&driverOptions, AdrenotoolsApi_get(), &loadInfo);
     if (libvulkan) fprintf(stderr, "vortek-server: Vulkan library: %s\n", loadInfo.description);
     if (!libvulkan) return 1;
+    if (checkOnly) return checkDriver(libvulkan);
     initVulkanWrapper(&vulkanWrapper, libvulkan);
     setDeviceSelectionOptions(&deviceOptions);
     setBcnMode(bcnMode);

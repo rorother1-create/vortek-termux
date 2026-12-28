@@ -199,15 +199,13 @@ if build_server
 
   # driver packages (meta.json + libvulkan_*.so) can be dropped here and selected with --driver NAME
   install_emptydir(get_option('datadir') / 'vortek' / 'drivers')
+  # the one user command: settings, custom drivers, launching apps (vortek-conf -h)
+  install_data('termux/vortek-conf.sh', rename : 'vortek-conf', install_dir : get_option('bindir'), install_mode : 'rwxr-xr-x')
   # login shells stop offering software Vulkan drivers (lavapipe, SwiftShader) to apps
   install_data('termux/vortek-profile.sh', rename : 'vortek-vulkan.sh', install_dir : get_option('sysconfdir') / 'profile.d')
 
-  # Launcher + environment helper (installed as `vortek-x11` and share/vortek/vortek-env.sh)
+  # environment helper used by `vortek-conf --run` (share/vortek/vortek-env.sh)
   install_data('termux/vortek-env.sh', install_dir : get_option('datadir') / 'vortek')
-  install_data('termux/start-x11.sh',
-               rename : 'vortek-x11',
-               install_dir : get_option('bindir'),
-               install_mode : 'rwxr-xr-x')
 
   # Client + server end to end, with a fake libvulkan (no GPU, no X server needed)
   test('e2e', find_program('bash'),

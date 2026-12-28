@@ -25,11 +25,20 @@ Both halves run as ordinary Termux processes, with **Termux:X11** as the display
                                                                               |
                                                        frame copied to RAM -> XPutImage -> Termux:X11 window
 
+## The `vortek-conf` command
+One command for settings, custom drivers and launching apps; `vortek-conf -h` lists everything. For example:
+
+    vortek-conf                                  # show the current settings
+    vortek-conf --adrenotools /path/to/folder    # use a custom driver
+    vortek-conf --run vkmark                     # start Termux:X11 + Vortek and run an app
+
+Settings are saved in `$PREFIX/etc/vortek/`. It replaces the former `vortek-x11` / `vortek-adrenotools` commands.
+
 ## Build and run (on the device, inside Termux)
 
     termux/build.sh            # deps + meson build + install client, ICD manifest and vortek-server
     meson test -C build        # handshake + GPU-free client<->server end-to-end test
-    termux/start-x11.sh        # Termux:X11 + server + `vkcube --wsi xlib` (vulkan-tools is installed by build.sh)
+    vortek-conf --run        # Termux:X11 + server + `vkcube --wsi xlib` (vulkan-tools is installed by build.sh)
 
 By hand:
 
@@ -42,7 +51,7 @@ defaults, so a plain `meson setup build` is enough). Installed files:
     $PREFIX/lib/libvulkan_vortek.so
     $PREFIX/share/vulkan/icd.d/vortek_icd.aarch64.json   (= /data/data/com.termux/files/usr/share/vulkan/icd.d/)
     $PREFIX/bin/vortek-server
-    $PREFIX/bin/vortek-x11                                (launcher: Termux:X11 + server + app)
+    $PREFIX/bin/vortek-conf                                (launcher: Termux:X11 + server + app)
     $PREFIX/share/vortek/vortek-env.sh                    (sets VK_ICD_FILENAMES, VORTEK_SERVER_PATH, DISPLAY)
     runtime socket:        $TMPDIR/.vortek/V0     (= $PREFIX/tmp/.vortek/V0)
     texture cache (opt-in): $PREFIX/tmp/vortek
@@ -171,10 +180,10 @@ These were read from a local copy of the termux-packages repository, not from me
 ## Checked against the Termux:X11 source
 Read from a local copy of `termux/termux-x11`:
 - **Process name:** the server always runs as a process named `termux-x11` (loader mode and the `app_process --nice-name` fallback
-  both use it), so `start-x11.sh` checks with `pgrep -x termux-x11`. Start it with `termux-x11 :0 &`; the app is the activity
+  both use it), so `vortek-conf --run` checks with `pgrep -x termux-x11`. Start it with `termux-x11 :0 &`; the app is the activity
   `com.termux.x11/com.termux.x11.MainActivity`. The notification's *Exit* button does not stop the `termux-x11` command.
 - **Socket:** `$TMPDIR/.X11-unix/X<n>`, `TMPDIR` defaulting to `/data/data/com.termux/files/usr/tmp`
-  (`cmdentrypoint.cpp`). `start-x11.sh` waits for exactly that file. If you use proot/chroot, `TMPDIR` must point at the
+  (`cmdentrypoint.cpp`). `vortek-conf --run` waits for exactly that file. If you use proot/chroot, `TMPDIR` must point at the
   container's `/tmp` (proot: `--shared-tmp`); the Termux README says so too.
 - **Authentication:** the server has no X authority handling, so `vortek-server` connects as a plain local client.
 - **Pixel format (verifies the BGRA design):** the root visual is depth 24 with masks `0xFF0000/0x00FF00/0x0000FF` at 32 bits per
@@ -200,7 +209,7 @@ Read from a local copy of `termux/termux-x11`:
 Vortek's ICD advertises only `VK_KHR_surface` and `VK_KHR_xlib_surface` (the server injects those two and removes the Android
 surface), and the display is Termux:X11, so apps must not choose another window system on their own. Termux's own `vkcube` is
 built with Wayland, XCB and Xlib support and defaults to `--wsi auto`, which can pick one Vortek does not offer.
-`vortek-env.sh` (sourced by `start-x11.sh` / `vortek-x11`) therefore:
+`vortek-env.sh` (sourced by `vortek-conf --run` / `vortek-conf --run`) therefore:
 - unsets `WAYLAND_DISPLAY` and sets `XDG_SESSION_TYPE=x11`;
 - sets `SDL_VIDEODRIVER=x11`, `GDK_BACKEND=x11`, `QT_QPA_PLATFORM=xcb` (Qt's name for its X11 plugin), `CLUTTER_BACKEND=x11`,
   `MOZ_ENABLE_WAYLAND=0`, `ELECTRON_OZONE_PLATFORM_HINT=x11`;
@@ -217,7 +226,7 @@ driver's Android surface extension, and keeps all other driver extensions. `incl
 types itself (like `vulkan_xlib.h`), so no xcb headers are needed to build.
 
 Nothing can present without a display, so that is checked up front:
-- `start-x11.sh` / `vortek-x11` stop with an error if `$TMPDIR/.X11-unix/X<n>` does not appear (after starting Termux:X11);
+- `vortek-conf --run` / `vortek-conf --run` stop with an error if `$TMPDIR/.X11-unix/X<n>` does not appear (after starting Termux:X11);
   `VORTEK_ALLOW_NO_DISPLAY=1` overrides this.
 - `vortek-server` probes `$DISPLAY` at start-up and logs whether it is reachable; `--require-display` (which the launcher
   passes) makes it exit with status 1 instead of running without one.
@@ -259,7 +268,7 @@ listening on the socket, the client starts the server itself, waits for the sock
 
 Things to know:
 - The server uses *its own* `DISPLAY` (it is an X11 client), inherited from the app that started it. Start your apps on the
-  same Termux:X11 display, or run `vortek-x11` / `vortek-server --require-display` yourself first.
+  same Termux:X11 display, or run `vortek-conf --run` / `vortek-server --require-display` yourself first.
 - Because the manifest is in the default ICD directory, every Vulkan app that loads all ICDs will also start Vortek's server.
   Set `VORTEK_NO_AUTOSTART=1` (or pin the app to another driver with `VK_ICD_FILENAMES`) if you do not want that.
 - If the server fails to come up, the app waits up to the timeout and then Vortek simply is not available; the reason is in `server.log`.
@@ -273,11 +282,14 @@ anything of type CPU) are hidden, unless there is no GPU at all. Server options 
 
 **Software drivers from other packages.** Termux's `vulkan-loader-generic` *recommends* `vulkan-icd`, which installs lavapipe
 (`mesa-vulkan-icd-swrast`); the loader then offers it to apps next to Vortek, and apps may pick it. `termux/build.sh` installs with
-`--no-install-recommends`, and login shells (`etc/profile.d/vortek-vulkan.sh`) plus `vortek-x11` set
+`--no-install-recommends`, and login shells (`etc/profile.d/vortek-vulkan.sh`) plus `vortek-conf --run` set
 `VK_LOADER_DRIVERS_DISABLE=*lvp_icd*,*swiftshader*`. Real GPU drivers (for example Turnip) are not filtered.
 `VORTEK_ALLOW_SOFTWARE=1` keeps the software ones. Shells that were already open need to be restarted.
 
 ## Custom GPU drivers (adrenotools format)
+**Easiest way:** `vortek-conf --adrenotools /path/to/driver` (.zip, folder or `libvulkan_*.so`; without a path it asks).
+It installs the driver, tests it and remembers it. `vortek-conf --system` goes back. The manual way is below.
+
 A driver package is a folder with the driver library and a `meta.json`, e.g.:
 
     my-turnip/
@@ -290,7 +302,7 @@ A driver package is a folder with the driver library and a `meta.json`, e.g.:
 The library loaded is `libraryName` from `meta.json` (a plain file name). Without it, the first `libvulkan_*.so`, then `vulkan*.so`.
 
     mkdir -p $PREFIX/share/vortek/drivers && unzip my-turnip.zip -d $PREFIX/share/vortek/drivers/my-turnip
-    VORTEK_DRIVER=my-turnip vortek-x11            # or: vortek-server --driver my-turnip, or --driver /path/to/folder
+    VORTEK_DRIVER=my-turnip vortek-conf --run            # or: vortek-server --driver my-turnip, or --driver /path/to/folder
 
 - Names are searched in `$VORTEK_DRIVER_PATH`, `$PREFIX/share/vortek/drivers`, `~/.local/share/vortek/drivers`.
 - The folder must be in Termux's own storage (not `/sdcard`, which does not allow loading libraries) and must not be world-writable.
