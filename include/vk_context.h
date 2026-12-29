@@ -19,6 +19,7 @@ typedef struct VkContext {
     uint8_t presentMode;
     uint16_t maxFramerate;
     bool asyncPipelineCreation;
+    bool useDri3;
 
     bool hasExternalMemoryFd;
     bool hasExternalMemoryDMABuf;
@@ -69,6 +70,7 @@ typedef struct VkContextOptions {
     uint8_t presentMode;                    // index into supportedPresentModes
     uint16_t maxFramerate;                  // 0 = unlimited (forced to 60 for FIFO)
     bool asyncPipelineCreation;
+    bool useDri3;                           // try zero-copy DRI3 presentation
     const char** exposedDeviceExtensions;   // NULL = expose everything the driver has
     int exposedDeviceExtensionCount;
 } VkContextOptions;

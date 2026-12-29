@@ -59,6 +59,7 @@ server_sources = files(
   'src/resource_memory.c',
   'src/xwindow_swapchain.c',
   'src/x11_window.c',
+  'src/ahb_present.c',
   'src/wsi_extensions.c',
   'src/texture_decoder.c',
   'src/shader_inspector.c',
@@ -189,14 +190,15 @@ if have_adrenotools
 endif
 
 if build_server
-  x11_dep = dependency('x11')   # Xlib: only src/x11_window.c uses it
+  # Only src/x11_window.c uses these: Xlib, and xcb's DRI3 + Present for zero-copy presentation
+  x11_deps = [dependency('x11'), dependency('x11-xcb'), dependency('xcb-dri3'), dependency('xcb-present')]
 
   vortek_server = executable('vortek-server',
     server_sources + shared_sources,
     include_directories : [inc] + adrenotools_incs,
     c_args : common_args + ['-DVORTEK_SERVER_BUILD', '-DVK_USE_PLATFORM_ANDROID_KHR'] + adrenotools_args,
     link_with : adrenotools_link,
-    dependencies : [x11_dep, thread_dep, dl_dep, m_dep] + (have_adrenotools ? [android_dep, log_dep] : []),
+    dependencies : x11_deps + [thread_dep, dl_dep, m_dep] + (have_adrenotools ? [android_dep, log_dep] : []),
     install : true)
 
   # driver packages (meta.json + libvulkan_*.so) can be dropped here and selected with --driver NAME

@@ -2,6 +2,7 @@
 #define VORTEK_XWINDOW_SWAPCHAIN_H
 
 #include "vortek.h"
+#include "ahb_present.h"
 
 typedef struct XWindowSwapchain_Image {
     VkImage image;
@@ -29,6 +30,7 @@ typedef struct XWindowSwapchain {
     void* stagingPixels;
     bool stagingCoherent;
     X11Target* target;
+    AhbPresenter* ahbPresenter;   /* zero-copy path; NULL = XPutImage */
     VkCommandPool commandPool;
     VkCommandBuffer* commandBuffers;
     uint64_t lastIdleTime;
@@ -40,7 +42,7 @@ extern int getMinImageCountForPresentMode(VkPresentModeKHR presentMode);
 extern int indexOfPresentMode(VkPresentModeKHR presentMode);
 extern VkSurfaceFormatKHR* getSurfaceFormats(uint32_t* formatCount);
 
-extern XWindowSwapchain* XWindowSwapchain_create(VkDevice device, uint32_t graphicsQueueIndex, VkSwapchainCreateInfoKHR* swapchainInfo, WindowSystem* windowSystem, int windowId);
+extern XWindowSwapchain* XWindowSwapchain_create(VkDevice device, uint32_t graphicsQueueIndex, VkSwapchainCreateInfoKHR* swapchainInfo, WindowSystem* windowSystem, int windowId, bool useDri3);
 extern void XWindowSwapchain_destroy(VkDevice device, XWindowSwapchain* swapchain);
 extern void XWindowSwapchain_acquireNextImage(XWindowSwapchain* swapchain, VkContext* context, uint64_t timeout, VkSemaphore signalSemaphore, VkFence fence, ringid_t ringId);
 extern void XWindowSwapchain_presentImage(XWindowSwapchain* swapchain, VkContext* context, uint32_t imageIndex, const VkSemaphore* waitSemaphores, uint32_t waitSemaphoreCount);

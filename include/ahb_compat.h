@@ -27,16 +27,23 @@ typedef struct AHardwareBuffer_Desc {
 } AHardwareBuffer_Desc;
 
 enum {
+    AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM = 1,
     AHARDWAREBUFFER_FORMAT_BLOB = 0x21,
 };
 
 enum {
     AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN = 3UL,
     AHARDWAREBUFFER_USAGE_CPU_WRITE_OFTEN = 3UL << 4,
+    AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE = 1UL << 8,
+    AHARDWAREBUFFER_USAGE_GPU_FRAMEBUFFER = 1UL << 9,
 };
 
 extern int AHardwareBuffer_allocate(const AHardwareBuffer_Desc* desc, AHardwareBuffer** outBuffer);
 extern void AHardwareBuffer_release(AHardwareBuffer* buffer);
 extern int AHardwareBuffer_getFd(AHardwareBuffer* buffer);   /* first fd of the native handle, or -1 */
+
+/* Android 8.0+ (API 26). On older systems describe() zeroes `outDesc` and send returns non-zero. */
+extern void AHardwareBuffer_describe(const AHardwareBuffer* buffer, AHardwareBuffer_Desc* outDesc);
+extern int AHardwareBuffer_sendHandleToUnixSocket(const AHardwareBuffer* buffer, int socketFd);
 
 #endif

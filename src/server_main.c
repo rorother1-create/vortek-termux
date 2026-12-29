@@ -139,6 +139,8 @@ static void usage(const char* prog) {
         "      --hooks-dir DIR        adrenotools hook libraries ($VORTEK_HOOKS_DIR, default: $PREFIX/lib)\n"
         "      --bcn auto|off         enable BCn textures by patching the Adreno driver when possible\n"
         "                             ($VORTEK_BCN, default: auto)\n"
+        "      --x11-present copy|dri3  how frames reach Termux:X11: XPutImage, or zero-copy DRI3 (experimental,\n"
+        "                             falls back to copy; $VORTEK_X11_PRESENT, default: copy)\n"
         "  -d, --require-display      refuse to start unless the X display ($DISPLAY, Termux:X11) can be opened\n"
         "  -i, --idle-exit SECONDS    exit after this long with no clients (0 = never; the client library\n"
         "                             auto-starts the server with an idle timeout)\n"
@@ -287,10 +289,12 @@ int main(int argc, char** argv) {
         {"present-mode", required_argument, 0, 'p'}, {"max-fps", required_argument, 0, 'f'},
         {"extensions", required_argument, 0, 'e'}, {"async-pipelines", no_argument, 0, 'a'}, {"require-display", no_argument, 0, 'd'}, {"device", required_argument, 0, 1001}, {"allow-software", no_argument, 0, 1002},
         {"driver", required_argument, 0, 1003}, {"driver-strict", no_argument, 0, 1004}, {"hooks-dir", required_argument, 0, 1005}, {"bcn", required_argument, 0, 1006}, {"check-driver", required_argument, 0, 1007}, {"idle-exit", required_argument, 0, 'i'},
+        {"x11-present", required_argument, 0, 1008},
         {"verbose", no_argument, 0, 'v'}, {"help", no_argument, 0, 'h'}, {0, 0, 0, 0}
     };
 
     const char* bcnOption = getenv("VORTEK_BCN");
+    const char* x11PresentOption = getenv("VORTEK_X11_PRESENT");
     driverOptions.driver = getenv("VORTEK_DRIVER");
     static char savedDriverLine[PATH_MAX], savedBcnLine[16], savedDeviceLine[128], savedSoftwareLine[16];
     if (!driverOptions.driver || !*driverOptions.driver) driverOptions.driver = savedSetting("driver", savedDriverLine, sizeof(savedDriverLine));
@@ -345,6 +349,7 @@ int main(int argc, char** argv) {
             case 1005: driverOptions.hooksDir = optarg; break;
             case 1006: bcnOption = optarg; break;
             case 1007: driverOptions.driver = optarg; driverOptions.strict = true; checkOnly = true; break;
+            case 1008: x11PresentOption = optarg; break;
             case 'i': idleExitSeconds = CLAMP(atoi(optarg), 0, 86400); break;
             case 'v': verbose = true; break;
             case 'h': usage(argv[0]); return 0;
@@ -376,6 +381,11 @@ int main(int argc, char** argv) {
         if (strcmp(bcnOption, "auto") == 0) bcnMode = BCN_MODE_AUTO;
         else if (strcmp(bcnOption, "off") == 0) bcnMode = BCN_MODE_OFF;
         else { fprintf(stderr, "invalid --bcn '%s' (auto or off)\n", bcnOption); return 2; }
+    }
+
+    if (x11PresentOption && *x11PresentOption) {
+        if (strcmp(x11PresentOption, "dri3") == 0) contextOptions.useDri3 = true;
+        else if (strcmp(x11PresentOption, "copy") != 0) { fprintf(stderr, "invalid --x11-present '%s' (copy or dri3)\n", x11PresentOption); return 2; }
     }
 
     char driverSearchPath[PATH_MAX * 3];

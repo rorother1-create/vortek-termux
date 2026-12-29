@@ -102,9 +102,9 @@ device-extension filter, ...). Defaults: Vulkan version = what the driver report
   `vulkan_xcb.h` there declare the few X types themselves, so no X11 headers are needed outside `x11_window.c`.
 
 ## Known limits
-- Present is a CPU round trip (GPU → RAM → X socket): fine for demos and light apps, not a zero-copy path. MIT-SHM exists
-  in Termux:X11 (see below) but would not remove the copy for us, because our frames sit in Vulkan-mapped memory that
-  cannot be placed in a SysV segment. The real fix is the DRI3 path described below, which is future work.
+- By default, present is a CPU round trip (GPU → RAM → X socket): fine for demos and light apps, not zero-copy. MIT-SHM
+  exists in Termux:X11 (see below) but would not remove the copy for us, because our frames sit in Vulkan-mapped memory
+  that cannot be placed in a SysV segment. `--x11-present dri3` (see below) avoids the round trip.
 - A client disconnect tears down its context but does not destroy the Vulkan objects it created; restart `vortek-server` if you churn many clients.
 - Swapchain images are copied assuming `TRANSFER_SRC` layout, without an explicit layout barrier.
 - `RGBA8` surface formats are not offered.
@@ -200,10 +200,19 @@ Read from a local copy of `termux/termux-x11`:
   - `DRM_FORMAT_MOD_LINEAR` / invalid / `1274` (raw mmappable fd): the server mmaps the fd as BGRA8, a CPU-visible copy path;
   - `1255` / `1256` (flipped) / `1257` (RGBA): an `AHardwareBuffer` handle passed over a unix socket, formats
     `R8G8B8X8`, `R8G8B8A8` or `B8G8R8A8` only: the zero-copy GPU path.
-- **Design for a zero-copy present** (not written): allocate an `AHardwareBuffer` per swapchain image, import it into Vulkan with
-  `VK_ANDROID_external_memory_android_hardware_buffer` (the server already enables that extension), render/copy into it, then send it with
-  DRI3 `PixmapFromBuffers` (modifier 1255) and `PresentPixmap` to the window, using `xshmfence` for synchronization. Needs
-  `xcb-dri3`, `xcb-present` and `xcb-sync`, and can only be tested on a device with Termux:X11 running.
+
+### Zero-copy presentation (experimental, off by default)
+`vortek-server --x11-present dri3`, or `VORTEK_X11_PRESENT=dri3` for auto-started servers (stop a running server first).
+Each frame is copied by the GPU into one of three `AHardwareBuffer`s, which Termux:X11 shows through DRI3
+(modifier 1255) and Present (`src/ahb_present.c`, `src/x11_window.c`). A buffer is reused only after the server's idle
+event. Termux:X11 flips a full-screen window's buffer; for smaller windows it still copies on its side, with the CPU.
+
+It falls back to `XPutImage` if the X server has no DRI3 1.2 (e.g. `termux-x11 -disable-dri3`), the Android version is
+older than 8.0, the driver cannot import the buffer, or no buffer comes back within a second. `server.log` or the
+server's terminal says which path is in use.
+
+**Not run on a device.** The fallback and the Present/idle-event logic were run on a PC (Xvfb, which has no DRI3);
+the `AHardwareBuffer` allocation, Vulkan import and DRI3 handshake have only been compiled.
 
 ## X11 is forced
 Vortek's only window systems are Xlib and XCB, and the display is Termux:X11, so apps must not choose another window system on their own. Termux's own `vkcube` is

@@ -219,7 +219,7 @@ VkSurfaceFormatKHR* getSurfaceFormats(uint32_t* formatCount) {
     return surfaceFormats;
 }
 
-XWindowSwapchain* XWindowSwapchain_create(VkDevice device, uint32_t graphicsQueueIndex, VkSwapchainCreateInfoKHR* swapchainInfo, WindowSystem* windowSystem, int windowId) {
+XWindowSwapchain* XWindowSwapchain_create(VkDevice device, uint32_t graphicsQueueIndex, VkSwapchainCreateInfoKHR* swapchainInfo, WindowSystem* windowSystem, int windowId, bool useDri3) {
     XWindowSwapchain* swapchain = calloc(1, sizeof(XWindowSwapchain));
     swapchain->device = device;
     swapchain->windowId = windowId;
@@ -247,6 +247,13 @@ XWindowSwapchain* XWindowSwapchain_create(VkDevice device, uint32_t graphicsQueu
     }
 
     vulkanWrapper.vkGetDeviceQueue(device, graphicsQueueIndex, 0, &swapchain->queue);
+
+    if (useDri3) {
+        swapchain->ahbPresenter = AhbPresenter_create(device, windowSystem, (unsigned long)(uint32_t)windowId, swapchain->commandPool,
+                                                      graphicsQueueIndex, swapchain->imageSize[0], swapchain->imageSize[1]);
+        println(swapchain->ahbPresenter ? "vortek-server: presenting through DRI3" :
+                                          "vortek-server: DRI3 presentation not available, using XPutImage");
+    }
     return swapchain;
 
 error:
@@ -256,6 +263,9 @@ error:
 
 void XWindowSwapchain_destroy(VkDevice device, XWindowSwapchain* swapchain) {
     if (!swapchain) return;
+
+    AhbPresenter_destroy(swapchain->ahbPresenter);   /* before the command pool it allocates from */
+    swapchain->ahbPresenter = NULL;
 
     X11Target_destroy(swapchain->target);
     swapchain->target = NULL;
@@ -396,23 +406,37 @@ void XWindowSwapchain_acquireNextImage(XWindowSwapchain* swapchain, VkContext* c
 
 void XWindowSwapchain_presentImage(XWindowSwapchain* swapchain, VkContext* context, uint32_t imageIndex, const VkSemaphore* waitSemaphores, uint32_t waitSemaphoreCount) {
     XWindowSwapchain_Image* swapchainImage = &swapchain->images[imageIndex];
-    VkCommandBuffer commandBuffer = swapchain->commandBuffers[imageIndex];
+    VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
 
-    VkCommandBufferBeginInfo beginInfo = {0};
-    beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-    beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-    vulkanWrapper.vkBeginCommandBuffer(commandBuffer, &beginInfo);
+    if (swapchain->ahbPresenter) {
+        commandBuffer = AhbPresenter_record(swapchain->ahbPresenter, swapchainImage->image);
+        if (!commandBuffer) {
+            println("vortek-server: DRI3 presentation stopped working, using XPutImage");
+            AhbPresenter_destroy(swapchain->ahbPresenter);
+            swapchain->ahbPresenter = NULL;
+        }
+    }
+    bool zeroCopy = commandBuffer != VK_NULL_HANDLE;
 
-    VkBufferImageCopy region = {0};
-    region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-    region.imageSubresource.layerCount = 1;
-    region.imageExtent.width = swapchain->imageSize[0];
-    region.imageExtent.height = swapchain->imageSize[1];
-    region.imageExtent.depth = 1;
+    if (!zeroCopy) {
+        commandBuffer = swapchain->commandBuffers[imageIndex];
 
-    /* Same layout assumption as the original code (no explicit barrier). */
-    vulkanWrapper.vkCmdCopyImageToBuffer(commandBuffer, swapchainImage->image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, swapchain->stagingBuffer, 1, &region);
-    vulkanWrapper.vkEndCommandBuffer(commandBuffer);
+        VkCommandBufferBeginInfo beginInfo = {0};
+        beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+        beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+        vulkanWrapper.vkBeginCommandBuffer(commandBuffer, &beginInfo);
+
+        VkBufferImageCopy region = {0};
+        region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        region.imageSubresource.layerCount = 1;
+        region.imageExtent.width = swapchain->imageSize[0];
+        region.imageExtent.height = swapchain->imageSize[1];
+        region.imageExtent.depth = 1;
+
+        /* Same layout assumption as the original code (no explicit barrier). */
+        vulkanWrapper.vkCmdCopyImageToBuffer(commandBuffer, swapchainImage->image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, swapchain->stagingBuffer, 1, &region);
+        vulkanWrapper.vkEndCommandBuffer(commandBuffer);
+    }
 
     VkSubmitInfo submitInfo = {0};
     submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -435,7 +459,13 @@ void XWindowSwapchain_presentImage(XWindowSwapchain* swapchain, VkContext* conte
         result = vulkanWrapper.vkWaitForFences(swapchain->device, 1, &swapchainImage->fence, VK_TRUE, PRESENT_WAIT_TIMEOUT_NS);
     }
 
-    if (result == VK_SUCCESS) {
+    if (result == VK_SUCCESS && zeroCopy) {
+        if (!AhbPresenter_present(swapchain->ahbPresenter)) {
+            AhbPresenter_destroy(swapchain->ahbPresenter);
+            swapchain->ahbPresenter = NULL;
+        }
+    }
+    else if (result == VK_SUCCESS) {
         if (!swapchain->stagingCoherent) {
             VkMappedMemoryRange range = {0};
             range.sType = VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;

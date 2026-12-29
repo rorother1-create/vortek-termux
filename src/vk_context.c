@@ -111,6 +111,7 @@ VkContext* createVkContext(int clientFd, const VkContextOptions* options) {
     context->presentMode = options->presentMode;
     context->maxFramerate = options->maxFramerate;
     context->asyncPipelineCreation = options->asyncPipelineCreation;
+    context->useDri3 = options->useDri3;
 
     if (options->exposedDeviceExtensions && options->exposedDeviceExtensionCount > 0) {
         context->exposedDeviceExtensions = ArrayList_fromStrings(options->exposedDeviceExtensions, options->exposedDeviceExtensionCount);

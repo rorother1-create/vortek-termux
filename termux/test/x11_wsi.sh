@@ -17,6 +17,8 @@ trap cleanup EXIT
     -o "$TMP/x11_wsi_test" "$ROOT/termux/test/x11_wsi_test.c" -lX11-xcb -lX11 -ldl || exit 2
 
 args=(--socket "$TMP/vt.sock" --require-display)
+# X11_PRESENT=dri3 runs the same checks over the zero-copy path (or its fallback where the X server lacks DRI3)
+[ -n "${X11_PRESENT:-}" ] && args+=(--x11-present "$X11_PRESENT")
 [ -n "$DRIVER" ] && args+=(--libvulkan "$DRIVER")
 "$BUILD/vortek-server" "${args[@]}" >"$TMP/server.log" 2>&1 &
 SERVER_PID=$!
@@ -26,4 +28,5 @@ for _ in $(seq 1 50); do [ -S "$TMP/vt.sock" ] && break; sleep 0.1; done
 VORTEK_SERVER_PATH="$TMP/vt.sock" VORTEK_NO_AUTOSTART=1 timeout 60 "$TMP/x11_wsi_test" "$BUILD/libvulkan_vortek.so"
 rc=$?
 kill -0 "$SERVER_PID" 2>/dev/null || { echo "FAIL: the server died"; cat "$TMP/server.log"; rc=1; }
+grep -h "DRI3" "$TMP/server.log" | sort | uniq -c
 exit $rc

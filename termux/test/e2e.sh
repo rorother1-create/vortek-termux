@@ -138,6 +138,7 @@ grep -q "BCn textures:" "$TMP/dev1.log" || { echo "FAIL: the BCn decision was no
 "$SERVER" --libvulkan "$TMP/libfakevk.so" --socket "$TMP/bad.sock" --bcn sometimes >/dev/null 2>&1; [ $? -eq 2 ] || { echo "FAIL: invalid --bcn accepted"; exit 1; }
 out="$("$SERVER" --socket "$TMP/bad.sock" --driver no-such-driver --driver-strict 2>&1)"; rc=$?
 { [ $rc -ne 0 ] && echo "$out" | grep -q "driver not found"; } || { echo "FAIL: --driver-strict with an unknown driver ($rc: $out)"; exit 1; }
+"$SERVER" --libvulkan "$TMP/libfakevk.so" --socket "$TMP/bad.sock" --x11-present sometimes >/dev/null 2>&1; [ $? -eq 2 ] || { echo "FAIL: invalid --x11-present accepted"; exit 1; }
 echo "PASS: BCn decision logged; bad --bcn and unknown --driver --driver-strict are refused"
 
 echo "e2e OK"

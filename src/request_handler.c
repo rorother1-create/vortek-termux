@@ -2044,7 +2044,7 @@ void vt_handle_vkCreateSwapchainKHR(VkContext* context) {
      * then reports VK_SUBOPTIMAL_KHR. Only a window that is gone loses the surface. */
     XWindowSwapchain* swapchain = NULL;
     if (windowSize[0] > 0 && windowSize[1] > 0) {
-        swapchain = XWindowSwapchain_create(device, context->graphicsQueueIndex, &createInfo, &context->windowSystem, windowId);
+        swapchain = XWindowSwapchain_create(device, context->graphicsQueueIndex, &createInfo, &context->windowSystem, windowId, context->useDri3);
         if (!swapchain) result = VK_ERROR_INITIALIZATION_FAILED;
     }
     else result = VK_ERROR_SURFACE_LOST_KHR;

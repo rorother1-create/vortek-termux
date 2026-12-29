@@ -42,7 +42,7 @@ Test programs are `build_by_default : false`.
 | Client (ICD) | `client_main.c` (connect, auto-start, rings), `vulkan_calls.c`, `client_vk_object.c`, `vk_object_pool.c`, `descriptor_update_template.c`, `client_async_pipeline_manager.c` |
 | Server core | `server_main.c` (options, accept loop, saved settings), `vk_context.c`, `request_handler.c` (dispatch), `server_vk_object.c`, `vulkan_helper.c` |
 | Server features | `resource_memory.c`, `texture_decoder.c` (CPU BCn), `shader_inspector.c`, `server_async_pipeline_manager.c`, `synchronization_object_manager.c` |
-| Presentation | `x11_window.c` (the only server file that includes Xlib), `xwindow_swapchain.c`, `wsi_extensions.c` (which window-system extensions apps see) |
+| Presentation | `x11_window.c` (the only server file that includes Xlib/xcb), `ahb_present.c`, `xwindow_swapchain.c`, `wsi_extensions.c` (which window-system extensions apps see) |
 | Driver choice | `vulkan_loader.c`, `driver_package.c`, `json_lite.c`, `adrenotools_bridge.c`, `bcn_support.c`, `device_selection.c` |
 | Platform shims | `termux_shm.c` (memfd only, despite the `ashmem...` function name), `ahb_compat.c` (AHardwareBuffer via `dlopen`) |
 | Shared | `arrays.c`, `ring_buffer.c`; `ring_buffer_pool.h` and `memory_pool.h` are header-only |
@@ -96,7 +96,7 @@ including `DISPLAY`.
 
 Other variables: `VORTEK_DRIVER_PATH`, `VORTEK_HOOKS_DIR`, `VORTEK_SERVER_BIN`, `VORTEK_SERVER_ARGS`,
 `VORTEK_NO_AUTOSTART`, `VORTEK_AUTOSTART_IDLE`, `VORTEK_AUTOSTART_TIMEOUT_MS`, `VORTEK_SKIP_X11`, `VORTEK_X11_ARGS`,
-`VORTEK_ALLOW_NO_DISPLAY`, `VORTEK_FORCE_X11`, `VORTEK_ALLOW_SOFTWARE`.
+`VORTEK_ALLOW_NO_DISPLAY`, `VORTEK_FORCE_X11`, `VORTEK_ALLOW_SOFTWARE`, `VORTEK_X11_PRESENT`.
 
 ## Verifying changes
 
@@ -111,7 +111,8 @@ Other variables: `VORTEK_DRIVER_PATH`, `VORTEK_HOOKS_DIR`, `VORTEK_SERVER_BIN`, 
 
 - Confirmed on a device by the owner: clean build, `vkmark` and `vulkaninfo` work. Not yet confirmed on a device:
   loading a custom adrenotools driver, the BCn patch, `vortek-conf`.
-- Frames are copied through the CPU. Termux:X11's DRI3 `AHardwareBuffer` path would avoid that (not implemented).
+- Frames are copied through the CPU by default. `--x11-present dri3` / `VORTEK_X11_PRESENT=dri3` is a zero-copy path
+  through `AHardwareBuffer` + DRI3 + Present (`ahb_present.c`); it has not been run on a device.
 - Only `B8G8R8A8` surfaces; the swapchain copy assumes `TRANSFER_SRC` layout without a barrier.
 - A client disconnect does not destroy the Vulkan objects it created; restart the server to free them.
 - `vortek-conf --software on` only changes what the server lists. The loader filter for lavapipe/SwiftShader stays

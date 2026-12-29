@@ -9,9 +9,9 @@ pkg install -y git clang ninja pkg-config procps python-pip x11-repo
 
 # Termux has no `meson` package: it comes from pip (this is what worked on a real device).
 command -v meson >/dev/null 2>&1 || pip install meson
-# libx11 + xorgproto: only vortek-server needs them (Xlib). The Vulkan headers are vendored in
+# libx11 (+ libX11-xcb), libxcb (DRI3, Present) and xorgproto: only vortek-server needs them. The Vulkan headers are vendored in
 # include/vulkan, so the vulkan-headers package is not needed to build.
-pkg install -y libx11 xorgproto termux-x11-nightly
+pkg install -y libx11 libxcb xorgproto termux-x11-nightly
 
 # The ICD manifest is only read by the Khronos loader (vulkan-loader-generic). The Android
 # loader package (vulkan-loader-android) does not use ICD manifests; the two conflict, and
