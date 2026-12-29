@@ -3,6 +3,7 @@
 #include "vulkan_helper.h"
 #include "dma_utils.h"
 #include "string_utils.h"
+#include "wsi_extensions.h"
 
 #define VK_MAKE_VERSION_STR(s, v) sprintf(s, "%d.%d.%d", VK_VERSION_MAJOR(v), VK_VERSION_MINOR(v), VK_VERSION_PATCH(v))
 
@@ -452,7 +453,10 @@ VkExtensionProperties* getExposedDeviceExtensionProperties(VkContext* context, V
 
     injectExtensions2(context, &dstProperties, propertyCount,
                       globalImplementedDeviceExtensions, ARRAY_SIZE(globalImplementedDeviceExtensions), NULL, 0);
-    return dstProperties;
+
+    VkExtensionProperties* exposed = mp_alloc(&context->memoryPool, (*propertyCount + WSI_DEVICE_EXTENSION_COUNT) * sizeof(VkExtensionProperties));
+    *propertyCount = Wsi_filterExtensions(dstProperties, *propertyCount, wsiDeviceExtensions, WSI_DEVICE_EXTENSION_COUNT, exposed);
+    return exposed;
 }
 
 void checkFormatProperties(VkPhysicalDevice physicalDevice, VkFormat format, VkFormatProperties* formatProperties) {

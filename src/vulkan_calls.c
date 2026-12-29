@@ -1804,6 +1804,29 @@ VkResult vt_call_vkGetPhysicalDeviceSurfacePresentModesKHR(VkPhysicalDevice phys
     return (VkResult)result;
 }
 
+/*
+ * VK_KHR_get_surface_capabilities2 needs nothing new from the server: both queries wrap the 1.0 ones. No extension
+ * that adds pNext structures to them is advertised, so anything chained is left as the app set it.
+ */
+VkResult vt_call_vkGetPhysicalDeviceSurfaceCapabilities2KHR(VkPhysicalDevice physicalDevice, const VkPhysicalDeviceSurfaceInfo2KHR* pSurfaceInfo, VkSurfaceCapabilities2KHR* pSurfaceCapabilities) {
+    return vt_call_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, pSurfaceInfo->surface, &pSurfaceCapabilities->surfaceCapabilities);
+}
+
+VkResult vt_call_vkGetPhysicalDeviceSurfaceFormats2KHR(VkPhysicalDevice physicalDevice, const VkPhysicalDeviceSurfaceInfo2KHR* pSurfaceInfo, uint32_t* pSurfaceFormatCount, VkSurfaceFormat2KHR* pSurfaceFormats) {
+    if (!pSurfaceFormats) return vt_call_vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, pSurfaceInfo->surface, pSurfaceFormatCount, NULL);
+    if (*pSurfaceFormatCount == 0) return VK_INCOMPLETE;
+
+    VkSurfaceFormatKHR* formats = calloc(*pSurfaceFormatCount, sizeof(VkSurfaceFormatKHR));
+    if (!formats) return VK_ERROR_OUT_OF_HOST_MEMORY;
+
+    VkResult result = vt_call_vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, pSurfaceInfo->surface, pSurfaceFormatCount, formats);
+    if (result == VK_SUCCESS || result == VK_INCOMPLETE) {
+        for (uint32_t i = 0; i < *pSurfaceFormatCount; i++) pSurfaceFormats[i].surfaceFormat = formats[i];
+    }
+    free(formats);
+    return result;
+}
+
 VkResult vt_call_vkCreateSwapchainKHR(VkDevice device, const VkSwapchainCreateInfoKHR* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkSwapchainKHR* pSwapchain) {
     VT_CALL_LOCK();
     VkObject* deviceObject = VkObject_fromHandle(device);
@@ -1817,10 +1840,13 @@ VkResult vt_call_vkCreateSwapchainKHR(VkDevice device, const VkSwapchainCreateIn
     VT_SEND_CHECKED(REQUEST_CODE_VK_CREATE_SWAPCHAIN_KHR, VT_RETURN);
     VT_RECV_CHECKED(VT_RETURN);
     
-    uint64_t swapchainId;
-    vt_unserialize_VkSwapchainKHR((VkSwapchainKHR)&swapchainId, inputBuffer, &globalMemoryPool);
-    VkObject* swapchainObject = VkObject_create(VK_OBJECT_TYPE_SWAPCHAIN_KHR, swapchainId);
-    *pSwapchain = VkObject_toHandle(swapchainObject);
+    *pSwapchain = VK_NULL_HANDLE;
+    if (result == VK_SUCCESS) {
+        uint64_t swapchainId;
+        vt_unserialize_VkSwapchainKHR((VkSwapchainKHR)&swapchainId, inputBuffer, &globalMemoryPool);
+        VkObject* swapchainObject = VkObject_create(VK_OBJECT_TYPE_SWAPCHAIN_KHR, swapchainId);
+        *pSwapchain = VkObject_toHandle(swapchainObject);
+    }
     
     VT_CALL_UNLOCK();
     return (VkResult)result;     
@@ -3321,6 +3347,8 @@ static const struct VulkanFunc vkDispatchTable[] = {
     {"vkGetPhysicalDeviceSurfaceCapabilitiesKHR", vt_call_vkGetPhysicalDeviceSurfaceCapabilitiesKHR},
     {"vkGetPhysicalDeviceSurfaceFormatsKHR", vt_call_vkGetPhysicalDeviceSurfaceFormatsKHR},
     {"vkGetPhysicalDeviceSurfacePresentModesKHR", vt_call_vkGetPhysicalDeviceSurfacePresentModesKHR},
+    {"vkGetPhysicalDeviceSurfaceCapabilities2KHR", vt_call_vkGetPhysicalDeviceSurfaceCapabilities2KHR},
+    {"vkGetPhysicalDeviceSurfaceFormats2KHR", vt_call_vkGetPhysicalDeviceSurfaceFormats2KHR},
     {"vkCreateSwapchainKHR", vt_call_vkCreateSwapchainKHR},
     {"vkDestroySwapchainKHR", vt_call_vkDestroySwapchainKHR},
     {"vkGetSwapchainImagesKHR", vt_call_vkGetSwapchainImagesKHR},

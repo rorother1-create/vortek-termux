@@ -2,6 +2,7 @@
 #include "vk_context.h"
 #include "vulkan_helper.h"
 #include "shared_memory.h"
+#include "wsi_extensions.h"
 
 #define MSG_DEBUG_UNIMPLEMENTED_FUNC "%s not implemented yet\n"
 
@@ -10,7 +11,8 @@ void vt_handle_vkCreateInstance(VkContext* context) {
     vt_unserialize_vkCreateInstance(&createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
 
     /* window-system surface extensions are implemented by the client (the driver must not see them) */
-    const char* skipExtensions[] = {"VK_KHR_surface", "VK_KHR_xlib_surface", "VK_KHR_xcb_surface"};
+    const char* skipExtensions[WSI_INSTANCE_EXTENSION_COUNT];
+    for (int i = 0; i < WSI_INSTANCE_EXTENSION_COUNT; i++) skipExtensions[i] = wsiInstanceExtensions[i].name;
 
 #if ENABLE_VALIDATION_LAYER
     createInfo.ppEnabledLayerNames = validationLayers;
@@ -214,28 +216,30 @@ void vt_handle_vkEnumerateInstanceVersion(VkContext* context) {
 }
 
 void vt_handle_vkEnumerateInstanceExtensionProperties(VkContext* context) {
-    uint32_t propertyCount = 0;
-    vt_unserialize_vkEnumerateInstanceExtensionProperties(NULL, &propertyCount, NULL, context->inputBuffer, &context->memoryPool);
-    VkResult result;
+    uint32_t capacity = 0;   // size of the app's array; 0 means "only tell me how many there are"
+    vt_unserialize_vkEnumerateInstanceExtensionProperties(NULL, &capacity, NULL, context->inputBuffer, &context->memoryPool);
 
-    uint32_t exposedExtensionCount;
-    result = vulkanWrapper.vkEnumerateInstanceExtensionProperties(NULL, &exposedExtensionCount, NULL);
+    /* Always fetch the driver's whole list: the app's array size says nothing about how long that is. */
+    uint32_t driverCount = 0;
+    VkResult result = vulkanWrapper.vkEnumerateInstanceExtensionProperties(NULL, &driverCount, NULL);
+    if (result != VK_SUCCESS) driverCount = 0;
 
-    VkExtensionProperties* exposedExtensions = mp_alloc(&context->memoryPool, propertyCount * sizeof(VkExtensionProperties));
-    result = vulkanWrapper.vkEnumerateInstanceExtensionProperties(NULL, &exposedExtensionCount, exposedExtensions);
+    VkExtensionProperties* driverExtensions = calloc(driverCount + 1, sizeof(VkExtensionProperties));
+    VkExtensionProperties* extensions = calloc(driverCount + WSI_INSTANCE_EXTENSION_COUNT, sizeof(VkExtensionProperties));
+    if (result == VK_SUCCESS) result = vulkanWrapper.vkEnumerateInstanceExtensionProperties(NULL, &driverCount, driverExtensions);
 
-    const char* extraExtensions[] = {"VK_KHR_surface", "VK_KHR_xlib_surface", "VK_KHR_xcb_surface"};
-    const char* skipExtensions[] = {"VK_KHR_android_surface"};
-    injectExtensions2(context, &exposedExtensions, &exposedExtensionCount,
-                      extraExtensions, ARRAY_SIZE(extraExtensions),
-                      skipExtensions, ARRAY_SIZE(skipExtensions));
+    uint32_t total = Wsi_filterExtensions(driverExtensions, driverCount, wsiInstanceExtensions, WSI_INSTANCE_EXTENSION_COUNT, extensions);
+    uint32_t propertyCount = total;
+    if (capacity > 0 && capacity < total) {
+        propertyCount = capacity;
+        if (result == VK_SUCCESS) result = VK_INCOMPLETE;
+    }
 
-    bool nullProperties = propertyCount == 0;
-    VkExtensionProperties* properties = !nullProperties ? exposedExtensions : NULL;
-    if (nullProperties) propertyCount = exposedExtensionCount;
-
-    VT_SERIALIZE_CMD(vkEnumerateInstanceExtensionProperties, NULL, &propertyCount, properties);
+    VT_SERIALIZE_CMD(vkEnumerateInstanceExtensionProperties, NULL, &propertyCount, capacity > 0 ? extensions : NULL);
     vt_send(context->clientRing, result, outputBuffer, bufferSize);
+
+    free(driverExtensions);
+    free(extensions);
 }
 
 void vt_handle_vkEnumerateDeviceExtensionProperties(VkContext* context) {
@@ -245,9 +249,14 @@ void vt_handle_vkEnumerateDeviceExtensionProperties(VkContext* context) {
     vt_unserialize_vkEnumerateDeviceExtensionProperties((VkPhysicalDevice)&physicalDeviceId, NULL, &propertyCount, NULL, context->inputBuffer, &context->memoryPool);
     VkPhysicalDevice physicalDevice = VkObject_fromId(physicalDeviceId);
 
-    bool nullProperties = propertyCount == 0;
+    uint32_t capacity = propertyCount;   // the call below replaces it with the number of extensions
+    bool nullProperties = capacity == 0;
     VkExtensionProperties* properties = getExposedDeviceExtensionProperties(context, physicalDevice, &propertyCount);
     VkResult result = properties ? VK_SUCCESS : VK_ERROR_OUT_OF_HOST_MEMORY;
+    if (properties && !nullProperties && capacity < propertyCount) {
+        propertyCount = capacity;
+        result = VK_INCOMPLETE;
+    }
 
     VT_SERIALIZE_CMD(vkEnumerateDeviceExtensionProperties, NULL, NULL, &propertyCount, !nullProperties ? properties : NULL);
     vt_send(context->clientRing, result, outputBuffer, bufferSize);
@@ -1944,7 +1953,8 @@ void vt_handle_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(VkContext* context) {
     vt_unserialize_vkGetPhysicalDeviceSurfaceCapabilitiesKHR((VkPhysicalDevice)&physicalDeviceId, (VkSurfaceKHR)&windowId, NULL, context->inputBuffer, &context->memoryPool);
 
     short windowSize[2];
-    getWindowSize(&context->windowSystem, windowId, windowSize);
+    int windowDepth;
+    WindowSystem_getGeometry(&context->windowSystem, (unsigned long)(uint32_t)windowId, windowSize, &windowDepth);
     VkExtent2D extent = {windowSize[0], windowSize[1]};
     VkPresentModeKHR presentMode = supportedPresentModes[context->presentMode];
 
@@ -1962,8 +1972,9 @@ void vt_handle_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(VkContext* context) {
     surfaceCapabilities.maxImageArrayLayers = 1;
     surfaceCapabilities.supportedTransforms = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
     surfaceCapabilities.currentTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
+    /* Same rule as Mesa's X11 WSI: a 32-bit (ARGB) window is blended by a compositor, any other depth is opaque. */
     surfaceCapabilities.supportedCompositeAlpha = VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR |
-                                                  VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR;
+        (windowDepth == 32 ? VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR : VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR);
     surfaceCapabilities.supportedUsageFlags = VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
                                               VK_IMAGE_USAGE_SAMPLED_BIT |
                                               VK_IMAGE_USAGE_TRANSFER_DST_BIT |
@@ -1977,30 +1988,40 @@ void vt_handle_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(VkContext* context) {
 
 void vt_handle_vkGetPhysicalDeviceSurfaceFormatsKHR(VkContext* context) {
     uint64_t physicalDeviceId = 0;
-    uint32_t surfaceFormatCount = 0;
+    uint32_t capacity = 0;
 
-    vt_unserialize_vkGetPhysicalDeviceSurfaceFormatsKHR((VkPhysicalDevice)&physicalDeviceId, NULL, &surfaceFormatCount, NULL, context->inputBuffer, &context->memoryPool);
+    vt_unserialize_vkGetPhysicalDeviceSurfaceFormatsKHR((VkPhysicalDevice)&physicalDeviceId, NULL, &capacity, NULL, context->inputBuffer, &context->memoryPool);
 
-    VkSurfaceFormatKHR* surfaceFormats = surfaceFormatCount > 0 ? getSurfaceFormats(&surfaceFormatCount) : NULL;
-    if (surfaceFormatCount == 0) getSurfaceFormats(&surfaceFormatCount);
+    uint32_t formatCount = 0;
+    VkSurfaceFormatKHR* surfaceFormats = getSurfaceFormats(&formatCount);
+    VkResult result = VK_SUCCESS;
+    if (capacity > 0 && capacity < formatCount) {
+        formatCount = capacity;
+        result = VK_INCOMPLETE;
+    }
 
-    VT_SERIALIZE_CMD(vkGetPhysicalDeviceSurfaceFormatsKHR, VK_NULL_HANDLE, NULL, &surfaceFormatCount, surfaceFormats);
-    vt_send(context->clientRing, VK_SUCCESS, outputBuffer, bufferSize);
+    VT_SERIALIZE_CMD(vkGetPhysicalDeviceSurfaceFormatsKHR, VK_NULL_HANDLE, NULL, &formatCount, capacity > 0 ? surfaceFormats : NULL);
+    vt_send(context->clientRing, result, outputBuffer, bufferSize);
 
     MEMFREE(surfaceFormats);
 }
 
 void vt_handle_vkGetPhysicalDeviceSurfacePresentModesKHR(VkContext* context) {
     uint64_t physicalDeviceId = 0;
-    uint32_t presentModeCount = 0;
+    uint32_t capacity = 0;
 
-    vt_unserialize_vkGetPhysicalDeviceSurfacePresentModesKHR((VkPhysicalDevice)&physicalDeviceId, NULL, &presentModeCount, NULL, context->inputBuffer, &context->memoryPool);
+    vt_unserialize_vkGetPhysicalDeviceSurfacePresentModesKHR((VkPhysicalDevice)&physicalDeviceId, NULL, &capacity, NULL, context->inputBuffer, &context->memoryPool);
 
-    VkPresentModeKHR* presentModes = presentModeCount > 0 ? (VkPresentModeKHR*)supportedPresentModes : NULL;   // only read by the serializer
-    if (presentModeCount == 0) presentModeCount = ARRAY_SIZE(supportedPresentModes);
+    VkPresentModeKHR* presentModes = capacity > 0 ? (VkPresentModeKHR*)supportedPresentModes : NULL;   // only read by the serializer
+    uint32_t presentModeCount = ARRAY_SIZE(supportedPresentModes);
+    VkResult result = VK_SUCCESS;
+    if (capacity > 0 && capacity < presentModeCount) {
+        presentModeCount = capacity;
+        result = VK_INCOMPLETE;
+    }
 
     VT_SERIALIZE_CMD(vkGetPhysicalDeviceSurfacePresentModesKHR, VK_NULL_HANDLE, NULL, &presentModeCount, presentModes);
-    vt_send(context->clientRing, VK_SUCCESS, outputBuffer, bufferSize);
+    vt_send(context->clientRing, result, outputBuffer, bufferSize);
 }
 
 void vt_handle_vkCreateSwapchainKHR(VkContext* context) {
@@ -2019,8 +2040,10 @@ void vt_handle_vkCreateSwapchainKHR(VkContext* context) {
 
     RingBuffer_unsetStatus(context->clientRing, SWAPCHAIN_STATUS_SUBOPTIMAL);
 
+    /* The window may have been resized since the app asked for its size. Build what was asked for; the first acquire
+     * then reports VK_SUBOPTIMAL_KHR. Only a window that is gone loses the surface. */
     XWindowSwapchain* swapchain = NULL;
-    if (createInfo.imageExtent.width == windowSize[0] && createInfo.imageExtent.height == windowSize[1]) {
+    if (windowSize[0] > 0 && windowSize[1] > 0) {
         swapchain = XWindowSwapchain_create(device, context->graphicsQueueIndex, &createInfo, &context->windowSystem, windowId);
         if (!swapchain) result = VK_ERROR_INITIALIZATION_FAILED;
     }

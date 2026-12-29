@@ -31,6 +31,9 @@ extern bool WindowSystem_isAvailable(WindowSystem* ws);
 /* Window size in pixels, {0, 0} when the window does not exist (anymore). */
 extern void WindowSystem_getSize(WindowSystem* ws, unsigned long window, short* outSize);
 
+/* Size and depth from one query; `outDepth` may be NULL. */
+extern void WindowSystem_getGeometry(WindowSystem* ws, unsigned long window, short* outSize, int* outDepth);
+
 /* A drawing target bound to one window and one CPU-visible BGRA8 pixel buffer. */
 extern X11Target* X11Target_create(WindowSystem* ws, unsigned long window, void* pixels, int width, int height);
 extern bool X11Target_present(X11Target* target);

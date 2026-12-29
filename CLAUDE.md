@@ -42,7 +42,7 @@ Test programs are `build_by_default : false`.
 | Client (ICD) | `client_main.c` (connect, auto-start, rings), `vulkan_calls.c`, `client_vk_object.c`, `vk_object_pool.c`, `descriptor_update_template.c`, `client_async_pipeline_manager.c` |
 | Server core | `server_main.c` (options, accept loop, saved settings), `vk_context.c`, `request_handler.c` (dispatch), `server_vk_object.c`, `vulkan_helper.c` |
 | Server features | `resource_memory.c`, `texture_decoder.c` (CPU BCn), `shader_inspector.c`, `server_async_pipeline_manager.c`, `synchronization_object_manager.c` |
-| Presentation | `x11_window.c` (the only file that includes Xlib), `xwindow_swapchain.c` |
+| Presentation | `x11_window.c` (the only server file that includes Xlib), `xwindow_swapchain.c`, `wsi_extensions.c` (which window-system extensions apps see) |
 | Driver choice | `vulkan_loader.c`, `driver_package.c`, `json_lite.c`, `adrenotools_bridge.c`, `bcn_support.c`, `device_selection.c` |
 | Platform shims | `termux_shm.c` (memfd only, despite the `ashmem...` function name), `ahb_compat.c` (AHardwareBuffer via `dlopen`) |
 | Shared | `arrays.c`, `ring_buffer.c`; `ring_buffer_pool.h` and `memory_pool.h` are header-only |
@@ -102,6 +102,8 @@ Other variables: `VORTEK_DRIVER_PATH`, `VORTEK_HOOKS_DIR`, `VORTEK_SERVER_BIN`, 
 
 - Run `meson test -C build`. It uses a fake Vulkan driver (`termux/test/e2e/fakevk.c`, device list in
   `FAKEVK_DEVICES`, `;`-separated) and needs no GPU or X server.
+- Presentation changes: `DISPLAY=:0 termux/test/x11_wsi.sh build` (real X server and Vulkan driver; on a PC, Xvfb +
+  lavapipe). Do not advertise a window-system extension without its client entry points.
 - A change to `meson.build`, a script or the recipe is not covered by those tests: build and run it.
 - Real rendering, X11 presentation and custom-driver loading can only be checked on a phone. Say what was not run.
 

@@ -20719,6 +20719,7 @@ static inline void vt_unserialize_VkDeviceCreateInfo(VkDeviceCreateInfo* val, ch
 static inline int vt_sizeof_VkExtensionProperties(const VkExtensionProperties* val) {
     int bufferSize = 4;
     bufferSize += strlen(val->extensionName) + 1;
+    bufferSize += 4;    /* specVersion */
     return bufferSize;
 }
 

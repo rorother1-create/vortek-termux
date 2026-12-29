@@ -102,7 +102,6 @@ static VkResult createStagingBuffer(XWindowSwapchain* swapchain) {
 }
 
 static VkResult createOffscreenImage(XWindowSwapchain* swapchain, XWindowSwapchain_Image* swapchainImage, VkFormat imageFormat, VkImageUsageFlags imageUsage) {
-    BITMASK_UNSET(imageUsage, VK_IMAGE_USAGE_TRANSFER_DST_BIT);
     BITMASK_SET(imageUsage, VK_IMAGE_USAGE_TRANSFER_SRC_BIT);
 
     VkImageCreateInfo imageInfo = {0};
@@ -228,11 +227,10 @@ XWindowSwapchain* XWindowSwapchain_create(VkDevice device, uint32_t graphicsQueu
     swapchain->imageCount = swapchainInfo->minImageCount;
     swapchain->images = calloc(swapchain->imageCount, sizeof(XWindowSwapchain_Image));
     swapchain->windowSystem = windowSystem;
-    getWindowSize(windowSystem, windowId, swapchain->windowSize);
-    swapchain->lastSizeCheckTime = nanoTime();
+    swapchain->lastSizeCheckTime = 0;   /* compare with the window on the first acquire */
 
-    swapchain->imageSize[0] = swapchain->windowSize[0];
-    swapchain->imageSize[1] = swapchain->windowSize[1];
+    swapchain->imageSize[0] = (short)swapchainInfo->imageExtent.width;
+    swapchain->imageSize[1] = (short)swapchainInfo->imageExtent.height;
     if (swapchain->imageSize[0] <= 0 || swapchain->imageSize[1] <= 0) goto error;
 
     if (createStagingBuffer(swapchain) != VK_SUCCESS) goto error;
@@ -331,12 +329,11 @@ static void acquireNextImageThread(void* param) {
             }
         }
 
-        if (RingBuffer_hasStatus(req->context->clientRing, SWAPCHAIN_STATUS_SUBOPTIMAL)) {
-            result = VK_SUBOPTIMAL_KHR;
+        /* SUBOPTIMAL is a success code: it may only be returned together with an acquired image. */
+        if (imageIndex >= 0) {
+            if (RingBuffer_hasStatus(req->context->clientRing, SWAPCHAIN_STATUS_SUBOPTIMAL)) result = VK_SUBOPTIMAL_KHR;
             break;
         }
-
-        if (imageIndex >= 0) break;
 
         if (req->timeout == 0) {
             result = VK_NOT_READY;
@@ -381,7 +378,7 @@ void XWindowSwapchain_acquireNextImage(XWindowSwapchain* swapchain, VkContext* c
         short windowSize[2];
         getWindowSize(swapchain->windowSystem, swapchain->windowId, windowSize);
 
-        if (swapchain->windowSize[0] != windowSize[0] || swapchain->windowSize[1] != windowSize[1]) {
+        if (swapchain->imageSize[0] != windowSize[0] || swapchain->imageSize[1] != windowSize[1]) {
             RingBuffer_setStatus(context->clientRing, SWAPCHAIN_STATUS_SUBOPTIMAL);
         }
     }

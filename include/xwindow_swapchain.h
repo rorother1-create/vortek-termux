@@ -22,7 +22,6 @@ typedef struct XWindowSwapchain {
     XWindowSwapchain_Image* images;
     int imageCount;
     short imageSize[2];
-    short windowSize[2];
     VkQueue queue;
     WindowSystem* windowSystem;
     VkBuffer stagingBuffer;

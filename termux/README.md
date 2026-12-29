@@ -206,8 +206,7 @@ Read from a local copy of `termux/termux-x11`:
   `xcb-dri3`, `xcb-present` and `xcb-sync`, and can only be tested on a device with Termux:X11 running.
 
 ## X11 is forced
-Vortek's ICD advertises only `VK_KHR_surface` and `VK_KHR_xlib_surface` (the server injects those two and removes the Android
-surface), and the display is Termux:X11, so apps must not choose another window system on their own. Termux's own `vkcube` is
+Vortek's only window systems are Xlib and XCB, and the display is Termux:X11, so apps must not choose another window system on their own. Termux's own `vkcube` is
 built with Wayland, XCB and Xlib support and defaults to `--wsi auto`, which can pick one Vortek does not offer.
 `vortek-env.sh` (sourced by `vortek-conf --run` / `vortek-conf --run`) therefore:
 - unsets `WAYLAND_DISPLAY` and sets `XDG_SESSION_TYPE=x11`;
@@ -215,15 +214,23 @@ built with Wayland, XCB and Xlib support and defaults to `--wsi auto`, which can
   `MOZ_ENABLE_WAYLAND=0`, `ELECTRON_OZONE_PLATFORM_HINT=x11`;
 - makes the default demo `vkcube --wsi xlib`.
 
-`VORTEK_FORCE_X11=0` turns the environment part off. Apps that can only create *XCB* Vulkan surfaces (`VK_KHR_xcb_surface`)
-are not supported yet; adding it would be small, because surface creation is client-side and only stores the window id.
+`VORTEK_FORCE_X11=0` turns the environment part off.
 
 ## Window systems and "no display"
 Vulkan apps present into an X11 window, and both kinds of X11 Vulkan surface work: **Xlib** (`VK_KHR_xlib_surface`) and **XCB**
 (`VK_KHR_xcb_surface`). Surface creation is client-side and only records the 32-bit X window id, which Xlib and XCB share, so
-the server needs no XCB code. The ICD reports `VK_KHR_surface`, `VK_KHR_xlib_surface` and `VK_KHR_xcb_surface`, hides the
-driver's Android surface extension, and keeps all other driver extensions. `include/vulkan/vulkan_xcb.h` declares the three xcb
+the server needs no XCB code. `include/vulkan/vulkan_xcb.h` declares the three xcb
 types itself (like `vulkan_xlib.h`), so no xcb headers are needed to build.
+
+Window-system extensions come from Vortek, not from the Android driver (`src/wsi_extensions.c`):
+
+- instance: `VK_KHR_surface`, `VK_KHR_xlib_surface`, `VK_KHR_xcb_surface`, `VK_KHR_get_surface_capabilities2`;
+- device: `VK_KHR_swapchain`.
+
+The driver's other window-system extensions (swapchain maintenance and mutable format, incremental present, present
+id/wait, HDR metadata, display timing, ...) are hidden because Vortek does not implement them. Other driver extensions
+are passed through. Opaque windows offer `OPAQUE` and `INHERIT` composite alpha; 32-bit windows offer
+`PRE_MULTIPLIED` and `INHERIT`.
 
 Nothing can present without a display, so that is checked up front:
 - `vortek-conf --run` / `vortek-conf --run` stop with an error if `$TMPDIR/.X11-unix/X<n>` does not appear (after starting Termux:X11);

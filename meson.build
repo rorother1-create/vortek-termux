@@ -59,6 +59,7 @@ server_sources = files(
   'src/resource_memory.c',
   'src/xwindow_swapchain.c',
   'src/x11_window.c',
+  'src/wsi_extensions.c',
   'src/texture_decoder.c',
   'src/shader_inspector.c',
   'src/server_async_pipeline_manager.c',
@@ -114,6 +115,7 @@ test('handshake', handshake_test, timeout : 30)
 
 # pure logic tests (no driver, no Android): device ranking, driver packages, driver loading / BCn policy
 foreach t : [['device_selection', ['src/device_selection.c']],
+             ['wsi_extensions', ['src/wsi_extensions.c']],
              ['driver_package', ['src/json_lite.c', 'src/driver_package.c']],
              ['driver_loader', ['src/json_lite.c', 'src/driver_package.c', 'src/vulkan_loader.c', 'src/bcn_support.c']]]
   test(t[0], executable(t[0] + '_test',

@@ -72,8 +72,13 @@ bool WindowSystem_isAvailable(WindowSystem* ws) {
 }
 
 void WindowSystem_getSize(WindowSystem* ws, unsigned long window, short* outSize) {
+    WindowSystem_getGeometry(ws, window, outSize, NULL);
+}
+
+void WindowSystem_getGeometry(WindowSystem* ws, unsigned long window, short* outSize, int* outDepth) {
     outSize[0] = 0;
     outSize[1] = 0;
+    if (outDepth) *outDepth = 0;
 
     pthread_mutex_lock(&ws->mutex);
     Display* display = getDisplay(ws);
@@ -84,6 +89,7 @@ void WindowSystem_getSize(WindowSystem* ws, unsigned long window, short* outSize
         if (XGetGeometry(display, (Drawable)window, &root, &x, &y, &width, &height, &borderWidth, &depth)) {
             outSize[0] = (short)width;
             outSize[1] = (short)height;
+            if (outDepth) *outDepth = (int)depth;
         }
     }
     pthread_mutex_unlock(&ws->mutex);
