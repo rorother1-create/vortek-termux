@@ -90,6 +90,13 @@ int main(void) {
       struct stat st; CHECK(stat(tmpDir, &st) == 0 && S_ISDIR(st.st_mode), "tmp dir created");
       CHECK(strstr(info.description, "Turnip") && strstr(info.description, "24.1"), "description: %s", info.description); }
 
+    /* the temporary directory is created even when its parent does not exist yet */
+    { char nested[PATH_MAX + 64]; snprintf(nested, sizeof(nested), "%s/not-yet/driver-tmp", root);
+      DriverOptions o = baseOptions(hooks, nested); o.driver = "turnip";
+      VulkanLoader_open(&o, &fakeApi, &info);
+      struct stat st; CHECK(stat(nested, &st) == 0 && S_ISDIR(st.st_mode), "tmp dir and parent created"); }
+    openCalls = 1;
+
     /* every failure: fall back to the system driver, or fail with --driver-strict */
     struct { const char* label; const char* driver; const AdrenotoolsApi* api; const char* hooksDir; bool failOpen; int api_level; int expectOpenCalls; } cases[] = {
         {"unknown package",        "nope",   &fakeApi, hooks,      false, 33, 0},

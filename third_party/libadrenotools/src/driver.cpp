@@ -21,9 +21,8 @@ void *adrenotools_open_libvulkan(int dlopenFlags, int featureFlags, const char *
     if (!linkernsbypass_load_status())
         return nullptr;
 
-    // Always use memfd on Q+ since it's guaranteed to work
-    if (android_get_device_api_level() >= 29)
-        tmpLibDir = nullptr;
+    // Vortek change (see VENDORED.md): upstream drops tmpLibDir on Q+ to use a memfd, which does not work for Termux
+    // processes. Keep the caller's directory; a memfd is still used when none is given.
 
     // Verify that params for specific features are only passed if they are enabled
     if (!(featureFlags & ADRENOTOOLS_DRIVER_FILE_REDIRECT) && fileRedirectDir)

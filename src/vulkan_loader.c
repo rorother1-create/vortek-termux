@@ -1,4 +1,5 @@
 #include <dlfcn.h>
+#include <errno.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -32,6 +33,19 @@ static bool fileExistsIn(const char* directory, const char* name) {
     return access(path, F_OK) == 0;
 }
 
+/* The parent may not exist yet: --check-driver can run before any server has created the socket directory. */
+static void makeTmpDir(const char* path) {
+    if (mkdir(path, 0700) == 0 || errno != ENOENT) return;
+
+    char parent[PATH_MAX];
+    snprintf(parent, sizeof(parent), "%s", path);
+    char* slash = strrchr(parent, '/');
+    if (!slash || slash == parent) return;
+    *slash = '\0';
+    mkdir(parent, 0700);
+    mkdir(path, 0700);
+}
+
 static void* openCustomDriver(const DriverOptions* options, const AdrenotoolsApi* adrenotools, DriverLoadInfo* info) {
     info->packageStatus = DriverPackage_load(options->driver, options->driverSearchPath, options->deviceApiLevel, &info->package);
     if (info->packageStatus != DRIVER_PACKAGE_OK) {
@@ -47,12 +61,15 @@ static void* openCustomDriver(const DriverOptions* options, const AdrenotoolsApi
                 options->hooksDir ? options->hooksDir : "(no directory)");
         return NULL;
     }
-    if (options->tmpDir) mkdir(options->tmpDir, 0700);
+    if (options->tmpDir) makeTmpDir(options->tmpDir);
+    dlerror();   /* so that what is reported below comes from this attempt */
 
     void* handle = adrenotools->openLibvulkan(RTLD_NOW | RTLD_LOCAL, VORTEK_ADRENOTOOLS_DRIVER_CUSTOM, options->tmpDir, options->hooksDir,
                                               info->package.directory, info->package.libraryName, NULL, NULL);
     if (!handle) {
-        println("vortek-server: adrenotools could not load %s%s (needs Android 9 or newer)", info->package.directory, info->package.libraryName);
+        const char* reason = dlerror();
+        println("vortek-server: adrenotools could not load %s%s: %s", info->package.directory, info->package.libraryName,
+                reason ? reason : "no linker error was reported");
         return NULL;
     }
 

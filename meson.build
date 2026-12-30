@@ -149,7 +149,7 @@ adrenotools_args = []
 adrenotools_link = []
 adrenotools_incs = []
 if have_adrenotools
-  # vendored, unmodified: third_party/libadrenotools (BSD-2-Clause). Built without warnings, it is not our code.
+  # vendored (one change, see VENDORED.md): third_party/libadrenotools (BSD-2-Clause). Built without warnings, it is not our code.
   at = 'third_party/libadrenotools'
   at_options = ['cpp_std=c++17', 'warning_level=0']
   at_public_inc = include_directories(at / 'include')
