@@ -17,13 +17,18 @@ project('vortek', 'c',
 
 cc = meson.get_compiler('c')
 
+# The adrenotools hooks get a directory of their own: it is searched before everything else when Android's libraries are
+# loaded for a custom driver, so in $PREFIX/lib Termux's libraries (libandroid-stub's libbinder_ndk.so, for one) would
+# replace the system's.
+hooks_dir = get_option('libdir') / 'vortek'
+
 common_args = [
   '-Wno-unused-function',
   '-D_GNU_SOURCE',
   # The install prefix reaches the code through this one define (socket directory, texture cache, server location).
   '-DVORTEK_PREFIX="@0@"'.format(get_option('prefix')),
   # where the adrenotools hook libraries are installed
-  '-DVORTEK_LIBDIR="@0@"'.format(get_option('prefix') / get_option('libdir')),
+  '-DVORTEK_HOOKS_DIR="@0@"'.format(get_option('prefix') / hooks_dir),
 ]
 
 thread_dep = dependency('threads')
@@ -165,7 +170,7 @@ if have_adrenotools
     include_directories : at_private_inc,
     dependencies : [android_dep],
     override_options : at_options)
-  # the hook libraries adrenotools loads at run time; installed next to the Vulkan ICD
+  # the hook libraries adrenotools loads at run time, installed into hooks_dir
   hook_impl = shared_library('hook_impl',
     files(at / 'src/hook/hook_impl.cpp'),
     include_directories : at_private_inc,
@@ -173,7 +178,8 @@ if have_adrenotools
     dependencies : [log_dep, android_dep, dl_dep],
     gnu_symbol_visibility : 'hidden',
     override_options : at_options,
-    install : true)
+    install : true,
+    install_dir : hooks_dir)
   foreach hook : ['main_hook', 'file_redirect_hook', 'gsl_alloc_hook']
     shared_library(hook,
       files(at / 'src/hook' / hook + '.c'),
@@ -182,8 +188,16 @@ if have_adrenotools
       link_args : ['-Wl,-z,global'],
       gnu_symbol_visibility : 'hidden',
       override_options : ['warning_level=0'],
-      install : true)
+      install : true,
+      install_dir : hooks_dir)
   endforeach
+  # the hooks are C++; their runtime is the one library from $PREFIX/lib they need
+  # (a script, not install_symlink(), which fails when the target is not in the staging directory)
+  meson.add_install_script('sh', '-c', 'ln -sf ../libc++_shared.so "$MESON_INSTALL_DESTDIR_PREFIX/$1/libc++_shared.so"',
+                           'sh', hooks_dir)
+  if get_option('android_stubs')
+    subdir('third_party/mesa_android_stub')
+  endif
   adrenotools_args = ['-DVORTEK_HAVE_ADRENOTOOLS']
   adrenotools_incs = [at_public_inc]
   adrenotools_link = [adrenotools, linkernsbypass]

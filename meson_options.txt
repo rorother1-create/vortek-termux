@@ -4,3 +4,5 @@ option('adrenotools', type : 'feature', value : 'auto',
        description : 'libadrenotools: custom GPU driver packages and the BCeNabler BCn patch. Needs an aarch64 Android toolchain with C++ and liblog; auto = enable when those are there.')
 option('icd_dir', type : 'string', value : '',
        description : 'Where to install the ICD manifest, relative to the prefix. Empty (default) = share/vulkan/icd.d, i.e. /data/data/com.termux/files/usr/share/vulkan/icd.d with the Termux prefix, where the Vulkan loader finds it without any environment variables.')
+option('android_stubs', type : 'boolean', value : true,
+       description : 'With adrenotools: install Mesa\'s Android stub libraries next to the hook libraries (third_party/mesa_android_stub).')

@@ -103,8 +103,8 @@ static int checkDriver(void* libvulkan) {
     return 0;
 }
 
-#ifndef VORTEK_LIBDIR
-#define VORTEK_LIBDIR VORTEK_PREFIX "/lib"
+#ifndef VORTEK_HOOKS_DIR
+#define VORTEK_HOOKS_DIR VORTEK_PREFIX "/lib/vortek"
 #endif
 static int idleExitSeconds = 0;        /* 0 = run until stopped */
 static int activeClients = 0;          /* number of connected clients (atomic) */
@@ -136,7 +136,7 @@ static void usage(const char* prog) {
         "                             $PREFIX/share/vortek/drivers and ~/.local/share/vortek/drivers)\n"
         "      --check-driver DIR     load a driver, print the GPU it reports, and exit\n"
         "      --driver-strict        fail instead of falling back to the system GPU driver\n"
-        "      --hooks-dir DIR        adrenotools hook libraries ($VORTEK_HOOKS_DIR, default: $PREFIX/lib)\n"
+        "      --hooks-dir DIR        adrenotools hook libraries ($VORTEK_HOOKS_DIR, default: $PREFIX/lib/vortek)\n"
         "      --bcn auto|off         enable BCn textures by patching the Adreno driver when possible\n"
         "                             ($VORTEK_BCN, default: auto)\n"
         "      --x11-present copy|dri3  how frames reach Termux:X11: XPutImage, or zero-copy DRI3 (experimental,\n"
@@ -399,7 +399,7 @@ int main(int argc, char** argv) {
 
     driverOptions.libvulkanPath = libvulkanPath;
     driverOptions.driverSearchPath = driverSearchPath;
-    if (!driverOptions.hooksDir || !*driverOptions.hooksDir) driverOptions.hooksDir = VORTEK_LIBDIR;
+    if (!driverOptions.hooksDir || !*driverOptions.hooksDir) driverOptions.hooksDir = VORTEK_HOOKS_DIR;
     driverOptions.tmpDir = driverTmpDir;
     driverOptions.deviceApiLevel = deviceApiLevel();
 
