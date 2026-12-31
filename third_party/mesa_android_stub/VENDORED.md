@@ -9,4 +9,5 @@ carry their own Apache-2.0 notices.
 
 Mesa uses these only to link against and expects the real libraries at run time (`src/README.md`). Vortek installs them
 in `$PREFIX/lib/vortek/`, which only the adrenotools linker namespace searches. There, a stub is used for a library
-that is not already loaded, and its functions do nothing. `-Dandroid_stubs=false` leaves them out.
+that is not already loaded, and its functions do nothing. They are installed only with `-Dandroid_stubs=true`: on an Adreno 710, `vortek-server --check-driver` with Turnip
+segfaulted with them and passed without them.

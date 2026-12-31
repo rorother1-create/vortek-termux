@@ -326,9 +326,8 @@ The library loaded is `libraryName` from `meta.json` (a plain file name). Withou
 - Needs arm64 and Android 9+, plus the hook libraries built with Vortek (`$PREFIX/lib/vortek/libmain_hook.so`, `libhook_impl.so`).
   That folder is searched before anything else when Android's libraries are loaded for the driver, so it must not be
   `$PREFIX/lib`: Termux's libraries there (`libandroid-stub`'s `libbinder_ndk.so`, for one) would replace the system's.
-- The same folder gets Mesa's Android stub libraries (`libhardware.so`, `liblog.so`, `libnativewindow.so`, `libsync.so`;
-  `third_party/mesa_android_stub`). Their functions do nothing: if a custom driver crashes, flickers or reports a missing
-  symbol, delete those four files or build with `-Dandroid_stubs=false`.
+- `-Dandroid_stubs=true` also puts Mesa's Android stub libraries there (`third_party/mesa_android_stub`). **Off by
+  default:** with them installed, Turnip crashed on an Adreno 710, and it worked once they were deleted.
 - A running server keeps its driver: stop it (`pkill vortek-server`) after changing `VORTEK_DRIVER`.
 
 ## BCn textures

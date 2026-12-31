@@ -49,7 +49,7 @@ Test programs are `build_by_default : false`.
 
 Also: `termux/` (scripts, tests, `termux-packages` draft recipe), `vortek_icd.json.in`, `export_symbols`.
 
-`third_party/mesa_android_stub/` is Mesa's Android stubs (see its `VENDORED.md`); they are installed with the hooks into
+`third_party/mesa_android_stub/` is Mesa's Android stubs (see its `VENDORED.md`); off by default (they crashed Turnip), else installed with the hooks into
 `$PREFIX/lib/vortek/`, never into `$PREFIX/lib`.
 
 **Do not edit** `third_party/libadrenotools/` (upstream plus the one change in `VENDORED.md`, BSD-2-Clause) or the vendored headers

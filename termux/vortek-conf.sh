@@ -135,7 +135,13 @@ $dirs"
 
     echo "Testing the driver..."
     local tested stock
-    tested="$("$SERVER" --check-driver "$STAGED")" || die "this driver does not work here; nothing was changed (still using: $current)"
+    local status=0
+    tested="$("$SERVER" --check-driver "$STAGED")" || status=$?
+    if [ "$status" -ne 0 ]; then
+        # a crash prints nothing by itself, which leaves no clue why the driver was refused
+        [ "$status" -gt 128 ] && echo "The driver test crashed (signal $((status - 128))); 'logcat -d' may show where." >&2
+        die "this driver does not work here; nothing was changed (still using: $current)"
+    fi
     echo "$tested"
     # adrenotools can end up on the phone's own driver without reporting an error: compare what answered
     stock="$("$SERVER" --check-driver system 2>/dev/null)"
