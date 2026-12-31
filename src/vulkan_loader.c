@@ -62,6 +62,12 @@ static void* openCustomDriver(const DriverOptions* options, const AdrenotoolsApi
         return NULL;
     }
     if (options->tmpDir) makeTmpDir(options->tmpDir);
+    /*
+     * Termux's libandroid-stub puts a stand-in libbinder_ndk.so (no SONAME) in $PREFIX/lib, and Android's libui.so
+     * cannot use it. Load the system's by full path first: adrenotools' namespaces share what is already loaded, so no
+     * search path comes into it. Harmless if it fails.
+     */
+    dlopen("/system/lib64/libbinder_ndk.so", RTLD_NOW | RTLD_GLOBAL);
     dlerror();   /* so that what is reported below comes from this attempt */
 
     void* handle = adrenotools->openLibvulkan(RTLD_NOW | RTLD_LOCAL, VORTEK_ADRENOTOOLS_DRIVER_CUSTOM, options->tmpDir, options->hooksDir,
