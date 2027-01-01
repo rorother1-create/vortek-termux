@@ -101,7 +101,7 @@ static VkResult createStagingBuffer(XWindowSwapchain* swapchain) {
     return VK_SUCCESS;
 }
 
-static VkResult createOffscreenImage(XWindowSwapchain* swapchain, XWindowSwapchain_Image* swapchainImage, VkFormat imageFormat, VkImageUsageFlags imageUsage) {
+static VkImageCreateInfo getImageInfo(XWindowSwapchain* swapchain, VkFormat imageFormat, VkImageUsageFlags imageUsage) {
     BITMASK_SET(imageUsage, VK_IMAGE_USAGE_TRANSFER_SRC_BIT);
 
     VkImageCreateInfo imageInfo = {0};
@@ -119,6 +119,18 @@ static VkResult createOffscreenImage(XWindowSwapchain* swapchain, XWindowSwapcha
     imageInfo.usage = imageUsage;
     imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
     imageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    return imageInfo;
+}
+
+static VkResult createFence(XWindowSwapchain* swapchain, XWindowSwapchain_Image* swapchainImage) {
+    VkFenceCreateInfo fenceInfo = {0};
+    fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+    fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+    return vulkanWrapper.vkCreateFence(swapchain->device, &fenceInfo, NULL, &swapchainImage->fence);
+}
+
+static VkResult createOffscreenImage(XWindowSwapchain* swapchain, XWindowSwapchain_Image* swapchainImage, VkFormat imageFormat, VkImageUsageFlags imageUsage) {
+    VkImageCreateInfo imageInfo = getImageInfo(swapchain, imageFormat, imageUsage);
 
     VkResult result;
     result = vulkanWrapper.vkCreateImage(swapchain->device, &imageInfo, NULL, &swapchainImage->image);
@@ -138,11 +150,50 @@ static VkResult createOffscreenImage(XWindowSwapchain* swapchain, XWindowSwapcha
     result = vulkanWrapper.vkBindImageMemory(swapchain->device, swapchainImage->image, swapchainImage->memory, 0);
     if (result != VK_SUCCESS) return result;
 
-    VkFenceCreateInfo fenceInfo = {0};
-    fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
-    fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
-    result = vulkanWrapper.vkCreateFence(swapchain->device, &fenceInfo, NULL, &swapchainImage->fence);
-    return result;
+    return createFence(swapchain, swapchainImage);
+}
+
+static void destroyImages(XWindowSwapchain* swapchain) {
+    for (int i = 0; i < swapchain->imageCount; i++) {
+        XWindowSwapchain_Image* swapchainImage = &swapchain->images[i];
+
+        if (swapchainImage->image) vulkanWrapper.vkDestroyImage(swapchain->device, swapchainImage->image, NULL);
+        if (swapchainImage->memory) vulkanWrapper.vkFreeMemory(swapchain->device, swapchainImage->memory, NULL);
+        if (swapchainImage->fence) vulkanWrapper.vkDestroyFence(swapchain->device, swapchainImage->fence, NULL);
+        memset(swapchainImage, 0, sizeof(*swapchainImage));
+    }
+}
+
+/* Images that Termux:X11 shows directly. On any failure nothing is left behind and the caller uses XPutImage. */
+static bool createDirectImages(XWindowSwapchain* swapchain, const VkSwapchainCreateInfoKHR* swapchainInfo, int maxFramerate) {
+    /* The X server keeps the image on screen until the next one replaces it, so two can never be enough. */
+    int imageCount = MAX(swapchainInfo->minImageCount, 3);
+    if (imageCount > X11_DRI3_BUFFERS) return false;
+
+    swapchain->ahbPresenter = AhbPresenter_create(swapchain->device, swapchain->windowSystem,
+        (unsigned long)(uint32_t)swapchain->windowId,
+        swapchain->presentMode == VK_PRESENT_MODE_FIFO_KHR ? maxFramerate : 0);
+    if (!swapchain->ahbPresenter) return false;
+
+    swapchain->imageCount = imageCount;
+    swapchain->images = calloc(imageCount, sizeof(XWindowSwapchain_Image));
+    VkImageCreateInfo imageInfo = getImageInfo(swapchain, swapchainInfo->imageFormat, swapchainInfo->imageUsage);
+
+    bool ok = swapchain->images != NULL;
+    for (int i = 0; ok && i < imageCount; i++) {
+        XWindowSwapchain_Image* swapchainImage = &swapchain->images[i];
+        ok = AhbPresenter_createImage(swapchain->ahbPresenter, i, &imageInfo, &swapchainImage->image, &swapchainImage->memory) &&
+             createFence(swapchain, swapchainImage) == VK_SUCCESS;
+    }
+
+    if (!ok) {
+        AhbPresenter_destroy(swapchain->ahbPresenter);
+        swapchain->ahbPresenter = NULL;
+        if (swapchain->images) destroyImages(swapchain);
+        MEMFREE(swapchain->images);
+        swapchain->imageCount = 0;
+    }
+    return ok;
 }
 
 int getMinImageCountForPresentMode(VkPresentModeKHR presentMode) {
@@ -219,19 +270,28 @@ VkSurfaceFormatKHR* getSurfaceFormats(uint32_t* formatCount) {
     return surfaceFormats;
 }
 
-XWindowSwapchain* XWindowSwapchain_create(VkDevice device, uint32_t graphicsQueueIndex, VkSwapchainCreateInfoKHR* swapchainInfo, WindowSystem* windowSystem, int windowId, bool useDri3) {
+XWindowSwapchain* XWindowSwapchain_create(VkDevice device, uint32_t graphicsQueueIndex, VkSwapchainCreateInfoKHR* swapchainInfo, WindowSystem* windowSystem, int windowId, bool useDri3, int maxFramerate) {
     XWindowSwapchain* swapchain = calloc(1, sizeof(XWindowSwapchain));
     swapchain->device = device;
     swapchain->windowId = windowId;
     swapchain->presentMode = swapchainInfo->presentMode;
-    swapchain->imageCount = swapchainInfo->minImageCount;
-    swapchain->images = calloc(swapchain->imageCount, sizeof(XWindowSwapchain_Image));
     swapchain->windowSystem = windowSystem;
     swapchain->lastSizeCheckTime = 0;   /* compare with the window on the first acquire */
 
     swapchain->imageSize[0] = (short)swapchainInfo->imageExtent.width;
     swapchain->imageSize[1] = (short)swapchainInfo->imageExtent.height;
     if (swapchain->imageSize[0] <= 0 || swapchain->imageSize[1] <= 0) goto error;
+
+    vulkanWrapper.vkGetDeviceQueue(device, graphicsQueueIndex, 0, &swapchain->queue);
+
+    if (useDri3) {
+        bool direct = createDirectImages(swapchain, swapchainInfo, maxFramerate);
+        println("vortek-server: %s", direct ? "presenting through DRI3 (zero-copy)" : "DRI3 presentation not available, using XPutImage");
+        if (direct) return swapchain;
+    }
+
+    swapchain->imageCount = swapchainInfo->minImageCount;
+    swapchain->images = calloc(swapchain->imageCount, sizeof(XWindowSwapchain_Image));
 
     if (createStagingBuffer(swapchain) != VK_SUCCESS) goto error;
 
@@ -245,15 +305,6 @@ XWindowSwapchain* XWindowSwapchain_create(VkDevice device, uint32_t graphicsQueu
         VkResult result = createOffscreenImage(swapchain, &swapchain->images[i], swapchainInfo->imageFormat, swapchainInfo->imageUsage);
         if (result != VK_SUCCESS) goto error;
     }
-
-    vulkanWrapper.vkGetDeviceQueue(device, graphicsQueueIndex, 0, &swapchain->queue);
-
-    if (useDri3) {
-        swapchain->ahbPresenter = AhbPresenter_create(device, windowSystem, (unsigned long)(uint32_t)windowId, swapchain->commandPool,
-                                                      graphicsQueueIndex, swapchain->imageSize[0], swapchain->imageSize[1]);
-        println(swapchain->ahbPresenter ? "vortek-server: presenting through DRI3" :
-                                          "vortek-server: DRI3 presentation not available, using XPutImage");
-    }
     return swapchain;
 
 error:
@@ -264,7 +315,7 @@ error:
 void XWindowSwapchain_destroy(VkDevice device, XWindowSwapchain* swapchain) {
     if (!swapchain) return;
 
-    AhbPresenter_destroy(swapchain->ahbPresenter);   /* before the command pool it allocates from */
+    AhbPresenter_destroy(swapchain->ahbPresenter);   /* stops the present thread before its images go away */
     swapchain->ahbPresenter = NULL;
 
     X11Target_destroy(swapchain->target);
@@ -295,24 +346,7 @@ void XWindowSwapchain_destroy(VkDevice device, XWindowSwapchain* swapchain) {
         swapchain->commandPool = NULL;
     }
 
-    for (int i = 0; i < swapchain->imageCount; i++) {
-        XWindowSwapchain_Image* swapchainImage = &swapchain->images[i];
-
-        if (swapchainImage->image) {
-            vulkanWrapper.vkDestroyImage(device, swapchainImage->image, NULL);
-            swapchainImage->image = VK_NULL_HANDLE;
-        }
-
-        if (swapchainImage->memory) {
-            vulkanWrapper.vkFreeMemory(device, swapchainImage->memory, NULL);
-            swapchainImage->memory = VK_NULL_HANDLE;
-        }
-
-        if (swapchainImage->fence) {
-            vulkanWrapper.vkDestroyFence(device, swapchainImage->fence, NULL);
-            swapchainImage->fence = VK_NULL_HANDLE;
-        }
-    }
+    if (swapchain->images) destroyImages(swapchain);
 
     MEMFREE(swapchain->images);
     MEMFREE(swapchain);
@@ -325,10 +359,12 @@ static void acquireNextImageThread(void* param) {
 
     int imageIndex = -1;
     uint32_t busyWaitIter = 0;
+    uint64_t nextWindowCheck = nanoTime() + NSEC_PER_SEC;
     while (req->context->status >= 0) {
         for (int i = 0; i < req->swapchain->imageCount; i++) {
             XWindowSwapchain_Image* swapchainImage = &req->swapchain->images[i];
-            if (!swapchainImage->acquired) {
+            if (!swapchainImage->acquired &&
+                (!req->swapchain->ahbPresenter || AhbPresenter_isIdle(req->swapchain->ahbPresenter, i))) {
                 if (swapchainImage->fence) {
                     VkResult status = vulkanWrapper.vkGetFenceStatus(req->swapchain->device, swapchainImage->fence);
                     if (status == VK_NOT_READY) continue;
@@ -353,6 +389,17 @@ static void acquireNextImageThread(void* param) {
             uint64_t currentTime = nanoTime();
             if (currentTime > endTime) {
                 result = VK_TIMEOUT;
+                break;
+            }
+        }
+
+        /* no idle events will ever come for a window that is gone */
+        if (req->swapchain->ahbPresenter && nanoTime() > nextWindowCheck) {
+            nextWindowCheck = nanoTime() + NSEC_PER_SEC;
+            short windowSize[2];
+            getWindowSize(req->swapchain->windowSystem, req->swapchain->windowId, windowSize);
+            if (windowSize[0] <= 0) {
+                result = VK_ERROR_SURFACE_LOST_KHR;
                 break;
             }
         }
@@ -404,39 +451,50 @@ void XWindowSwapchain_acquireNextImage(XWindowSwapchain* swapchain, VkContext* c
     ThreadPool_run(context->threadPool, acquireNextImageThread, acquireNextImageRequest);
 }
 
+/* Zero-copy: only tie the app's semaphores to the image's fence; the present thread does the rest. */
+static void queueDirectPresent(XWindowSwapchain* swapchain, uint32_t imageIndex, const VkSemaphore* waitSemaphores, uint32_t waitSemaphoreCount) {
+    XWindowSwapchain_Image* swapchainImage = &swapchain->images[imageIndex];
+
+    VkPipelineStageFlags waitDstStageMask[waitSemaphoreCount > 0 ? waitSemaphoreCount : 1];
+    for (int i = 0; i < waitSemaphoreCount; i++) waitDstStageMask[i] = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
+
+    VkSubmitInfo submitInfo = {0};
+    submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+    submitInfo.waitSemaphoreCount = waitSemaphoreCount;
+    submitInfo.pWaitSemaphores = waitSemaphores;
+    submitInfo.pWaitDstStageMask = waitDstStageMask;
+
+    vulkanWrapper.vkResetFences(swapchain->device, 1, &swapchainImage->fence);
+    if (vulkanWrapper.vkQueueSubmit(swapchain->queue, 1, &submitInfo, swapchainImage->fence) == VK_SUCCESS) {
+        AhbPresenter_queue(swapchain->ahbPresenter, imageIndex, swapchainImage->fence, &swapchainImage->acquired);
+    }
+    else swapchainImage->acquired = false;
+}
+
 void XWindowSwapchain_presentImage(XWindowSwapchain* swapchain, VkContext* context, uint32_t imageIndex, const VkSemaphore* waitSemaphores, uint32_t waitSemaphoreCount) {
     XWindowSwapchain_Image* swapchainImage = &swapchain->images[imageIndex];
-    VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
-
     if (swapchain->ahbPresenter) {
-        commandBuffer = AhbPresenter_record(swapchain->ahbPresenter, swapchainImage->image);
-        if (!commandBuffer) {
-            println("vortek-server: DRI3 presentation stopped working, using XPutImage");
-            AhbPresenter_destroy(swapchain->ahbPresenter);
-            swapchain->ahbPresenter = NULL;
-        }
+        queueDirectPresent(swapchain, imageIndex, waitSemaphores, waitSemaphoreCount);
+        return;
     }
-    bool zeroCopy = commandBuffer != VK_NULL_HANDLE;
 
-    if (!zeroCopy) {
-        commandBuffer = swapchain->commandBuffers[imageIndex];
+    VkCommandBuffer commandBuffer = swapchain->commandBuffers[imageIndex];
 
-        VkCommandBufferBeginInfo beginInfo = {0};
-        beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-        beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-        vulkanWrapper.vkBeginCommandBuffer(commandBuffer, &beginInfo);
+    VkCommandBufferBeginInfo beginInfo = {0};
+    beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+    vulkanWrapper.vkBeginCommandBuffer(commandBuffer, &beginInfo);
 
-        VkBufferImageCopy region = {0};
-        region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-        region.imageSubresource.layerCount = 1;
-        region.imageExtent.width = swapchain->imageSize[0];
-        region.imageExtent.height = swapchain->imageSize[1];
-        region.imageExtent.depth = 1;
+    VkBufferImageCopy region = {0};
+    region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    region.imageSubresource.layerCount = 1;
+    region.imageExtent.width = swapchain->imageSize[0];
+    region.imageExtent.height = swapchain->imageSize[1];
+    region.imageExtent.depth = 1;
 
-        /* Same layout assumption as the original code (no explicit barrier). */
-        vulkanWrapper.vkCmdCopyImageToBuffer(commandBuffer, swapchainImage->image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, swapchain->stagingBuffer, 1, &region);
-        vulkanWrapper.vkEndCommandBuffer(commandBuffer);
-    }
+    /* Same layout assumption as the original code (no explicit barrier). */
+    vulkanWrapper.vkCmdCopyImageToBuffer(commandBuffer, swapchainImage->image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, swapchain->stagingBuffer, 1, &region);
+    vulkanWrapper.vkEndCommandBuffer(commandBuffer);
 
     VkSubmitInfo submitInfo = {0};
     submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -459,13 +517,7 @@ void XWindowSwapchain_presentImage(XWindowSwapchain* swapchain, VkContext* conte
         result = vulkanWrapper.vkWaitForFences(swapchain->device, 1, &swapchainImage->fence, VK_TRUE, PRESENT_WAIT_TIMEOUT_NS);
     }
 
-    if (result == VK_SUCCESS && zeroCopy) {
-        if (!AhbPresenter_present(swapchain->ahbPresenter)) {
-            AhbPresenter_destroy(swapchain->ahbPresenter);
-            swapchain->ahbPresenter = NULL;
-        }
-    }
-    else if (result == VK_SUCCESS) {
+    if (result == VK_SUCCESS) {
         if (!swapchain->stagingCoherent) {
             VkMappedMemoryRange range = {0};
             range.sType = VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;

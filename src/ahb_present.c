@@ -1,78 +1,198 @@
 #include "ahb_present.h"
 #include "ahb_compat.h"
 #include "server_platform.h"
+#include "time_utils.h"
 #include "vulkan_helper.h"
 
-#define IDLE_WAIT_MS 1000
+#include <pthread.h>
 
-typedef struct AhbTarget {
-    AHardwareBuffer* buffer;
-    VkImage image;
-    VkDeviceMemory memory;
-    VkCommandBuffer commandBuffer;
-} AhbTarget;
+#define FENCE_POLL_NS 100000000ull   /* how often a waiting present thread checks whether it should stop */
+
+typedef struct PendingPresent {
+    int index;
+    VkFence fence;
+    bool* acquired;
+} PendingPresent;
 
 struct AhbPresenter {
     VkDevice device;
-    VkCommandPool commandPool;
-    uint32_t queueFamilyIndex;
-    int width;
-    int height;
+    int maxFramerate;            /* 0 = no cap */
+    uint64_t nextFrameTime;
     X11Dri3* dri3;
-    AhbTarget targets[X11_DRI3_BUFFERS];
-    int current;
+    AHardwareBuffer* buffers[X11_DRI3_BUFFERS];
+
+    pthread_t thread;
+    bool threadStarted;
+    bool stop;
+    pthread_mutex_t mutex;
+    pthread_cond_t pending;
+    PendingPresent queue[X11_DRI3_BUFFERS];   /* an image is queued at most once, so this cannot overflow */
+    int head;
+    int count;
+
+    WindowSystem* windowSystem;
+    AhbPresenter* next;          /* in livePresenters */
 };
 
-static bool createTarget(AhbPresenter* presenter, int index) {
-    AhbTarget* target = &presenter->targets[index];
+/* Clients are served by different threads, so the list has its own lock. */
+static pthread_mutex_t liveMutex = PTHREAD_MUTEX_INITIALIZER;
+static AhbPresenter* livePresenters;
 
-    /* CPU usage too: for a window that is not full screen, Termux:X11 copies the pixmap on the CPU. */
+static void stopPresenting(AhbPresenter* presenter) {
+    if (presenter->threadStarted) {
+        pthread_mutex_lock(&presenter->mutex);
+        presenter->stop = true;
+        pthread_cond_signal(&presenter->pending);
+        pthread_mutex_unlock(&presenter->mutex);
+        pthread_join(presenter->thread, NULL);
+        presenter->threadStarted = false;
+    }
+    X11Dri3_destroy(presenter->dri3);
+    presenter->dri3 = NULL;
+}
+
+static bool shouldStop(AhbPresenter* presenter) {
+    pthread_mutex_lock(&presenter->mutex);
+    bool stop = presenter->stop;
+    pthread_mutex_unlock(&presenter->mutex);
+    return stop;
+}
+
+/* The frame cap, for FIFO: keep presents at least one frame time apart. */
+static void paceFrame(AhbPresenter* presenter) {
+    if (presenter->maxFramerate <= 0) return;
+
+    uint64_t frameTime = NSEC_PER_SEC / presenter->maxFramerate;
+    uint64_t now = nanoTime();
+    if (presenter->nextFrameTime > now) {
+        uint64_t delay = presenter->nextFrameTime - now;
+        struct timespec ts = {.tv_sec = delay / NSEC_PER_SEC, .tv_nsec = delay % NSEC_PER_SEC};
+        nanosleep(&ts, NULL);
+        now = presenter->nextFrameTime;
+    }
+    presenter->nextFrameTime = now + frameTime;
+}
+
+static void* presentThread(void* param) {
+    AhbPresenter* presenter = param;
+
+    for (;;) {
+        pthread_mutex_lock(&presenter->mutex);
+        while (!presenter->stop && presenter->count == 0) pthread_cond_wait(&presenter->pending, &presenter->mutex);
+        if (presenter->stop) {
+            pthread_mutex_unlock(&presenter->mutex);
+            return NULL;
+        }
+        PendingPresent frame = presenter->queue[presenter->head];
+        presenter->head = (presenter->head + 1) % X11_DRI3_BUFFERS;
+        presenter->count--;
+        pthread_mutex_unlock(&presenter->mutex);
+
+        VkResult result;
+        do {
+            result = vulkanWrapper.vkWaitForFences(presenter->device, 1, &frame.fence, VK_TRUE, FENCE_POLL_NS);
+        }
+        while (result == VK_TIMEOUT && !shouldStop(presenter));
+
+        if (result == VK_SUCCESS) {
+            paceFrame(presenter);
+            X11Dri3_present(presenter->dri3, frame.index);
+        }
+        *frame.acquired = false;
+    }
+}
+
+AhbPresenter* AhbPresenter_create(VkDevice device, WindowSystem* windowSystem, unsigned long window, int maxFramerate) {
+    if (!vulkanWrapper.vkGetAndroidHardwareBufferPropertiesANDROID) return NULL;
+
+    AhbPresenter* presenter = calloc(1, sizeof(AhbPresenter));
+    if (!presenter) return NULL;
+    presenter->device = device;
+    presenter->windowSystem = windowSystem;
+    presenter->maxFramerate = maxFramerate;
+    pthread_mutex_init(&presenter->mutex, NULL);
+    pthread_cond_init(&presenter->pending, NULL);
+
+    presenter->dri3 = X11Dri3_create(windowSystem, window);
+    if (presenter->dri3) presenter->threadStarted = pthread_create(&presenter->thread, NULL, presentThread, presenter) == 0;
+
+    if (!presenter->threadStarted) {
+        AhbPresenter_destroy(presenter);
+        return NULL;
+    }
+
+    pthread_mutex_lock(&liveMutex);
+    presenter->next = livePresenters;
+    livePresenters = presenter;
+    pthread_mutex_unlock(&liveMutex);
+    return presenter;
+}
+
+static void forgetPresenter(AhbPresenter* presenter) {
+    pthread_mutex_lock(&liveMutex);
+    for (AhbPresenter** link = &livePresenters; *link; link = &(*link)->next) {
+        if (*link == presenter) {
+            *link = presenter->next;
+            break;
+        }
+    }
+    pthread_mutex_unlock(&liveMutex);
+}
+
+void AhbPresenter_shutdownAll(WindowSystem* windowSystem) {
+    pthread_mutex_lock(&liveMutex);
+    for (AhbPresenter** link = &livePresenters; *link;) {
+        AhbPresenter* presenter = *link;
+        if (presenter->windowSystem == windowSystem) {
+            *link = presenter->next;
+            stopPresenting(presenter);
+        }
+        else link = &presenter->next;
+    }
+    pthread_mutex_unlock(&liveMutex);
+}
+
+bool AhbPresenter_createImage(AhbPresenter* presenter, int index, const VkImageCreateInfo* imageInfo,
+                              VkImage* outImage, VkDeviceMemory* outMemory) {
+    /* BGRA like the swapchain formats and like the X server's own pixels, so nothing has to be converted.
+     * CPU usage: for a window that is not full screen, Termux:X11 copies the pixmap on the CPU. */
     AHardwareBuffer_Desc desc = {0};
-    desc.width = presenter->width;
-    desc.height = presenter->height;
+    desc.width = imageInfo->extent.width;
+    desc.height = imageInfo->extent.height;
     desc.layers = 1;
-    desc.format = AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM;
-    desc.usage = AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE | AHARDWAREBUFFER_USAGE_GPU_FRAMEBUFFER |
-                 AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN | AHARDWAREBUFFER_USAGE_CPU_WRITE_OFTEN;
-    if (AHardwareBuffer_allocate(&desc, &target->buffer) != 0 || !target->buffer) return false;
+    desc.format = AHARDWAREBUFFER_FORMAT_B8G8R8A8_UNORM;
+    desc.usage = AHARDWAREBUFFER_USAGE_GPU_FRAMEBUFFER | AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE |
+                 AHARDWAREBUFFER_USAGE_COMPOSER_OVERLAY | AHARDWAREBUFFER_USAGE_CPU_READ_RARELY |
+                 AHARDWAREBUFFER_USAGE_CPU_WRITE_OFTEN;
+    AHardwareBuffer* buffer = NULL;
+    if (AHardwareBuffer_allocate(&desc, &buffer) != 0 || !buffer) return false;
+    presenter->buffers[index] = buffer;
 
     AHardwareBuffer_Desc allocated;
-    AHardwareBuffer_describe(target->buffer, &allocated);
+    AHardwareBuffer_describe(buffer, &allocated);
     if (allocated.stride == 0) return false;
 
     VkAndroidHardwareBufferPropertiesANDROID properties = {0};
     properties.sType = VK_STRUCTURE_TYPE_ANDROID_HARDWARE_BUFFER_PROPERTIES_ANDROID;
-    if (vulkanWrapper.vkGetAndroidHardwareBufferPropertiesANDROID(presenter->device, (void*)target->buffer, &properties) != VK_SUCCESS) return false;
+    if (vulkanWrapper.vkGetAndroidHardwareBufferPropertiesANDROID(presenter->device, (void*)buffer, &properties) != VK_SUCCESS) return false;
 
     VkExternalMemoryImageCreateInfo externalInfo = {0};
     externalInfo.sType = VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_IMAGE_CREATE_INFO;
     externalInfo.handleTypes = VK_EXTERNAL_MEMORY_HANDLE_TYPE_ANDROID_HARDWARE_BUFFER_BIT_ANDROID;
 
-    VkImageCreateInfo imageInfo = {0};
-    imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
-    imageInfo.pNext = &externalInfo;
-    imageInfo.imageType = VK_IMAGE_TYPE_2D;
-    imageInfo.format = VK_FORMAT_R8G8B8A8_UNORM;
-    imageInfo.extent.width = presenter->width;
-    imageInfo.extent.height = presenter->height;
-    imageInfo.extent.depth = 1;
-    imageInfo.mipLevels = 1;
-    imageInfo.arrayLayers = 1;
-    imageInfo.samples = VK_SAMPLE_COUNT_1_BIT;
-    imageInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
-    imageInfo.usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT;
-    imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-    imageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-    if (vulkanWrapper.vkCreateImage(presenter->device, &imageInfo, NULL, &target->image) != VK_SUCCESS) return false;
+    VkImageCreateInfo createInfo = *imageInfo;
+    createInfo.pNext = &externalInfo;
+    createInfo.flags = 0;
+    if (vulkanWrapper.vkCreateImage(presenter->device, &createInfo, NULL, outImage) != VK_SUCCESS) return false;
 
     VkImportAndroidHardwareBufferInfoANDROID importInfo = {0};
     importInfo.sType = VK_STRUCTURE_TYPE_IMPORT_ANDROID_HARDWARE_BUFFER_INFO_ANDROID;
-    importInfo.buffer = (void*)target->buffer;
+    importInfo.buffer = (void*)buffer;
 
     VkMemoryDedicatedAllocateInfo dedicatedInfo = {0};
     dedicatedInfo.sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO;
     dedicatedInfo.pNext = &importInfo;
-    dedicatedInfo.image = target->image;
+    dedicatedInfo.image = *outImage;
 
     VkMemoryAllocateInfo memoryInfo = {0};
     memoryInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
@@ -81,109 +201,36 @@ static bool createTarget(AhbPresenter* presenter, int index) {
     while (memoryInfo.memoryTypeIndex < 31 && !(properties.memoryTypeBits & (1u << memoryInfo.memoryTypeIndex))) {
         memoryInfo.memoryTypeIndex++;
     }
-    if (vulkanWrapper.vkAllocateMemory(presenter->device, &memoryInfo, NULL, &target->memory) != VK_SUCCESS) return false;
-    if (vulkanWrapper.vkBindImageMemory(presenter->device, target->image, target->memory, 0) != VK_SUCCESS) return false;
+    if (vulkanWrapper.vkAllocateMemory(presenter->device, &memoryInfo, NULL, outMemory) != VK_SUCCESS) return false;
+    if (vulkanWrapper.vkBindImageMemory(presenter->device, *outImage, *outMemory, 0) != VK_SUCCESS) return false;
 
-    VkCommandBufferAllocateInfo commandInfo = {0};
-    commandInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
-    commandInfo.commandPool = presenter->commandPool;
-    commandInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
-    commandInfo.commandBufferCount = 1;
-    if (vulkanWrapper.vkAllocateCommandBuffers(presenter->device, &commandInfo, &target->commandBuffer) != VK_SUCCESS) return false;
-
-    return X11Dri3_import(presenter->dri3, index, (void*)target->buffer, presenter->width, presenter->height, allocated.stride);
+    return X11Dri3_import(presenter->dri3, index, (void*)buffer, desc.width, desc.height, allocated.stride);
 }
 
-AhbPresenter* AhbPresenter_create(VkDevice device, WindowSystem* windowSystem, unsigned long window,
-                                  VkCommandPool commandPool, uint32_t queueFamilyIndex, int width, int height) {
-    if (!vulkanWrapper.vkGetAndroidHardwareBufferPropertiesANDROID) return NULL;
-
-    AhbPresenter* presenter = calloc(1, sizeof(AhbPresenter));
-    if (!presenter) return NULL;
-    presenter->device = device;
-    presenter->commandPool = commandPool;
-    presenter->queueFamilyIndex = queueFamilyIndex;
-    presenter->width = width;
-    presenter->height = height;
-
-    presenter->dri3 = X11Dri3_create(windowSystem, window);
-    bool ok = presenter->dri3 != NULL;
-    for (int i = 0; ok && i < X11_DRI3_BUFFERS; i++) ok = createTarget(presenter, i);
-
-    if (!ok) {
-        AhbPresenter_destroy(presenter);
-        return NULL;
-    }
-    return presenter;
+void AhbPresenter_queue(AhbPresenter* presenter, int index, VkFence fence, bool* acquired) {
+    pthread_mutex_lock(&presenter->mutex);
+    PendingPresent* frame = &presenter->queue[(presenter->head + presenter->count) % X11_DRI3_BUFFERS];
+    frame->index = index;
+    frame->fence = fence;
+    frame->acquired = acquired;
+    presenter->count++;
+    pthread_cond_signal(&presenter->pending);
+    pthread_mutex_unlock(&presenter->mutex);
 }
 
-VkCommandBuffer AhbPresenter_record(AhbPresenter* presenter, VkImage source) {
-    presenter->current = X11Dri3_acquire(presenter->dri3, IDLE_WAIT_MS);
-    if (presenter->current < 0) return VK_NULL_HANDLE;
-    AhbTarget* target = &presenter->targets[presenter->current];
-
-    VkCommandBufferBeginInfo beginInfo = {0};
-    beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-    beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-    if (vulkanWrapper.vkBeginCommandBuffer(target->commandBuffer, &beginInfo) != VK_SUCCESS) return VK_NULL_HANDLE;
-
-    /* The old content is overwritten completely, so it can be discarded (no ownership transfer back needed). */
-    VkImageMemoryBarrier barrier = {0};
-    barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-    barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-    barrier.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-    barrier.newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-    barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    barrier.image = target->image;
-    barrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-    barrier.subresourceRange.levelCount = 1;
-    barrier.subresourceRange.layerCount = 1;
-    vulkanWrapper.vkCmdPipelineBarrier(target->commandBuffer, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
-                                       0, 0, NULL, 0, NULL, 1, &barrier);
-
-    /*
-     * A raw copy, not a blit: BGRA bytes land unchanged in the RGBA buffer, which is what Termux:X11 expects for this
-     * kind of pixmap, and sRGB images are not converted.
-     */
-    VkImageCopy region = {0};
-    region.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-    region.srcSubresource.layerCount = 1;
-    region.dstSubresource = region.srcSubresource;
-    region.extent.width = presenter->width;
-    region.extent.height = presenter->height;
-    region.extent.depth = 1;
-    vulkanWrapper.vkCmdCopyImage(target->commandBuffer, source, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                                 target->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
-
-    /* hand the buffer to its reader outside Vulkan */
-    barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-    barrier.dstAccessMask = 0;
-    barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-    barrier.newLayout = VK_IMAGE_LAYOUT_GENERAL;
-    barrier.srcQueueFamilyIndex = presenter->queueFamilyIndex;
-    barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_FOREIGN_EXT;
-    vulkanWrapper.vkCmdPipelineBarrier(target->commandBuffer, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,
-                                       0, 0, NULL, 0, NULL, 1, &barrier);
-
-    if (vulkanWrapper.vkEndCommandBuffer(target->commandBuffer) != VK_SUCCESS) return VK_NULL_HANDLE;
-    return target->commandBuffer;
-}
-
-bool AhbPresenter_present(AhbPresenter* presenter) {
-    return X11Dri3_present(presenter->dri3, presenter->current);
+bool AhbPresenter_isIdle(AhbPresenter* presenter, int index) {
+    return X11Dri3_isIdle(presenter->dri3, index);
 }
 
 void AhbPresenter_destroy(AhbPresenter* presenter) {
     if (!presenter) return;
 
-    X11Dri3_destroy(presenter->dri3);
+    forgetPresenter(presenter);
+    stopPresenting(presenter);
     for (int i = 0; i < X11_DRI3_BUFFERS; i++) {
-        AhbTarget* target = &presenter->targets[i];
-        if (target->commandBuffer) vulkanWrapper.vkFreeCommandBuffers(presenter->device, presenter->commandPool, 1, &target->commandBuffer);
-        if (target->image) vulkanWrapper.vkDestroyImage(presenter->device, target->image, NULL);
-        if (target->memory) vulkanWrapper.vkFreeMemory(presenter->device, target->memory, NULL);
-        if (target->buffer) AHardwareBuffer_release(target->buffer);
+        if (presenter->buffers[i]) AHardwareBuffer_release(presenter->buffers[i]);   /* images keep their own reference */
     }
+    pthread_cond_destroy(&presenter->pending);
+    pthread_mutex_destroy(&presenter->mutex);
     free(presenter);
 }

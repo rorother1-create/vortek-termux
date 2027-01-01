@@ -174,6 +174,7 @@ struct X11Dri3 {
     xcb_pixmap_t pixmaps[X11_DRI3_BUFFERS];
     bool busy[X11_DRI3_BUFFERS];
     uint32_t serial;
+    pthread_mutex_t mutex;   /* busy[] and the event queue: presents and acquires come from different threads */
 };
 
 static bool hasDri3AndPresent(xcb_connection_t* connection) {
@@ -207,6 +208,7 @@ X11Dri3* X11Dri3_create(WindowSystem* ws, unsigned long window) {
 
     X11Dri3* dri3 = calloc(1, sizeof(X11Dri3));
     if (!dri3) return NULL;
+    pthread_mutex_init(&dri3->mutex, NULL);
     dri3->connection = connection;
     dri3->window = (xcb_window_t)window;
     dri3->depth = (uint8_t)attributes.depth;
@@ -263,26 +265,24 @@ static void readIdleEvents(X11Dri3* dri3) {
     }
 }
 
-int X11Dri3_acquire(X11Dri3* dri3, int timeoutMs) {
-    for (int waited = 0; !xcb_connection_has_error(dri3->connection); waited++) {
-        readIdleEvents(dri3);
-        for (int i = 0; i < X11_DRI3_BUFFERS; i++) {
-            if (dri3->pixmaps[i] && !dri3->busy[i]) return i;
-        }
-        if (waited >= timeoutMs) break;
-        struct timespec millisecond = {0, 1000000};
-        nanosleep(&millisecond, NULL);
-    }
-    return -1;
+bool X11Dri3_isIdle(X11Dri3* dri3, int index) {
+    pthread_mutex_lock(&dri3->mutex);
+    readIdleEvents(dri3);
+    bool idle = !dri3->busy[index];
+    pthread_mutex_unlock(&dri3->mutex);
+    return idle;
 }
 
 bool X11Dri3_present(X11Dri3* dri3, int index) {
+    pthread_mutex_lock(&dri3->mutex);
     dri3->busy[index] = true;
     xcb_present_pixmap(dri3->connection, dri3->window, dri3->pixmaps[index], ++dri3->serial,
                        0, 0, 0, 0,   /* whole pixmap, at the window origin */
                        0, 0, 0,      /* any CRTC; the GPU work is already finished, so no fences */
                        XCB_PRESENT_OPTION_NONE, 0, 0, 0, 0, NULL);
-    return xcb_flush(dri3->connection) > 0;
+    bool sent = xcb_flush(dri3->connection) > 0;
+    pthread_mutex_unlock(&dri3->mutex);
+    return sent;
 }
 
 void X11Dri3_destroy(X11Dri3* dri3) {
@@ -296,5 +296,6 @@ void X11Dri3_destroy(X11Dri3* dri3) {
         xcb_present_select_input_checked(dri3->connection, dri3->eventId, dri3->window, XCB_PRESENT_EVENT_MASK_NO_EVENT).sequence);
     if (dri3->events) xcb_unregister_for_special_event(dri3->connection, dri3->events);
     xcb_flush(dri3->connection);
+    pthread_mutex_destroy(&dri3->mutex);
     free(dri3);
 }

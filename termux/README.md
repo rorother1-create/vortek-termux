@@ -203,16 +203,18 @@ Read from a local copy of `termux/termux-x11`:
 
 ### Zero-copy presentation (experimental, off by default)
 `vortek-server --x11-present dri3`, or `VORTEK_X11_PRESENT=dri3` for auto-started servers (stop a running server first).
-Each frame is copied by the GPU into one of three `AHardwareBuffer`s, which Termux:X11 shows through DRI3
-(modifier 1255) and Present (`src/ahb_present.c`, `src/x11_window.c`). A buffer is reused only after the server's idle
-event. Termux:X11 flips a full-screen window's buffer; for smaller windows it still copies on its side, with the CPU.
+This follows the X11 WSI of pipetto-crypto's Mesa wrapper: the swapchain images are themselves BGRA
+`AHardwareBuffer`s that Termux:X11 holds as DRI3 pixmaps (modifier 1255), so the app renders straight into what is
+shown. A thread per swapchain waits for the GPU and sends the Present request (`src/ahb_present.c`), and an image is
+reused once the X server reports it idle. Termux:X11 flips a full-screen window's buffer; for smaller windows it still
+copies on its side, with the CPU.
 
-It falls back to `XPutImage` if the X server has no DRI3 1.2 (e.g. `termux-x11 -disable-dri3`), the Android version is
-older than 8.0, the driver cannot import the buffer, or no buffer comes back within a second. `server.log` or the
-server's terminal says which path is in use.
+It falls back to `XPutImage` if the X server has no DRI3 1.2 (e.g. `termux-x11 -disable-dri3`), Android is older than
+8.0 or the driver cannot use the buffers. `server.log` or the server's terminal says which path is in use. Add
+`--max-fps 0 --present-mode immediate` to remove the 60 fps frame cap.
 
-**Not run on a device.** The fallback and the Present/idle-event logic were run on a PC (Xvfb, which has no DRI3);
-the `AHardwareBuffer` allocation, Vulkan import and DRI3 handshake have only been compiled.
+**The Android part has not been run on a device.** The threading, idle tracking and frame cap were tested on a PC with
+ordinary memory and pixmaps standing in for `AHardwareBuffer` and DRI3.
 
 ## X11 is forced
 Vortek's only window systems are Xlib and XCB, and the display is Termux:X11, so apps must not choose another window system on their own. Termux's own `vkcube` is

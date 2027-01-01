@@ -41,18 +41,18 @@ extern void X11Target_destroy(X11Target* target);
 
 /*
  * Zero-copy presentation: AHardwareBuffers shown with DRI3 (Termux:X11's modifier 1255) and Present.
- * X11Dri3_create returns NULL if the X server lacks DRI3 1.2 or Present.
+ * X11Dri3_create returns NULL if the X server lacks DRI3 1.2 or Present. Present and isIdle are thread safe.
  */
-#define X11_DRI3_BUFFERS 3
+#define X11_DRI3_BUFFERS 16
 
 typedef struct X11Dri3 X11Dri3;
 struct AHardwareBuffer;
 
 extern X11Dri3* X11Dri3_create(WindowSystem* ws, unsigned long window);
-/* Makes a pixmap for `buffer`, a width x height R8G8B8A8 AHardwareBuffer holding BGRA bytes. */
+/* Makes a pixmap for `buffer`, a width x height B8G8R8A8 AHardwareBuffer. */
 extern bool X11Dri3_import(X11Dri3* dri3, int index, struct AHardwareBuffer* buffer, int width, int height, int strideInPixels);
-/* A buffer the X server is not using, or -1 if none becomes free in time. */
-extern int X11Dri3_acquire(X11Dri3* dri3, int timeoutMs);
+/* False while the X server may still be reading the buffer. */
+extern bool X11Dri3_isIdle(X11Dri3* dri3, int index);
 extern bool X11Dri3_present(X11Dri3* dri3, int index);
 extern void X11Dri3_destroy(X11Dri3* dri3);
 

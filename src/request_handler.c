@@ -1965,7 +1965,8 @@ void vt_handle_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(VkContext* context) {
 
     VkSurfaceCapabilitiesKHR surfaceCapabilities = {0};
     surfaceCapabilities.minImageCount = getMinImageCountForPresentMode(presentMode);
-    surfaceCapabilities.maxImageCount = surfaceCapabilities.minImageCount == 1 ? 2 : 0;
+    /* zero-copy swapchains may need more images than were asked for, so then there is no upper limit */
+    surfaceCapabilities.maxImageCount = surfaceCapabilities.minImageCount == 1 && !context->useDri3 ? 2 : 0;
     surfaceCapabilities.currentExtent = extent;
     surfaceCapabilities.minImageExtent = extent;
     surfaceCapabilities.maxImageExtent = extent;
@@ -2044,7 +2045,7 @@ void vt_handle_vkCreateSwapchainKHR(VkContext* context) {
      * then reports VK_SUBOPTIMAL_KHR. Only a window that is gone loses the surface. */
     XWindowSwapchain* swapchain = NULL;
     if (windowSize[0] > 0 && windowSize[1] > 0) {
-        swapchain = XWindowSwapchain_create(device, context->graphicsQueueIndex, &createInfo, &context->windowSystem, windowId, context->useDri3);
+        swapchain = XWindowSwapchain_create(device, context->graphicsQueueIndex, &createInfo, &context->windowSystem, windowId, context->useDri3, context->maxFramerate);
         if (!swapchain) result = VK_ERROR_INITIALIZATION_FAILED;
     }
     else result = VK_ERROR_SURFACE_LOST_KHR;

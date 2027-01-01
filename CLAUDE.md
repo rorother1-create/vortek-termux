@@ -115,7 +115,8 @@ Other variables: `VORTEK_DRIVER_PATH`, `VORTEK_HOOKS_DIR`, `VORTEK_SERVER_BIN`, 
 - Confirmed on a device by the owner: clean build, `vkmark` and `vulkaninfo` work. Not yet confirmed on a device:
   loading a custom adrenotools driver, the BCn patch, `vortek-conf`.
 - Frames are copied through the CPU by default. `--x11-present dri3` / `VORTEK_X11_PRESENT=dri3` is a zero-copy path
-  through `AHardwareBuffer` + DRI3 + Present (`ahb_present.c`); it has not been run on a device.
+  where the swapchain images are `AHardwareBuffer`s shown directly through DRI3 + Present (`ahb_present.c`); its
+  Android part has not been run on a device.
 - Only `B8G8R8A8` surfaces; the swapchain copy assumes `TRANSFER_SRC` layout without a barrier.
 - A client disconnect does not destroy the Vulkan objects it created; restart the server to free them.
 - `vortek-conf --software on` only changes what the server lists. The loader filter for lavapipe/SwiftShader stays

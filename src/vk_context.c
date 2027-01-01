@@ -1,4 +1,5 @@
 #include "vk_context.h"
+#include "ahb_present.h"
 #include "vulkan_helper.h"
 #include "request_handler.h"
 #include "shared_memory.h"
@@ -180,6 +181,7 @@ void destroyVkContext(VkContext* context) {
     pthread_mutex_destroy(&context->extraDataRequestsMutex);
 
     AsyncPipelineManager_destroy(&context->asyncPipelineManager);
+    AhbPresenter_shutdownAll(&context->windowSystem);   /* swapchains the client never destroyed */
     WindowSystem_destroy(&context->windowSystem);
 
     MEMFREE(context->memoryPool.data);
