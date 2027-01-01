@@ -12,7 +12,7 @@ typedef struct AhbPresenter AhbPresenter;
 
 /* NULL when the X server or the driver cannot do it; the caller then uses XPutImage. */
 extern AhbPresenter* AhbPresenter_create(VkDevice device, WindowSystem* windowSystem, unsigned long window,
-                                         int maxFramerate);
+                                         int maxFramerate, bool async);
 /* Creates swapchain image `index` (described by `imageInfo`) in memory that X can show. */
 extern bool AhbPresenter_createImage(AhbPresenter* presenter, int index, const VkImageCreateInfo* imageInfo,
                                      VkImage* outImage, VkDeviceMemory* outMemory);

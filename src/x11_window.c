@@ -273,13 +273,13 @@ bool X11Dri3_isIdle(X11Dri3* dri3, int index) {
     return idle;
 }
 
-bool X11Dri3_present(X11Dri3* dri3, int index) {
+bool X11Dri3_present(X11Dri3* dri3, int index, bool async) {
     pthread_mutex_lock(&dri3->mutex);
     dri3->busy[index] = true;
     xcb_present_pixmap(dri3->connection, dri3->window, dri3->pixmaps[index], ++dri3->serial,
                        0, 0, 0, 0,   /* whole pixmap, at the window origin */
                        0, 0, 0,      /* any CRTC; the GPU work is already finished, so no fences */
-                       XCB_PRESENT_OPTION_NONE, 0, 0, 0, 0, NULL);
+                       async ? XCB_PRESENT_OPTION_ASYNC : XCB_PRESENT_OPTION_NONE, 0, 0, 0, 0, NULL);
     bool sent = xcb_flush(dri3->connection) > 0;
     pthread_mutex_unlock(&dri3->mutex);
     return sent;

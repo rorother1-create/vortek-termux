@@ -63,7 +63,7 @@ Options (`meson_options.txt`): `-Dbuild_renderer=true|false` (default `true`; `f
 Manual: `. termux/vortek-env.sh; vortek-server &; termux-x11 :0 & vkcube`.
 
 `vortek-server --help` lists the options (Vulkan version, frame cap, present mode, resource-memory type,
-device-extension filter, ...). Defaults: Vulkan version = what the driver reports (max 1.3), FIFO at 60 fps.
+device-extension filter, ...). Defaults: Vulkan version = what the driver reports (max 1.3), present mode immediate with no frame cap.
 
 ## Status — what is and isn't verified
 
@@ -212,7 +212,7 @@ copies on its side, with the CPU.
 
 It falls back to `XPutImage` if the X server has no DRI3 1.2 (e.g. `termux-x11 -disable-dri3`), Android is older than
 8.0 or the driver cannot use the buffers. `server.log` or the server's terminal says which path is in use. Add
-`--max-fps 0 --present-mode immediate` to remove the 60 fps frame cap.
+`--max-fps 60` to limit the frame rate (there is no limit by default).
 
 **The Android part has not been run on a device.** The threading, idle tracking and frame cap were tested on a PC with
 ordinary memory and pixmaps standing in for `AHardwareBuffer` and DRI3.
@@ -281,7 +281,7 @@ listening on the socket, the client starts the server itself, waits for the sock
 |---|---|
 | `VORTEK_NO_AUTOSTART=1` | never start the server |
 | `VORTEK_SERVER_BIN` | server executable (default: `$PREFIX/bin/vortek-server`, then `$PATH`) |
-| `VORTEK_SERVER_ARGS` | extra `vortek-server` options, e.g. `"--max-fps 30 --vk-version 1.1"` |
+| `VORTEK_SERVER_ARGS` | extra `vortek-server` options, e.g. `"--max-fps 60 --vk-version 1.1"` |
 | `VORTEK_AUTOSTART_IDLE` | idle seconds before it exits, `0` = never (default 60) |
 | `VORTEK_AUTOSTART_TIMEOUT_MS` | how long to wait for the socket (default 8000) |
 

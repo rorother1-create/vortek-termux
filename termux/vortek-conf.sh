@@ -13,7 +13,12 @@ usage() {
 vortek-conf - configure and run Vortek (Vulkan on Termux:X11)
 
   vortek-conf -h, --help               show this help
-  vortek-conf -s, --status             show the current settings (also the default with no option)
+  vortek-conf -s, --status             show the settings, the GPU in use, the server and Termux:X11
+                                       (also the default with no option)
+
+Defaults
+  Frames reach Termux:X11 through DRI3 without copies, and there is no frame rate limit
+  (present mode "immediate"). To limit it:  export VORTEK_SERVER_ARGS="--max-fps 60"
 
 GPU driver
   vortek-conf --adrenotools [PATH]     use a custom driver: .zip, folder or libvulkan_*.so
@@ -45,7 +50,7 @@ Presentation and performance
   VORTEK_X11_PRESENT=dri3|copy   how frames reach Termux:X11 (default: dri3, zero-copy).
                                  Use copy if you get a black or broken window.
   VORTEK_SERVER_ARGS="..."       extra vortek-server options (see: vortek-server --help), e.g.
-                                 "--max-fps 0 --present-mode immediate" removes the 60 fps cap
+                                 "--max-fps 60" limits the frame rate (default: no limit)
 
 Driver (these override the saved settings)
   VORTEK_DRIVER=system|NAME|DIR  GPU driver to use
@@ -65,6 +70,19 @@ Used by --run
   VORTEK_SKIP_X11=1              do not start Termux:X11, you start it yourself
   VORTEK_X11_ARGS="..."          options for termux-x11, e.g. "-legacy-drawing"
   VORTEK_ALLOW_NO_DISPLAY=1      continue without an X display
+
+vortek-server options for VORTEK_SERVER_ARGS (the useful ones)
+  --max-fps N                    frame cap, 0 = none (default: 0)
+  --present-mode M               immediate | mailbox | fifo | fifo-relaxed (default: immediate)
+  --x11-present dri3|copy        same as VORTEK_X11_PRESENT
+  --vk-version 1.1|1.2|1.3       highest Vulkan version to report
+  --async-pipelines              create pipelines in the background
+  --verbose                      print more to the server log
+
+Troubleshooting
+  Black or broken window         export VORTEK_X11_PRESENT=copy; vortek-conf --stop
+  Driver or startup problems     vortek-conf --status, then read the server log it names
+  Wrong GPU picked by an app     source $PREFIX/share/vortek/vortek-env.sh
 
 Used by vortek-env.sh and the login profile
   VORTEK_ALLOW_SOFTWARE=1        do not hide software renderers from apps
@@ -93,16 +111,88 @@ list_drivers() {
     [ -n "$found" ] || echo "  (none)"
 }
 
+# The value of a server option in VORTEK_SERVER_ARGS, if it is there: server_arg --long [-s]
+server_arg() {
+    local word found="" take=""
+    for word in ${VORTEK_SERVER_ARGS:-}; do
+        if [ -n "$take" ]; then found="$word"; take=""; continue; fi
+        case "$word" in
+            "$1"|"${2:-$1}") take=1 ;;
+            "$1"=*) found="${word#*=}" ;;
+        esac
+    done
+    printf '%s' "$found"
+}
+
+# Asks the driver which GPU it drives (this loads it, as vortek-server would).
+query_gpu() {
+    local driver="$1" out code=0
+    [ -x "$SERVER" ] || { echo "GPU:                unknown (vortek-server is not installed)"; return; }
+    [ "$driver" != system ] && [ -d "$DRIVERS/$driver" ] && driver="$DRIVERS/$driver"
+    out="$(timeout 20 "$SERVER" --check-driver "$driver" 2>/dev/null)" || code=$?
+    if [ "$code" -eq 0 ] && [ -n "$out" ]; then
+        printf '%s\n' "$out" | sed -e 's/^GPU: */GPU:                /' -e 's/^Driver: */Driver version:     /'
+    else
+        echo "GPU:                could not be queried (exit $code)"
+    fi
+}
+
 status() {
-    echo "GPU driver:         $(value driver system)"
+    local driver present limit mode cap pid socket log line d name var found=""
+    driver="${VORTEK_DRIVER:-$(value driver system)}"
+    present="$(server_arg --x11-present)"; present="${present:-${VORTEK_X11_PRESENT:-dri3}}"
+    case "$present" in
+        dri3) present="DRI3 zero-copy (falls back to XPutImage)" ;;
+        copy) present="XPutImage (copy)" ;;
+    esac
+    mode="$(server_arg --present-mode -p)"; cap="$(server_arg --max-fps -f)"
+    if [ "${cap:-0}" -gt 0 ] 2>/dev/null; then limit="$cap fps (fifo)"
+    elif [ "$mode" = fifo ]; then limit="60 fps (fifo)"
+    else limit="none (${mode:-immediate})"; fi
+    socket="${VORTEK_SERVER_PATH:-${TMPDIR:-$PREFIX/tmp}/.vortek/V0}"
+    log="$(dirname "$socket")/server.log"
+    pid="$(pgrep -x vortek-server 2>/dev/null | head -n 1)"   # before query_gpu, which runs the server program too
+
+    echo "Vortek settings"
+    echo "GPU driver:         $driver"
+    query_gpu "$driver"
     echo "Device:             $(value device auto)"
     echo "Software renderers: $(value allow-software off)"
-    echo "BCn patch:          $(value bcn auto)"
-    if pgrep -x vortek-server >/dev/null 2>&1; then echo "Server:             running"; else echo "Server:             not running"; fi
-    echo "Installed custom drivers:"; list_drivers
-    warn_env VORTEK_DRIVER; warn_env VORTEK_BCN
-    [ -n "${VORTEK_X11_PRESENT:-}" ] && echo "note: VORTEK_X11_PRESENT=$VORTEK_X11_PRESENT is set in this shell."
-    [ -n "${VORTEK_SERVER_ARGS:-}" ] && echo "note: VORTEK_SERVER_ARGS=\"$VORTEK_SERVER_ARGS\" is set in this shell."
+    echo "BCn patch:          ${VORTEK_BCN:-$(value bcn auto)}"
+    echo "Presentation:       $present"
+    echo "Frame limit:        $limit"
+
+    echo
+    echo "Running now"
+    if [ -n "$pid" ]; then
+        echo "Server:             running (pid $pid)"
+        [ -r "/proc/$pid/cmdline" ] && echo "Server command:     $(tr '\0' ' ' < "/proc/$pid/cmdline")"
+    else
+        echo "Server:             not running (apps start it when needed)"
+    fi
+    echo "Socket:             $socket"
+    if [ -r "$log" ]; then
+        echo "Server log:         $log"
+        line="$(grep -a -E 'presenting through|DRI3 presentation' "$log" | tail -n 1)"
+        [ -n "$line" ] && echo "Last presentation:  ${line#vortek-server: }"
+    fi
+    if pgrep -x termux-x11 >/dev/null 2>&1; then echo "Termux:X11:         running"; else echo "Termux:X11:         not running"; fi
+    echo "DISPLAY:            ${DISPLAY:-not set}"
+
+    echo
+    echo "Installed custom drivers (* = in use):"
+    for d in "$DRIVERS"/*/; do
+        [ -f "$d/meta.json" ] || continue
+        d="${d%/}"; name="${d##*/}"; found=1
+        if [ "$name" = "$driver" ]; then echo "* $name"; else echo "  $name"; fi
+    done
+    [ -n "$found" ] || echo "  (none)"
+
+    found=""
+    for var in $(compgen -e | grep '^VORTEK_' | sort); do
+        [ -n "$found" ] || { echo; echo "Set in this shell (overrides saved settings):"; found=1; }
+        echo "  $var=${!var}"
+    done
     return 0
 }
 

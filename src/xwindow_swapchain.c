@@ -172,7 +172,8 @@ static bool createDirectImages(XWindowSwapchain* swapchain, const VkSwapchainCre
 
     swapchain->ahbPresenter = AhbPresenter_create(swapchain->device, swapchain->windowSystem,
         (unsigned long)(uint32_t)swapchain->windowId,
-        swapchain->presentMode == VK_PRESENT_MODE_FIFO_KHR ? maxFramerate : 0);
+        swapchain->presentMode == VK_PRESENT_MODE_FIFO_KHR ? maxFramerate : 0,
+        swapchain->presentMode == VK_PRESENT_MODE_IMMEDIATE_KHR);
     if (!swapchain->ahbPresenter) return false;
 
     swapchain->imageCount = imageCount;

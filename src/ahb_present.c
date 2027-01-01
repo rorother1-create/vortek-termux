@@ -17,6 +17,7 @@ typedef struct PendingPresent {
 struct AhbPresenter {
     VkDevice device;
     int maxFramerate;            /* 0 = no cap */
+    bool async;                  /* immediate present mode */
     uint64_t nextFrameTime;
     X11Dri3* dri3;
     AHardwareBuffer* buffers[X11_DRI3_BUFFERS];
@@ -96,13 +97,13 @@ static void* presentThread(void* param) {
 
         if (result == VK_SUCCESS) {
             paceFrame(presenter);
-            X11Dri3_present(presenter->dri3, frame.index);
+            X11Dri3_present(presenter->dri3, frame.index, presenter->async);
         }
         *frame.acquired = false;
     }
 }
 
-AhbPresenter* AhbPresenter_create(VkDevice device, WindowSystem* windowSystem, unsigned long window, int maxFramerate) {
+AhbPresenter* AhbPresenter_create(VkDevice device, WindowSystem* windowSystem, unsigned long window, int maxFramerate, bool async) {
     if (!vulkanWrapper.vkGetAndroidHardwareBufferPropertiesANDROID) return NULL;
 
     AhbPresenter* presenter = calloc(1, sizeof(AhbPresenter));
@@ -110,6 +111,7 @@ AhbPresenter* AhbPresenter_create(VkDevice device, WindowSystem* windowSystem, u
     presenter->device = device;
     presenter->windowSystem = windowSystem;
     presenter->maxFramerate = maxFramerate;
+    presenter->async = async;
     pthread_mutex_init(&presenter->mutex, NULL);
     pthread_cond_init(&presenter->pending, NULL);
 

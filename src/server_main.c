@@ -124,8 +124,8 @@ static void usage(const char* prog) {
         "  -m, --max-device-memory MB 0 = derive from the device     (default: 0)\n"
         "  -c, --image-cache MB       texture decode cache, 0 = off  (default: 0)\n"
         "  -r, --resource-memory T    auto | opaque-fd | dma-buf | ahb (default: auto)\n"
-        "  -p, --present-mode M       immediate | mailbox | fifo | fifo-relaxed (default: fifo)\n"
-        "  -f, --max-fps N            frame cap, forces fifo when > 0 (default: 60)\n"
+        "  -p, --present-mode M       immediate | mailbox | fifo | fifo-relaxed (default: immediate)\n"
+        "  -f, --max-fps N            frame cap, forces fifo when > 0 (default: 0, no cap)\n"
         "  -e, --extensions A,B,...   only expose these device extensions (default: all)\n"
         "  -a, --async-pipelines      create pipelines asynchronously\n"
         "      --device SEL           show only this device: a number (driver order) or part of its name,\n"
@@ -277,10 +277,10 @@ int main(int argc, char** argv) {
     defaultSocketPath(socketPath, sizeof(socketPath));
     const char* libvulkanPath = NULL;
     bool autoVersion = true;
-    VkPresentModeKHR presentMode = VK_PRESENT_MODE_FIFO_KHR;
+    VkPresentModeKHR presentMode = VK_PRESENT_MODE_IMMEDIATE_KHR;
 
     memset(&contextOptions, 0, sizeof(contextOptions));
-    contextOptions.maxFramerate = 60;
+    contextOptions.maxFramerate = 0;   /* no frame cap */
 
     static const struct option longOptions[] = {
         {"socket", required_argument, 0, 's'}, {"libvulkan", required_argument, 0, 'l'},
@@ -472,9 +472,14 @@ int main(int argc, char** argv) {
     }
     chmod(socketPath, 0700);
 
-    fprintf(stderr, "vortek-server: listening on %s (Vulkan %u.%u, present=fifo@%u fps)\n", socketPath,
+    static const char* const presentModeNames[] = {"immediate", "mailbox", "fifo", "fifo-relaxed"};   /* supportedPresentModes */
+    char frameLimit[32] = "no frame cap";
+    if (contextOptions.presentMode == indexOfPresentMode(VK_PRESENT_MODE_FIFO_KHR)) {   /* fifo without -f means 60 */
+        snprintf(frameLimit, sizeof(frameLimit), "%u fps cap", contextOptions.maxFramerate ? contextOptions.maxFramerate : 60);
+    }
+    fprintf(stderr, "vortek-server: listening on %s (Vulkan %u.%u, present=%s, %s)\n", socketPath,
             VK_API_VERSION_MAJOR(contextOptions.vkMaxVersion), VK_API_VERSION_MINOR(contextOptions.vkMaxVersion),
-            contextOptions.maxFramerate);
+            presentModeNames[contextOptions.presentMode], frameLimit);
 
     int64_t idleSince = monotonicSeconds();
 

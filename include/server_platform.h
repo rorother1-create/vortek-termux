@@ -53,7 +53,8 @@ extern X11Dri3* X11Dri3_create(WindowSystem* ws, unsigned long window);
 extern bool X11Dri3_import(X11Dri3* dri3, int index, struct AHardwareBuffer* buffer, int width, int height, int strideInPixels);
 /* False while the X server may still be reading the buffer. */
 extern bool X11Dri3_isIdle(X11Dri3* dri3, int index);
-extern bool X11Dri3_present(X11Dri3* dri3, int index);
+/* `async`: show at once instead of at the next display refresh. */
+extern bool X11Dri3_present(X11Dri3* dri3, int index, bool async);
 extern void X11Dri3_destroy(X11Dri3* dri3);
 
 #endif
