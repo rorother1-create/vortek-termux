@@ -139,8 +139,8 @@ static void usage(const char* prog) {
         "      --hooks-dir DIR        adrenotools hook libraries ($VORTEK_HOOKS_DIR, default: $PREFIX/lib/vortek)\n"
         "      --bcn auto|off         enable BCn textures by patching the Adreno driver when possible\n"
         "                             ($VORTEK_BCN, default: auto)\n"
-        "      --x11-present copy|dri3  how frames reach Termux:X11: XPutImage, or zero-copy DRI3 (experimental,\n"
-        "                             falls back to copy; $VORTEK_X11_PRESENT, default: copy)\n"
+        "      --x11-present copy|dri3  how frames reach Termux:X11: zero-copy DRI3 (falls back to copy by\n"
+        "                             itself), or XPutImage ($VORTEK_X11_PRESENT, default: dri3)\n"
         "  -d, --require-display      refuse to start unless the X display ($DISPLAY, Termux:X11) can be opened\n"
         "  -i, --idle-exit SECONDS    exit after this long with no clients (0 = never; the client library\n"
         "                             auto-starts the server with an idle timeout)\n"
@@ -383,9 +383,11 @@ int main(int argc, char** argv) {
         else { fprintf(stderr, "invalid --bcn '%s' (auto or off)\n", bcnOption); return 2; }
     }
 
+    contextOptions.useDri3 = true;   /* falls back to XPutImage by itself where DRI3 cannot work */
     if (x11PresentOption && *x11PresentOption) {
         if (strcmp(x11PresentOption, "dri3") == 0) contextOptions.useDri3 = true;
-        else if (strcmp(x11PresentOption, "copy") != 0) { fprintf(stderr, "invalid --x11-present '%s' (copy or dri3)\n", x11PresentOption); return 2; }
+        else if (strcmp(x11PresentOption, "copy") == 0) contextOptions.useDri3 = false;
+        else { fprintf(stderr, "invalid --x11-present '%s' (copy or dri3)\n", x11PresentOption); return 2; }
     }
 
     char driverSearchPath[PATH_MAX * 3];

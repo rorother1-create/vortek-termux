@@ -17,7 +17,7 @@ trap cleanup EXIT
     -o "$TMP/x11_wsi_test" "$ROOT/termux/test/x11_wsi_test.c" -lX11-xcb -lX11 -ldl || exit 2
 
 args=(--socket "$TMP/vt.sock" --require-display)
-# X11_PRESENT=dri3 runs the same checks over the zero-copy path (or its fallback where the X server lacks DRI3)
+# DRI3 is the server default (with its fallback where the X server lacks it); X11_PRESENT=copy tests XPutImage alone
 [ -n "${X11_PRESENT:-}" ] && args+=(--x11-present "$X11_PRESENT")
 [ -n "$DRIVER" ] && args+=(--libvulkan "$DRIVER")
 "$BUILD/vortek-server" "${args[@]}" >"$TMP/server.log" 2>&1 &

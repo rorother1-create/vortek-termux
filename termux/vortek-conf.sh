@@ -37,6 +37,38 @@ Examples
   vortek-conf --bcn off --device adreno
 
 You do not need --run for every app: Vortek starts its server by itself when Termux:X11 is running.
+
+Environment variables
+The server reads its settings when it starts, so run 'vortek-conf --stop' after changing one.
+
+Presentation and performance
+  VORTEK_X11_PRESENT=dri3|copy   how frames reach Termux:X11 (default: dri3, zero-copy).
+                                 Use copy if you get a black or broken window.
+  VORTEK_SERVER_ARGS="..."       extra vortek-server options (see: vortek-server --help), e.g.
+                                 "--max-fps 0 --present-mode immediate" removes the 60 fps cap
+
+Driver (these override the saved settings)
+  VORTEK_DRIVER=system|NAME|DIR  GPU driver to use
+  VORTEK_DRIVER_PATH=DIR[:DIR]   more folders to search for drivers by name
+  VORTEK_BCN=auto|off            BCn texture patch
+  VORTEK_HOOKS_DIR=DIR           adrenotools hook libraries (default: $PREFIX/lib/vortek)
+
+Server
+  VORTEK_SERVER_PATH=PATH        socket (default: $TMPDIR/.vortek/V0)
+  VORTEK_SERVER_BIN=PATH         vortek-server program to start
+  VORTEK_NO_AUTOSTART=1          apps never start the server themselves
+  VORTEK_AUTOSTART_IDLE=SECONDS  an auto-started server exits after this long unused
+                                 (default: 60, 0 = never)
+  VORTEK_AUTOSTART_TIMEOUT_MS=N  how long an app waits for it to start (default: 8000)
+
+Used by --run
+  VORTEK_SKIP_X11=1              do not start Termux:X11, you start it yourself
+  VORTEK_X11_ARGS="..."          options for termux-x11, e.g. "-legacy-drawing"
+  VORTEK_ALLOW_NO_DISPLAY=1      continue without an X display
+
+Used by vortek-env.sh and the login profile
+  VORTEK_ALLOW_SOFTWARE=1        do not hide software renderers from apps
+  VORTEK_FORCE_X11=0             leave toolkit variables alone (vortek-env.sh)
 HELP
 }
 
@@ -69,6 +101,9 @@ status() {
     if pgrep -x vortek-server >/dev/null 2>&1; then echo "Server:             running"; else echo "Server:             not running"; fi
     echo "Installed custom drivers:"; list_drivers
     warn_env VORTEK_DRIVER; warn_env VORTEK_BCN
+    [ -n "${VORTEK_X11_PRESENT:-}" ] && echo "note: VORTEK_X11_PRESENT=$VORTEK_X11_PRESENT is set in this shell."
+    [ -n "${VORTEK_SERVER_ARGS:-}" ] && echo "note: VORTEK_SERVER_ARGS=\"$VORTEK_SERVER_ARGS\" is set in this shell."
+    return 0
 }
 
 use_system() { save driver system; echo "Vortek now uses the phone's own GPU driver."; warn_env VORTEK_DRIVER; }

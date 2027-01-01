@@ -102,9 +102,9 @@ device-extension filter, ...). Defaults: Vulkan version = what the driver report
   `vulkan_xcb.h` there declare the few X types themselves, so no X11 headers are needed outside `x11_window.c`.
 
 ## Known limits
-- By default, present is a CPU round trip (GPU → RAM → X socket): fine for demos and light apps, not zero-copy. MIT-SHM
-  exists in Termux:X11 (see below) but would not remove the copy for us, because our frames sit in Vulkan-mapped memory
-  that cannot be placed in a SysV segment. `--x11-present dri3` (see below) avoids the round trip.
+- The fallback and `--x11-present copy` path is a CPU round trip (GPU → RAM → X socket). MIT-SHM exists in Termux:X11
+  (see below) but would not remove the copy for us, because our frames sit in Vulkan-mapped memory that cannot be placed
+  in a SysV segment. The default DRI3 path (see below) avoids the round trip.
 - A client disconnect tears down its context but does not destroy the Vulkan objects it created; restart `vortek-server` if you churn many clients.
 - Swapchain images are copied assuming `TRANSFER_SRC` layout, without an explicit layout barrier.
 - `RGBA8` surface formats are not offered.
@@ -201,8 +201,9 @@ Read from a local copy of `termux/termux-x11`:
   - `1255` / `1256` (flipped) / `1257` (RGBA): an `AHardwareBuffer` handle passed over a unix socket, formats
     `R8G8B8X8`, `R8G8B8A8` or `B8G8R8A8` only: the zero-copy GPU path.
 
-### Zero-copy presentation (experimental, off by default)
-`vortek-server --x11-present dri3`, or `VORTEK_X11_PRESENT=dri3` for auto-started servers (stop a running server first).
+### Zero-copy presentation (the default)
+`--x11-present copy`, or `VORTEK_X11_PRESENT=copy` for auto-started servers (stop a running server first), selects the
+older `XPutImage` path instead.
 This follows the X11 WSI of pipetto-crypto's Mesa wrapper: the swapchain images are themselves BGRA
 `AHardwareBuffer`s that Termux:X11 holds as DRI3 pixmaps (modifier 1255), so the app renders straight into what is
 shown. A thread per swapchain waits for the GPU and sends the Present request (`src/ahb_present.c`), and an image is
